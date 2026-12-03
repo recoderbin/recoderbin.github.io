@@ -189,5 +189,102 @@
   
   
   
+  <entry>
+    <title>Arduino DC 모터 제어</title>
+    <link href="/projects/bookstore-arduino/"/>
+    <url>/projects/bookstore-arduino/</url>
+    
+    <content type="html"><![CDATA[<p>Arduino와 AFMotor 라이브러리를 사용해 DC 모터 2개를 제어하는 프로그램. 전진·후진·좌회전·우회전을 시퀀스로 동작시킵니다.</p><span id="more"></span><h2 id="프로젝트-개요"><a href="#프로젝트-개요" class="headerlink" title="프로젝트 개요"></a>프로젝트 개요</h2><p>Arduino Uno와 모터 드라이버 쉴드(Adafruit Motor Shield)를 연결해 DC 모터 2개를 제어합니다. 순서대로 전진 → 정지 → 후진 → 정지 → 좌회전 → 정지 → 우회전을 반복 실행합니다.</p><hr><h2 id="동작-시퀀스"><a href="#동작-시퀀스" class="headerlink" title="동작 시퀀스"></a>동작 시퀀스</h2><figure class="highlight dns"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><code class="hljs dns">전진 <span class="hljs-punctuation">(</span><span class="hljs-number">2</span>초<span class="hljs-punctuation">)</span> → 정지 <span class="hljs-punctuation">(</span><span class="hljs-number">0</span>.<span class="hljs-number">5</span>초<span class="hljs-punctuation">)</span><br>후진 <span class="hljs-punctuation">(</span><span class="hljs-number">2</span>초<span class="hljs-punctuation">)</span> → 정지 <span class="hljs-punctuation">(</span><span class="hljs-number">0</span>.<span class="hljs-number">5</span>초<span class="hljs-punctuation">)</span><br>좌회전 <span class="hljs-punctuation">(</span><span class="hljs-number">1</span>초<span class="hljs-punctuation">)</span> → 정지 <span class="hljs-punctuation">(</span><span class="hljs-number">0</span>.<span class="hljs-number">5</span>초<span class="hljs-punctuation">)</span><br>우회전 <span class="hljs-punctuation">(</span><span class="hljs-number">1</span>초<span class="hljs-punctuation">)</span> → 정지 <span class="hljs-punctuation">(</span><span class="hljs-number">0</span>.<span class="hljs-number">5</span>초<span class="hljs-punctuation">)</span><br>→ 반복<br></code></pre></td></tr></table></figure><hr><h2 id="코드"><a href="#코드" class="headerlink" title="코드"></a>코드</h2><figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br></pre></td><td class="code"><pre><code class="hljs cpp"><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;AFMotor.h&gt;</span></span><br><br><span class="hljs-function">AF_DCMotor <span class="hljs-title">motor1</span><span class="hljs-params">(<span class="hljs-number">2</span>)</span></span>;   <span class="hljs-comment">// M2 포트</span><br><span class="hljs-function">AF_DCMotor <span class="hljs-title">motor2</span><span class="hljs-params">(<span class="hljs-number">1</span>)</span></span>;   <span class="hljs-comment">// M1 포트</span><br><br><span class="hljs-type">int</span> spd    = <span class="hljs-number">4000</span>;   <span class="hljs-comment">// 최대 속도</span><br><span class="hljs-type">int</span> minspd = <span class="hljs-number">50</span>;     <span class="hljs-comment">// 최소 속도 (회전 시 한쪽 감속)</span><br><br><span class="hljs-function"><span class="hljs-type">void</span> <span class="hljs-title">loop</span><span class="hljs-params">()</span> </span>&#123;<br>    forward();  <span class="hljs-built_in">delay</span>(<span class="hljs-number">2000</span>);<br>    <span class="hljs-built_in">sstop</span>();    <span class="hljs-built_in">delay</span>(<span class="hljs-number">500</span>);<br>    <span class="hljs-built_in">back</span>();     <span class="hljs-built_in">delay</span>(<span class="hljs-number">2000</span>);<br>    <span class="hljs-built_in">sstop</span>();    <span class="hljs-built_in">delay</span>(<span class="hljs-number">500</span>);<br>    <span class="hljs-built_in">left</span>();     <span class="hljs-built_in">delay</span>(<span class="hljs-number">1000</span>);<br>    <span class="hljs-built_in">sstop</span>();    <span class="hljs-built_in">delay</span>(<span class="hljs-number">500</span>);<br>    <span class="hljs-built_in">right</span>();    <span class="hljs-built_in">delay</span>(<span class="hljs-number">1000</span>);<br>    <span class="hljs-built_in">sstop</span>();    <span class="hljs-built_in">delay</span>(<span class="hljs-number">500</span>);<br>&#125;<br><br><span class="hljs-function"><span class="hljs-type">void</span> <span class="hljs-title">forward</span><span class="hljs-params">()</span> </span>&#123;<br>    motor1.<span class="hljs-built_in">setSpeed</span>(spd); motor1.<span class="hljs-built_in">run</span>(FORWARD);<br>    motor2.<span class="hljs-built_in">setSpeed</span>(spd); motor2.<span class="hljs-built_in">run</span>(FORWARD);<br>&#125;<br><br><span class="hljs-function"><span class="hljs-type">void</span> <span class="hljs-title">left</span><span class="hljs-params">()</span> </span>&#123;<br>    motor1.<span class="hljs-built_in">setSpeed</span>(minspd); motor1.<span class="hljs-built_in">run</span>(FORWARD);  <span class="hljs-comment">// 왼쪽 감속</span><br>    motor2.<span class="hljs-built_in">setSpeed</span>(spd);    motor2.<span class="hljs-built_in">run</span>(FORWARD);<br>&#125;<br></code></pre></td></tr></table></figure><p>좌회전은 왼쪽 모터를 <code>minspd(50)</code>로 줄이고 오른쪽은 <code>spd(4000)</code> 유지해 속도 차로 방향 전환합니다.</p><hr><h2 id="하드웨어-구성"><a href="#하드웨어-구성" class="headerlink" title="하드웨어 구성"></a>하드웨어 구성</h2><table><thead><tr><th>부품</th><th>역할</th></tr></thead><tbody><tr><td>Arduino Uno</td><td>메인 컨트롤러</td></tr><tr><td>Adafruit Motor Shield</td><td>DC 모터 드라이버</td></tr><tr><td>DC Motor × 2</td><td>M1, M2 포트 연결</td></tr></tbody></table><hr><h2 id="기술-스택"><a href="#기술-스택" class="headerlink" title="기술 스택"></a>기술 스택</h2><p><code>Arduino</code> <code>C++</code> <code>AFMotor</code> <code>Adafruit Motor Shield</code></p><h2 id="GitHub"><a href="#GitHub" class="headerlink" title="GitHub"></a>GitHub</h2><p><a href="https://github.com/recoderbin/BookStore_web">github.com&#x2F;recoderbin&#x2F;BookStore_web</a></p>]]></content>
+    
+    
+    <categories>
+      
+      <category>projects</category>
+      
+    </categories>
+    
+    
+    <tags>
+      
+      <tag>Arduino</tag>
+      
+      <tag>임베디드</tag>
+      
+      <tag>C++</tag>
+      
+      <tag>모터제어</tag>
+      
+    </tags>
+    
+  </entry>
+  
+  
+  
+  <entry>
+    <title>명함 관리 웹 애플리케이션</title>
+    <link href="/projects/card-web/"/>
+    <url>/projects/card-web/</url>
+    
+    <content type="html"><![CDATA[<p>Java EE(JSP + Servlet)로 구축한 반응형 명함 관리 웹사이트. 회원 가입&#x2F;로그인부터 명함 등록·수정·삭제, 게시판, 관리자 페이지까지 풀스택으로 구현했습니다.</p><span id="more"></span><h2 id="프로젝트-개요"><a href="#프로젝트-개요" class="headerlink" title="프로젝트 개요"></a>프로젝트 개요</h2><p>개인 명함을 온라인에서 등록하고 관리할 수 있는 웹 애플리케이션입니다. MVC 패턴으로 JSP(View) + Servlet(Controller) + DAO(Model)를 분리해 구조화했습니다.</p><hr><h2 id="주요-기능"><a href="#주요-기능" class="headerlink" title="주요 기능"></a>주요 기능</h2><table><thead><tr><th>기능</th><th>설명</th></tr></thead><tbody><tr><td>회원 관리</td><td>가입 &#x2F; 로그인 &#x2F; 정보 수정 &#x2F; 탈퇴 &#x2F; 아이디 중복 확인</td></tr><tr><td>명함 관리</td><td>명함 등록 &#x2F; 수정 &#x2F; 삭제 &#x2F; 조회</td></tr><tr><td>게시판(BBS)</td><td>글쓰기 &#x2F; 조회 &#x2F; 수정 &#x2F; 삭제 &#x2F; 검색</td></tr><tr><td>관리자 페이지</td><td>사용자 목록 &#x2F; 수정 &#x2F; 삭제</td></tr></tbody></table><hr><h2 id="구조-MVC-패턴"><a href="#구조-MVC-패턴" class="headerlink" title="구조 (MVC 패턴)"></a>구조 (MVC 패턴)</h2><figure class="highlight nix"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br></pre></td><td class="code"><pre><code class="hljs nix">WebContent<span class="hljs-symbol">/</span><br>├── view<span class="hljs-symbol">/</span>          <span class="hljs-comment"># JSP (View)</span><br>│   ├── JoinForm.jsp      <span class="hljs-comment"># 회원가입</span><br>│   ├── LoginForm.jsp     <span class="hljs-comment"># 로그인</span><br>│   ├── ModifyForm.jsp    <span class="hljs-comment"># 정보 수정</span><br>│   └── addCard.jsp       <span class="hljs-comment"># 명함 등록</span><br>├── card<span class="hljs-symbol">/</span>          <span class="hljs-comment"># 명함 CRUD</span><br>├── bbs<span class="hljs-symbol">/</span>           <span class="hljs-comment"># 게시판</span><br>├── bbsAct<span class="hljs-symbol">/</span>        <span class="hljs-comment"># 게시판 액션 처리</span><br>├── admin<span class="hljs-symbol">/</span>         <span class="hljs-comment"># 관리자 페이지</span><br>└── res<span class="hljs-symbol">/</span>           <span class="hljs-comment"># 정적 리소스 (CSS, JS, 이미지)</span><br><br>src<span class="hljs-symbol">/</span><br>├── mem<span class="hljs-symbol">/</span>           <span class="hljs-comment"># 회원 (Bean + DAO + DBConnection)</span><br>├── bbs<span class="hljs-symbol">/</span>           <span class="hljs-comment"># 게시판 (Bean + DAO)</span><br>└── com<span class="hljs-operator">/</span>example<span class="hljs-operator">/</span>servlet<span class="hljs-symbol">/</span>   <span class="hljs-comment"># Servlet</span><br></code></pre></td></tr></table></figure><hr><h2 id="데이터베이스-연동"><a href="#데이터베이스-연동" class="headerlink" title="데이터베이스 연동"></a>데이터베이스 연동</h2><figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br></pre></td><td class="code"><pre><code class="hljs java"><span class="hljs-comment">// DBConnection.java</span><br><span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> <span class="hljs-title class_">DBConnection</span> &#123;<br>    <span class="hljs-keyword">public</span> <span class="hljs-keyword">static</span> <span class="hljs-type">Connection</span> <span class="hljs-title function_">getConnection</span><span class="hljs-params">()</span> <span class="hljs-keyword">throws</span> Exception &#123;<br>        Class.forName(<span class="hljs-string">&quot;com.mysql.cj.jdbc.Driver&quot;</span>);<br>        <span class="hljs-keyword">return</span> DriverManager.getConnection(<br>            <span class="hljs-string">&quot;jdbc:mysql://localhost:3306/card&quot;</span>, <span class="hljs-string">&quot;root&quot;</span>, <span class="hljs-string">&quot;password&quot;</span><br>        );<br>    &#125;<br>&#125;<br><br><span class="hljs-comment">// memDAO.java — 회원 조회 예시</span><br><span class="hljs-keyword">public</span> <span class="hljs-type">memBean</span> <span class="hljs-title function_">getMember</span><span class="hljs-params">(String id)</span> <span class="hljs-keyword">throws</span> Exception &#123;<br>    <span class="hljs-type">Connection</span> <span class="hljs-variable">conn</span> <span class="hljs-operator">=</span> DBConnection.getConnection();<br>    <span class="hljs-type">PreparedStatement</span> <span class="hljs-variable">ps</span> <span class="hljs-operator">=</span> conn.prepareStatement(<br>        <span class="hljs-string">&quot;SELECT * FROM member WHERE id = ?&quot;</span><br>    );<br>    ps.setString(<span class="hljs-number">1</span>, id);<br>    <span class="hljs-type">ResultSet</span> <span class="hljs-variable">rs</span> <span class="hljs-operator">=</span> ps.executeQuery();<br>    <span class="hljs-keyword">if</span> (rs.next()) &#123;<br>        <span class="hljs-type">memBean</span> <span class="hljs-variable">m</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">memBean</span>();<br>        m.setId(rs.getString(<span class="hljs-string">&quot;id&quot;</span>));<br>        m.setName(rs.getString(<span class="hljs-string">&quot;name&quot;</span>));<br>        <span class="hljs-keyword">return</span> m;<br>    &#125;<br>    <span class="hljs-keyword">return</span> <span class="hljs-literal">null</span>;<br>&#125;<br></code></pre></td></tr></table></figure><hr><h2 id="기술-스택"><a href="#기술-스택" class="headerlink" title="기술 스택"></a>기술 스택</h2><p><code>Java EE</code> <code>JSP</code> <code>Servlet</code> <code>MySQL</code> <code>Eclipse</code> <code>jQuery</code> <code>Bootstrap</code> <code>HTML5/CSS3</code></p><h2 id="GitHub"><a href="#GitHub" class="headerlink" title="GitHub"></a>GitHub</h2><p><a href="https://github.com/recoderbin/card_web">github.com&#x2F;recoderbin&#x2F;card_web</a></p>]]></content>
+    
+    
+    <categories>
+      
+      <category>projects</category>
+      
+    </categories>
+    
+    
+    <tags>
+      
+      <tag>Java</tag>
+      
+      <tag>JSP</tag>
+      
+      <tag>MySQL</tag>
+      
+      <tag>Servlet</tag>
+      
+      <tag>웹개발</tag>
+      
+    </tags>
+    
+  </entry>
+  
+  
+  
+  <entry>
+    <title>쓰레기 무단투기 신고 시스템</title>
+    <link href="/projects/trash-web/"/>
+    <url>/projects/trash-web/</url>
+    
+    <content type="html"><![CDATA[<p>CCTV 연동 기반 쓰레기 무단투기 신고 및 처리 웹 시스템. 주민 신고 → 관리자 승인 → 처리 완료 워크플로우를 JSP + Servlet + MySQL로 구현했습니다.</p><span id="more"></span><h2 id="프로젝트-개요"><a href="#프로젝트-개요" class="headerlink" title="프로젝트 개요"></a>프로젝트 개요</h2><p>쓰레기 무단투기 현장을 주민이 신고하면 관리자가 확인·승인하고, 처리 결과를 열람할 수 있는 민원 관리 시스템입니다. CCTV 화면 연동과 신고 게시판을 함께 제공합니다.</p><hr><h2 id="주요-기능"><a href="#주요-기능" class="headerlink" title="주요 기능"></a>주요 기능</h2><table><thead><tr><th>기능</th><th>설명</th></tr></thead><tbody><tr><td>회원 관리</td><td>가입 &#x2F; 로그인 &#x2F; 정보 수정 &#x2F; 탈퇴</td></tr><tr><td>신고(Report)</td><td>무단투기 현장 신고 접수 &#x2F; 조회 &#x2F; 검색</td></tr><tr><td>승인(Approve)</td><td>관리자 신고 내용 검토 및 승인 처리</td></tr><tr><td>열람(Open)</td><td>처리 완료된 신고 내역 공개 조회</td></tr><tr><td>게시판(BBS)</td><td>커뮤니티 게시판 (글쓰기&#x2F;수정&#x2F;삭제&#x2F;검색)</td></tr><tr><td>관리자</td><td>사용자 관리, CCTV 화면 조회</td></tr></tbody></table><hr><h2 id="신고-처리-워크플로우"><a href="#신고-처리-워크플로우" class="headerlink" title="신고 처리 워크플로우"></a>신고 처리 워크플로우</h2><figure class="highlight dns"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br></pre></td><td class="code"><pre><code class="hljs dns">주민<br> │ 신고 접수 <span class="hljs-punctuation">(</span>report/reportForm.jsp<span class="hljs-punctuation">)</span><br> ▼<br>신고 목록 <span class="hljs-punctuation">(</span>report/search.jsp<span class="hljs-punctuation">)</span><br> │<br> ▼<br>관리자 검토 <span class="hljs-punctuation">(</span>admin/AdminAcceptForm.jsp<span class="hljs-punctuation">)</span><br> │ 승인 <span class="hljs-punctuation">(</span>approve.jsp<span class="hljs-punctuation">)</span><br> ▼<br>처리 완료 → 열람 공개 <span class="hljs-punctuation">(</span>open/openForm.jsp<span class="hljs-punctuation">)</span><br></code></pre></td></tr></table></figure><hr><h2 id="디렉토리-구조"><a href="#디렉토리-구조" class="headerlink" title="디렉토리 구조"></a>디렉토리 구조</h2><figure class="highlight nix"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br></pre></td><td class="code"><pre><code class="hljs nix">WebContent<span class="hljs-symbol">/</span><br>├── report<span class="hljs-symbol">/</span>        <span class="hljs-comment"># 신고 접수 · 조회</span><br>├── approve.jsp    <span class="hljs-comment"># 승인 처리</span><br>├── open<span class="hljs-symbol">/</span>          <span class="hljs-comment"># 처리 결과 열람</span><br>├── bbs<span class="hljs-symbol">/</span>           <span class="hljs-comment"># 커뮤니티 게시판</span><br>├── admin<span class="hljs-symbol">/</span><br>│   ├── cctvForm.jsp        <span class="hljs-comment"># CCTV 화면</span><br>│   ├── AdminAcceptForm.jsp <span class="hljs-comment"># 신고 승인</span><br>│   └── AdminUserList.jsp   <span class="hljs-comment"># 사용자 관리</span><br>├── view<span class="hljs-symbol">/</span>          <span class="hljs-comment"># 회원 관련 JSP</span><br>└── res<span class="hljs-symbol">/</span>           <span class="hljs-comment"># 정적 리소스</span><br></code></pre></td></tr></table></figure><hr><h2 id="기술-스택"><a href="#기술-스택" class="headerlink" title="기술 스택"></a>기술 스택</h2><p><code>Java EE</code> <code>JSP</code> <code>Servlet</code> <code>MySQL</code> <code>Eclipse</code> <code>Bootstrap</code> <code>HTML5/CSS3</code></p><h2 id="GitHub"><a href="#GitHub" class="headerlink" title="GitHub"></a>GitHub</h2><p><a href="https://github.com/recoderbin/Trash_web">github.com&#x2F;recoderbin&#x2F;Trash_web</a></p>]]></content>
+    
+    
+    <categories>
+      
+      <category>projects</category>
+      
+    </categories>
+    
+    
+    <tags>
+      
+      <tag>Java</tag>
+      
+      <tag>JSP</tag>
+      
+      <tag>MySQL</tag>
+      
+      <tag>Servlet</tag>
+      
+      <tag>웹개발</tag>
+      
+    </tags>
+    
+  </entry>
+  
+  
+  
   
 </search>
