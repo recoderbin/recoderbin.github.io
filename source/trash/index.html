@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>쓰레기 무단투기 신고 시스템</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/dist/reset.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/dist/reveal.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/dist/theme/night.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/plugin/highlight/monokai.css">
+<style>
+  :root { --accent: #34D399; }
+  .reveal { font-size: 26px; }
+  .reveal h1 { font-size: 1.8em; color: var(--accent); }
+  .reveal h2 { font-size: 1.3em; color: var(--accent); border-bottom: 1px solid rgba(52,211,153,.4); padding-bottom:.3em; }
+  .reveal h3 { font-size: 1.0em; color: #6EE7B7; }
+  .reveal pre { font-size: 0.55em; }
+  .reveal table { font-size: 0.8em; }
+  .reveal table th { background: rgba(52,211,153,.2); }
+  .tag { display:inline-block; background:rgba(52,211,153,.15); color:#6EE7B7; padding:2px 10px; border-radius:4px; font-size:0.7em; margin:3px; }
+  .box { background:rgba(255,255,255,.05); border-left:3px solid var(--accent); padding:.6em 1em; border-radius:4px; margin:.5em 0; font-size:0.85em; }
+  .flow-item { background:rgba(52,211,153,.12); border:1px solid rgba(52,211,153,.4); padding:.4em .9em; border-radius:6px; font-size:0.8em; display:inline-block; }
+  .arrow { color: var(--accent); font-size:1.2em; }
+</style>
+</head>
+<body>
+<div class="reveal">
+<div class="slides">
+
+<section>
+  <h1>쓰레기 무단투기 신고 시스템</h1>
+  <p style="color:#9CA3AF">ChoiYoungJune · 2023</p>
+  <div style="margin-top:1.5em">
+    <span class="tag">Java EE</span>
+    <span class="tag">JSP</span>
+    <span class="tag">Servlet</span>
+    <span class="tag">MySQL</span>
+    <span class="tag">CCTV 연동</span>
+  </div>
+</section>
+
+<section>
+  <h2>목차</h2>
+  <ol style="line-height:2.2em">
+    <li>프로젝트 개요 및 배경</li>
+    <li>시스템 흐름도</li>
+    <li>주요 기능</li>
+    <li>핵심 구현 코드</li>
+    <li>기술 스택</li>
+  </ol>
+</section>
+
+<section>
+  <h2>프로젝트 개요 및 배경</h2>
+  <div class="box">
+    쓰레기 무단투기 현장을 시민이 사진·위치 정보와 함께 신고하고,<br>
+    관리자가 처리 현황을 조회·관리하는 웹 플랫폼.<br>
+    CCTV 연동을 통해 현장 영상 확인도 지원.
+  </div>
+  <table style="margin-top:1em">
+    <tr><th>역할</th><th>주요 기능</th></tr>
+    <tr><td>일반 시민</td><td>신고 접수, 처리 상태 조회</td></tr>
+    <tr><td>관리자</td><td>신고 목록 관리, 처리 완료 처리, CCTV 조회</td></tr>
+    <tr><td>시스템</td><td>DB 저장, 신고 이력 관리</td></tr>
+  </table>
+</section>
+
+<section>
+  <h2>시스템 흐름도</h2>
+  <div style="display:flex; flex-direction:column; align-items:center; gap:.5em">
+    <div class="flow-item">시민 — 위치 + 사진 + 설명 입력</div>
+    <div class="arrow">↓</div>
+    <div class="flow-item">ReportServlet — 멀티파트 처리 (cos.jar)</div>
+    <div class="arrow">↓</div>
+    <div class="flow-item">MySQL — report 테이블 INSERT</div>
+    <div class="arrow">↓</div>
+    <div class="flow-item">관리자 — 신고 목록 조회 / 처리 완료</div>
+    <div class="arrow">↓</div>
+    <div class="flow-item">CCTV 연동 — 현장 영상 URL 불러오기</div>
+  </div>
+</section>
+
+<section>
+  <section>
+    <h2>주요 기능 — 신고 접수</h2>
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:1em">
+      <div class="box">
+        <strong>현장 사진 업로드</strong><br>
+        <span style="font-size:0.8em; color:#9CA3AF">cos.jar MultipartRequest로 서버 저장</span>
+      </div>
+      <div class="box">
+        <strong>위치 정보 입력</strong><br>
+        <span style="font-size:0.8em; color:#9CA3AF">주소 텍스트 + 위도·경도 필드</span>
+      </div>
+      <div class="box">
+        <strong>신고 이력 조회</strong><br>
+        <span style="font-size:0.8em; color:#9CA3AF">접수 / 처리중 / 완료 상태 필터</span>
+      </div>
+      <div class="box">
+        <strong>중복 신고 방지</strong><br>
+        <span style="font-size:0.8em; color:#9CA3AF">동일 위치 + 24h 이내 신고 체크</span>
+      </div>
+    </div>
+  </section>
+  <section>
+    <h2>주요 기능 — 관리자 패널</h2>
+    <div class="box">관리자 로그인 → 세션 기반 접근 제어</div>
+    <div class="box">신고 목록 페이징 + 상태별 필터링</div>
+    <div class="box">처리 완료 버튼 → DB status 업데이트 + 처리일시 기록</div>
+    <div class="box">CCTV URL 불러오기 → 현장 확인 보조</div>
+  </section>
+</section>
+
+<section>
+  <h2>핵심 구현 코드</h2>
+  <pre><code class="java">// ReportServlet.java — 신고 접수 + 사진 저장
+@WebServlet("/report/save")
+public class ReportServlet extends HttpServlet {
+    protected void doPost(HttpServletRequest request,
+                          HttpServletResponse response) throws Exception {
+        String uploadPath = getServletContext().getRealPath("/uploads/");
+        MultipartRequest mp = new MultipartRequest(
+            request, uploadPath, 10 * 1024 * 1024, "UTF-8"
+        );
+        String location   = mp.getParameter("location");
+        String desc       = mp.getParameter("description");
+        String photoName  = mp.getFilesystemName("photo");
+
+        ReportDAO dao = new ReportDAO();
+        dao.insertReport(location, desc, photoName);
+
+        response.sendRedirect("/report/list.jsp");
+    }
+}
+
+// ReportDAO.java — 신고 저장
+public void insertReport(String loc, String desc, String photo) throws Exception {
+    String sql = "INSERT INTO report(location, description, photo, status, reg_date)"
+               + " VALUES(?, ?, ?, '접수', NOW())";
+    PreparedStatement ps = conn.prepareStatement(sql);
+    ps.setString(1, loc);
+    ps.setString(2, desc);
+    ps.setString(3, photo);
+    ps.executeUpdate();
+}</code></pre>
+</section>
+
+<section>
+  <h2>기술 스택</h2>
+  <table>
+    <tr><th>영역</th><th>기술</th></tr>
+    <tr><td>Frontend</td><td>JSP, HTML5, CSS3, Bootstrap</td></tr>
+    <tr><td>Backend</td><td>Java Servlet, JDBC</td></tr>
+    <tr><td>Database</td><td>MySQL (신고 이력, 사용자 테이블)</td></tr>
+    <tr><td>파일 처리</td><td>cos.jar (MultipartRequest)</td></tr>
+    <tr><td>CCTV 연동</td><td>외부 CCTV URL iframe 임베드</td></tr>
+    <tr><td>IDE</td><td>Eclipse (Dynamic Web Project)</td></tr>
+  </table>
+</section>
+
+<section>
+  <h1>Q &amp; A</h1>
+  <p style="color:#9CA3AF">github.com/recoderbin/Trash_web</p>
+</section>
+
+</div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/dist/reveal.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/plugin/highlight/highlight.js"></script>
+<script>Reveal.initialize({ width:1280, height:720, margin:0.08, hash:true, slideNumber:true, plugins:[RevealHighlight] });</script>
+</body>
+</html>

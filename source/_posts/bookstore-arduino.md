@@ -78,6 +78,12 @@ void left() {
 
 ---
 
+## 발표 슬라이드
+
+<a href="https://recoderbin.github.io/bookstore/" target="_blank" style="display:inline-block; padding:8px 20px; background:#92400E; color:#fff; border-radius:6px; text-decoration:none;">▶ Reveal.js 슬라이드 보기</a>
+
+---
+
 ## 기술 스택
 
 `Arduino` `C++` `AFMotor` `Adafruit Motor Shield`

@@ -87,6 +87,12 @@ public memBean getMember(String id) throws Exception {
 
 ---
 
+## 발표 슬라이드
+
+<a href="https://recoderbin.github.io/card/" target="_blank" style="display:inline-block; padding:8px 20px; background:#1D4ED8; color:#fff; border-radius:6px; text-decoration:none;">▶ Reveal.js 슬라이드 보기</a>
+
+---
+
 ## 기술 스택
 
 `Java EE` `JSP` `Servlet` `MySQL` `Eclipse` `jQuery` `Bootstrap` `HTML5/CSS3`

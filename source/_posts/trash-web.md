@@ -68,6 +68,12 @@ WebContent/
 
 ---
 
+## 발표 슬라이드
+
+<a href="https://recoderbin.github.io/trash/" target="_blank" style="display:inline-block; padding:8px 20px; background:#065F46; color:#fff; border-radius:6px; text-decoration:none;">▶ Reveal.js 슬라이드 보기</a>
+
+---
+
 ## 기술 스택
 
 `Java EE` `JSP` `Servlet` `MySQL` `Eclipse` `Bootstrap` `HTML5/CSS3`

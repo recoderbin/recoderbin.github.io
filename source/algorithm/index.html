@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>알고리즘 문제 풀이 모음</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/dist/reset.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/dist/reveal.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/dist/theme/night.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/plugin/highlight/monokai.css">
+<style>
+  :root { --accent: #F472B6; }
+  .reveal { font-size: 26px; }
+  .reveal h1 { font-size: 1.8em; color: var(--accent); }
+  .reveal h2 { font-size: 1.3em; color: var(--accent); border-bottom: 1px solid rgba(244,114,182,.4); padding-bottom:.3em; }
+  .reveal h3 { font-size: 1.0em; color: #F9A8D4; }
+  .reveal pre { font-size: 0.55em; }
+  .reveal table { font-size: 0.8em; }
+  .reveal table th { background: rgba(244,114,182,.2); }
+  .tag { display:inline-block; background:rgba(244,114,182,.15); color:#F9A8D4; padding:2px 10px; border-radius:4px; font-size:0.7em; margin:3px; }
+  .box { background:rgba(255,255,255,.05); border-left:3px solid var(--accent); padding:.6em 1em; border-radius:4px; margin:.5em 0; font-size:0.85em; }
+  .type-badge { display:inline-block; background:rgba(244,114,182,.15); color:#F9A8D4; border:1px solid rgba(244,114,182,.4); padding:3px 12px; border-radius:20px; font-size:0.72em; margin:3px; }
+</style>
+</head>
+<body>
+<div class="reveal">
+<div class="slides">
+
+<section>
+  <h1>알고리즘 문제 풀이 모음</h1>
+  <p style="color:#9CA3AF">ChoiYoungJune · 2025</p>
+  <div style="margin-top:1.5em">
+    <span class="tag">Python</span>
+    <span class="tag">백준</span>
+    <span class="tag">그리디</span>
+    <span class="tag">스택/큐</span>
+    <span class="tag">시뮬레이션</span>
+    <span class="tag">완전탐색</span>
+  </div>
+</section>
+
+<section>
+  <h2>목차</h2>
+  <ol style="line-height:2.2em">
+    <li>풀이 유형 분류</li>
+    <li>그리디 — 거스름돈 · 보물 · 전자레인지</li>
+    <li>스택 — 괄호 · 막대기</li>
+    <li>큐 — 카드2</li>
+    <li>시뮬레이션 / 집합 / 완전탐색</li>
+  </ol>
+</section>
+
+<section>
+  <h2>풀이 유형 분류</h2>
+  <table>
+    <tr><th>문제</th><th>유형</th></tr>
+    <tr><td>거스름돈</td><td><span class="type-badge">그리디</span></td></tr>
+    <tr><td>보물</td><td><span class="type-badge">그리디</span></td></tr>
+    <tr><td>전자레인지</td><td><span class="type-badge">그리디</span></td></tr>
+    <tr><td>괄호</td><td><span class="type-badge">스택</span></td></tr>
+    <tr><td>막대기</td><td><span class="type-badge">스택</span></td></tr>
+    <tr><td>카드2</td><td><span class="type-badge">큐</span></td></tr>
+    <tr><td>공 바꾸기</td><td><span class="type-badge">시뮬레이션</span></td></tr>
+    <tr><td>과제 안 한 사람</td><td><span class="type-badge">집합</span></td></tr>
+    <tr><td>덩치</td><td><span class="type-badge">완전탐색</span></td></tr>
+    <tr><td>영화 감독 숌</td><td><span class="type-badge">완전탐색</span></td></tr>
+  </table>
+</section>
+
+<section>
+  <section>
+    <h2>그리디 — 거스름돈</h2>
+    <div class="box" style="font-size:0.8em">
+      큰 단위 동전부터 최대한 사용 → 항상 최소 동전 수 보장.<br>
+      <strong>핵심:</strong> 각 단계에서 가능한 가장 큰 선택이 전체 최적이 되는 성질.
+    </div>
+    <pre><code class="python">n = int(input())
+coins = [500, 100, 50, 10, 5, 1]
+count = 0
+
+for c in coins:
+    count += n // c
+    n %= c
+
+print(count)</code></pre>
+  </section>
+  <section>
+    <h2>그리디 — 전자레인지</h2>
+    <div class="box" style="font-size:0.8em">
+      5분 버튼과 1분 버튼의 최적 조합으로 목표 시간 도달.<br>
+      5분 버튼을 최대한 사용 후 나머지를 1분으로 채움.
+    </div>
+    <pre><code class="python">n = int(input())
+
+five = n // 5
+one  = n % 5
+
+print(five + one)</code></pre>
+  </section>
+</section>
+
+<section>
+  <section>
+    <h2>스택 — 괄호 (BOJ 9012)</h2>
+    <div class="box" style="font-size:0.8em">
+      `(` 는 스택에 push, `)` 는 pop.<br>
+      스택이 비어있을 때 `)` → NO / 처리 후 스택 잔여 → NO.
+    </div>
+    <pre><code class="python">import sys
+input = sys.stdin.readline
+
+def check(s):
+    stack = []
+    for c in s:
+        if c == '(':
+            stack.append(c)
+        else:
+            if not stack:
+                return "NO"
+            stack.pop()
+    return "YES" if not stack else "NO"
+
+T = int(input())
+for _ in range(T):
+    print(check(input().rstrip()))</code></pre>
+  </section>
+  <section>
+    <h2>스택 — 막대기</h2>
+    <div class="box" style="font-size:0.8em">
+      막대기를 차례로 세울 때, 현재 막대보다 큰 막대를 만나기 전까지 유지.<br>
+      스택 top과 비교하며 pop → 오른쪽에서 처음 큰 막대 찾기.
+    </div>
+    <pre><code class="python">n = int(input())
+arr = list(map(int, input().split()))
+stack = []
+count = 0
+
+for h in arr:
+    while stack and stack[-1] <= h:
+        stack.pop()
+    count += 1
+    stack.append(h)
+
+print(count)</code></pre>
+  </section>
+</section>
+
+<section>
+  <h2>큐 — 카드2 (BOJ 2164)</h2>
+  <div class="box" style="font-size:0.8em">
+    맨 위 카드 버리기 → 다음 카드 맨 아래로 이동 → 반복.<br>
+    <code>deque</code>의 popleft() / append()로 O(1) 구현.
+  </div>
+  <pre><code class="python">from collections import deque
+
+N = int(input())
+cards = deque(range(1, N + 1))
+
+while len(cards) > 1:
+    cards.popleft()                   # 맨 위 카드 버리기
+    cards.append(cards.popleft())     # 다음 카드 맨 아래로
+
+print(cards[0])</code></pre>
+  <div class="box" style="margin-top:.8em; font-size:0.78em">
+    <strong>시간복잡도:</strong> O(N) — deque 양끝 연산이 O(1)이므로 N번 반복에도 효율적.
+  </div>
+</section>
+
+<section>
+  <h2>집합 — 과제 안 한 사람</h2>
+  <div class="box" style="font-size:0.8em">
+    전체 학생 집합에서 제출한 학생 집합을 차집합 연산으로 처리.<br>
+    Python set의 `-` 연산자 활용.
+  </div>
+  <pre><code class="python">n = int(input())
+all_students = set(input().split())
+m = int(input())
+submitted = set(input().split())
+
+not_submitted = sorted(all_students - submitted)
+print(' '.join(not_submitted))</code></pre>
+</section>
+
+<section>
+  <h1>Q &amp; A</h1>
+  <p style="color:#9CA3AF">github.com/recoderbin/algorithm-study</p>
+</section>
+
+</div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/dist/reveal.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/plugin/highlight/highlight.js"></script>
+<script>Reveal.initialize({ width:1280, height:720, margin:0.08, hash:true, slideNumber:true, plugins:[RevealHighlight] });</script>
+</body>
+</html>

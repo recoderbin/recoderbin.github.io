@@ -226,6 +226,11 @@ widgets:
         links:
             eduroam 슬라이드: /eduroam/
             Syslog 슬라이드: /syslog/
+            ML 슬라이드 (통합): /ml/
+            명함 관리 슬라이드: /card/
+            쓰레기 신고 슬라이드: /trash/
+            Arduino 슬라이드: /bookstore/
+            알고리즘 슬라이드: /algorithm/
     # Categories widget configurations
     -
         # Where should the widget be placed, left sidebar or right sidebar

@@ -70,6 +70,12 @@ print(cards[0])
 
 ---
 
+## 발표 슬라이드
+
+<a href="https://recoderbin.github.io/algorithm/" target="_blank" style="display:inline-block; padding:8px 20px; background:#701A75; color:#fff; border-radius:6px; text-decoration:none;">▶ Reveal.js 슬라이드 보기</a>
+
+---
+
 ## GitHub
 
 [github.com/recoderbin/algorithm-study](https://github.com/recoderbin/algorithm-study)
