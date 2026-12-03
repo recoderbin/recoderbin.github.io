@@ -75,10 +75,12 @@ updated_option: 'mtime'
 per_page: 10
 pagination_dir: page
 
-# Inject custom CSS
+# Inject custom CSS + banner HTML
 inject:
   head:
     - '<link rel="stylesheet" href="/css/custom.css">'
+  body:
+    - '<div id="site-banner"><span class="banner-title">ChoiYoungJune</span><span class="banner-sub">Network Infrastructure Engineer · Daejeon, Korea</span></div>'
 
 # Extensions
 theme: icarus
