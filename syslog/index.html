@@ -1,0 +1,638 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Syslog Viewer — ChoiYoungJune</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/dist/reset.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/dist/reveal.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/dist/theme/night.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/plugin/highlight/monokai.css">
+<style>
+  :root {
+    --accent:  #34D399;
+    --accent2: #38BDF8;
+    --muted:   #94A3B8;
+    --surface: #1E293B;
+    --warn:    #FBBF24;
+    --red:     #F87171;
+  }
+
+  .reveal {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+    font-size: 26px;
+  }
+
+  .reveal h1, .reveal h2, .reveal h3 {
+    text-wrap: balance;
+    letter-spacing: -0.02em;
+  }
+
+  .reveal h1 { font-size: 1.8em; color: #fff; }
+  .reveal h2 { font-size: 1.3em; color: var(--accent); border-bottom: 1px solid #334155; padding-bottom: 0.3em; margin-bottom: 0.6em; }
+  .reveal h3 { font-size: 1.0em; color: var(--accent2); }
+
+  .reveal .slides section { text-align: left; }
+  .reveal .slides section.center-slide { text-align: center; }
+
+  .reveal p, .reveal li { font-size: 0.82em; line-height: 1.7; color: #CBD5E1; }
+  .reveal ul { margin-left: 1.2em; }
+  .reveal li { margin-bottom: 0.4em; }
+
+  .label {
+    display: inline-block;
+    font-size: 0.55em;
+    font-family: 'Courier New', monospace;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+    border: 1px solid #334155;
+    padding: 2px 10px;
+    border-radius: 3px;
+    margin-bottom: 1em;
+  }
+
+  .accent  { color: var(--accent);  font-weight: 600; }
+  .accent2 { color: var(--accent2); font-weight: 600; }
+  .warn    { color: var(--warn); }
+  .red     { color: var(--red); }
+  .muted   { color: var(--muted); font-size: 0.85em; }
+
+  .box {
+    background: var(--surface);
+    border: 1px solid #334155;
+    border-left: 3px solid var(--accent);
+    border-radius: 4px;
+    padding: 0.8em 1.2em;
+    margin: 0.5em 0;
+    font-size: 0.78em;
+    line-height: 1.6;
+  }
+  .box.blue   { border-left-color: var(--accent2); }
+  .box.yellow { border-left-color: var(--warn); }
+  .box.red    { border-left-color: var(--red); }
+
+  .cols { display: grid; gap: 1em; }
+  .cols-2 { grid-template-columns: 1fr 1fr; }
+  .cols-3 { grid-template-columns: 1fr 1fr 1fr; }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid #334155;
+    border-radius: 6px;
+    padding: 1em;
+  }
+  .card-label {
+    font-size: 0.6em;
+    font-family: 'Courier New', monospace;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 0.5em;
+  }
+  .card-title {
+    font-size: 0.95em;
+    font-weight: 700;
+    color: var(--accent);
+    margin-bottom: 0.4em;
+  }
+  .card p { font-size: 0.75em; color: #94A3B8; line-height: 1.5; margin: 0; }
+
+  .flow {
+    font-family: 'Courier New', monospace;
+    font-size: 0.72em;
+    background: var(--surface);
+    border: 1px solid #334155;
+    border-radius: 4px;
+    padding: 1em 1.4em;
+    line-height: 1.9;
+    color: #CBD5E1;
+  }
+  .flow .arrow { color: var(--accent2); }
+  .flow .node  { color: var(--accent); font-weight: 600; }
+  .flow .note  { color: var(--muted); font-size: 0.9em; }
+  .flow .ylw   { color: var(--warn); font-weight: 600; }
+
+  .tag {
+    display: inline-block;
+    font-family: 'Courier New', monospace;
+    font-size: 0.6em;
+    padding: 2px 8px;
+    border-radius: 3px;
+    background: #0F172A;
+    border: 1px solid #334155;
+    color: var(--accent);
+    margin: 2px;
+  }
+
+  .tag.blue { color: var(--accent2); }
+
+  .number-big {
+    font-size: 3em;
+    font-weight: 800;
+    color: var(--accent);
+    letter-spacing: -0.04em;
+    line-height: 1;
+  }
+
+  .kv-table { width: 100%; border-collapse: collapse; font-size: 0.75em; }
+  .kv-table th {
+    text-align: left;
+    color: var(--muted);
+    font-family: 'Courier New', monospace;
+    font-size: 0.85em;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    padding: 0.5em 0.8em;
+    border-bottom: 1px solid #334155;
+    font-weight: 400;
+  }
+  .kv-table td { padding: 0.5em 0.8em; border-bottom: 1px solid #1E293B; color: #CBD5E1; vertical-align: top; }
+  .kv-table tr:last-child td { border-bottom: none; }
+
+  .reveal pre { width: 100%; box-shadow: none; }
+  .reveal code { font-family: 'Courier New', monospace; font-size: 0.85em; }
+  .reveal pre code { font-size: 0.75em; line-height: 1.6; padding: 1em; }
+
+  /* 제목 슬라이드 */
+  .title-slide h1 { font-size: 2.2em; line-height: 1.1; margin-bottom: 0.3em; }
+  .title-slide .subtitle { font-size: 0.85em; color: var(--muted); margin-bottom: 1.6em; }
+  .title-meta { display: flex; gap: 1.6em; font-size: 0.72em; color: var(--muted); font-family: 'Courier New', monospace; }
+  .title-meta span { color: #CBD5E1; }
+
+  /* 챕터 간지 */
+  .chapter { text-align: center; }
+  .chapter .ch-num { font-size: 5em; font-weight: 800; color: #1E293B; line-height: 1; letter-spacing: -0.04em; }
+  .chapter h2 { border: none; font-size: 1.8em; color: #fff; margin-top: -0.1em; }
+  .chapter .ch-desc { color: var(--muted); font-size: 0.8em; margin-top: 0.6em; }
+
+  /* severity 배지 */
+  .sev {
+    display: inline-block;
+    font-family: 'Courier New', monospace;
+    font-size: 0.65em;
+    padding: 1px 7px;
+    border-radius: 3px;
+    margin-right: 4px;
+    font-weight: 700;
+  }
+  .sev-0 { background:#7F1D1D; color:#FCA5A5; }
+  .sev-1 { background:#7C2D12; color:#FDBA74; }
+  .sev-2 { background:#78350F; color:#FCD34D; }
+  .sev-3 { background:#1E3A5F; color:#93C5FD; }
+  .sev-4 { background:#1A2E1A; color:#86EFAC; }
+  .sev-5 { background:#1E293B; color:#CBD5E1; }
+  .sev-6 { background:#1E293B; color:#94A3B8; }
+  .sev-7 { background:#1E293B; color:#64748B; }
+</style>
+</head>
+<body>
+<div class="reveal">
+<div class="slides">
+
+<!-- ══════════════════════════════════════════
+     01. 제목
+══════════════════════════════════════════ -->
+<section class="center-slide title-slide">
+  <span class="label">Log Infrastructure</span>
+  <h1>Syslog Viewer</h1>
+  <p class="subtitle">AI 기반 네트워크 장비 로그 중앙 수집·분석 시스템</p>
+  <div class="title-meta">
+    <div>발표자 <span>ChoiYoungJune</span></div>
+    <div>github <span>choiyoungjune</span></div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════
+     02. 목차
+══════════════════════════════════════════ -->
+<section>
+  <span class="label">Contents</span>
+  <h2>발표 순서</h2>
+  <div class="cols cols-2" style="margin-top:1em;">
+    <div>
+      <div class="box"><strong class="accent">01</strong> Syslog란?<br><span class="muted">개념 · RFC 3164 · Severity</span></div>
+      <div class="box"><strong class="accent">02</strong> 시스템 아키텍처<br><span class="muted">전체 구성 · 데이터 흐름</span></div>
+      <div class="box"><strong class="accent">03</strong> 핵심 설계<br><span class="muted">threading + asyncio · 배치 처리</span></div>
+    </div>
+    <div>
+      <div class="box"><strong class="accent">04</strong> Gemini AI 연동<br><span class="muted">자동 분석 · 채팅 인터페이스</span></div>
+      <div class="box"><strong class="accent">05</strong> 운영 자동화<br><span class="muted">systemd · 30일 보관 · VACUUM</span></div>
+      <div class="box"><strong class="accent">06</strong> 주요 기술 과제<br><span class="muted">삽질과 해결</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════
+     CHAPTER 01
+══════════════════════════════════════════ -->
+<section class="chapter">
+  <div class="ch-num">01</div>
+  <h2>Syslog란?</h2>
+  <p class="ch-desc">RFC 3164 · Facility · Severity</p>
+</section>
+
+<!-- 03. Syslog 개요 -->
+<section>
+  <span class="label">Overview</span>
+  <h2>Syslog란?</h2>
+  <p>네트워크 장비·서버가 <strong class="accent">자신의 상태·이벤트·오류를 중앙 서버로 전송</strong>하는 표준 로그 프로토콜.</p>
+  <div class="flow" style="margin: 0.8em 0;">
+<span class="node">라우터 · 스위치 · 방화벽 · 서버</span>
+  <span class="arrow">──── UDP 514 ────→</span> <span class="node">Syslog 수신 서버</span> <span class="arrow">────→</span> <span class="node">저장 · 분석</span>
+  </div>
+  <div class="cols cols-3" style="margin-top:0.8em;">
+    <div class="card">
+      <div class="card-label">기존 방식</div>
+      <div class="card-title" style="color:var(--red);">개별 접속</div>
+      <p>장비마다 직접 SSH 접속해서 로그 확인<br>→ 시간 소요, 누락 위험</p>
+    </div>
+    <div class="card">
+      <div class="card-label">Syslog 도입</div>
+      <div class="card-title">중앙 수집</div>
+      <p>모든 장비 로그를 한 곳에 모아<br>통합 조회 · 이상 감지</p>
+    </div>
+    <div class="card">
+      <div class="card-label">AI 연동</div>
+      <div class="card-title" style="color:var(--warn);">자동 분석</div>
+      <p>Gemini가 로그를 주기적으로<br>요약 · 심각도 재판단</p>
+    </div>
+  </div>
+</section>
+
+<!-- 04. RFC 3164 구조 -->
+<section>
+  <span class="label">RFC 3164</span>
+  <h2>메시지 구조</h2>
+  <div class="flow">
+&lt;PRI&gt;TIMESTAMP HOSTNAME APP[PID]: MESSAGE
+  <span class="note"> │        │         │       │       └─ 실제 로그 내용</span>
+  <span class="note"> │        │         │       └─────── 프로세스명[PID]</span>
+  <span class="note"> │        │         └─────────────── 장비 호스트명</span>
+  <span class="note"> │        └───────────────────────── 날짜·시각</span>
+  <span class="note"> └───────────────────────────────── Priority = (Facility × 8) + Severity</span>
+  </div>
+  <div class="cols cols-2" style="margin-top:0.8em;">
+    <div>
+      <h3>Severity (심각도)</h3>
+      <table class="kv-table" style="margin-top:0.4em;">
+        <tr><td><span class="sev sev-0">0</span> Emergency</td><td class="muted">시스템 사용 불가</td></tr>
+        <tr><td><span class="sev sev-1">1</span> Alert</td><td class="muted">즉각 조치 필요</td></tr>
+        <tr><td><span class="sev sev-2">2</span> Critical</td><td class="muted">심각한 오류</td></tr>
+        <tr><td><span class="sev sev-3">3</span> Error</td><td class="muted">오류</td></tr>
+        <tr><td><span class="sev sev-4">4</span> Warning</td><td class="muted">경고</td></tr>
+        <tr><td><span class="sev sev-6">6</span> Info</td><td class="muted">일반 정보</td></tr>
+      </table>
+    </div>
+    <div>
+      <h3>실제 메시지 예시</h3>
+      <div class="box" style="margin-top:0.4em; font-family:'Courier New',monospace; font-size:0.72em; line-height:1.8;">
+        &lt;13&gt;Dec 3 09:15:32 router01 sshd[1234]: Accepted password for admin<br>
+        <span class="note">PRI=13 → Facility=1(user), Severity=5(Notice)</span>
+      </div>
+      <div class="box yellow" style="margin-top:0.6em;">
+        <strong class="warn">비표준 장비 문제</strong><br>
+        PRI 없음 · timestamp 형식 혼재 · hostname 생략<br>
+        → 단계별 정규식 파서 + graceful fallback 필요
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════
+     CHAPTER 02
+══════════════════════════════════════════ -->
+<section class="chapter">
+  <div class="ch-num">02</div>
+  <h2>시스템 아키텍처</h2>
+  <p class="ch-desc">전체 구성 · 데이터 흐름</p>
+</section>
+
+<!-- 05. 아키텍처 -->
+<section>
+  <span class="label">Architecture</span>
+  <h2>전체 구성</h2>
+  <div class="flow">
+<span class="node">네트워크 장비 / 서버</span>  <span class="arrow">──── UDP 514 ────→</span>  <span class="node">UDP 수신 스레드</span>
+                                              <span class="note">RFC 3164 파싱 (정규식)</span>
+                                                     <span class="arrow">↓</span> queue.Queue (thread-safe)
+                                        <span class="node">asyncio drain_queue()</span>
+                                              <span class="note">0.5초 · 최대 200건 배치</span>
+                                                     <span class="arrow">↓</span>
+                                           <span class="node">PostgreSQL</span>  <span class="note">(logs 테이블)</span>
+                                                     <span class="arrow">↓</span>
+                                    <span class="ylw">Gemini AI batch_analyze()</span>
+                                      <span class="note">ai_summary IS NULL 행 처리</span>
+                                                     <span class="arrow">↓</span>
+                                        <span class="node">FastAPI (port 9200)</span>
+                                <span class="note">REST API · WebSocket · 웹 UI · AI 채팅</span>
+  </div>
+</section>
+
+<!-- 06. 기술 스택 구성 -->
+<section>
+  <span class="label">Stack</span>
+  <h2>기술 스택</h2>
+  <div class="cols cols-2">
+    <div>
+      <table class="kv-table">
+        <tr><th>컴포넌트</th><th>역할</th></tr>
+        <tr><td>UDP 소켓</td><td class="muted">syslog 수신 (port 514)</td></tr>
+        <tr><td>threading</td><td class="muted">blocking I/O 분리</td></tr>
+        <tr><td>queue.Queue</td><td class="muted">스레드 ↔ asyncio 연결</td></tr>
+        <tr><td>FastAPI</td><td class="muted">웹 서버 (비동기)</td></tr>
+        <tr><td>asyncpg</td><td class="muted">비동기 PostgreSQL</td></tr>
+      </table>
+    </div>
+    <div>
+      <table class="kv-table">
+        <tr><th>컴포넌트</th><th>역할</th></tr>
+        <tr><td>PostgreSQL</td><td class="muted">로그 저장 (30일)</td></tr>
+        <tr><td>Gemini API</td><td class="muted">로그 자동 분석·요약</td></tr>
+        <tr><td>uvicorn</td><td class="muted">ASGI 서버</td></tr>
+        <tr><td>systemd</td><td class="muted">자동 기동·재시작</td></tr>
+        <tr><td>cron</td><td class="muted">30일 retention</td></tr>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════
+     CHAPTER 03
+══════════════════════════════════════════ -->
+<section class="chapter">
+  <div class="ch-num">03</div>
+  <h2>핵심 설계</h2>
+  <p class="ch-desc">threading + asyncio · 배치 처리</p>
+</section>
+
+<!-- 07. threading + asyncio -->
+<section>
+  <span class="label">Design</span>
+  <h2>threading + asyncio 혼합 설계</h2>
+  <div class="box yellow" style="margin-bottom:0.8em;">
+    <strong class="warn">문제</strong> — UDP <code>recvfrom()</code>은 blocking I/O.<br>
+    asyncio 이벤트 루프 안에서 직접 호출하면 <strong>전체 서버가 멈춤</strong>.
+  </div>
+  <pre><code class="language-python"># ① UDP 수신: 별도 스레드 (blocking 허용)
+def udp_receiver():
+    while True:
+        data, addr = sock.recvfrom(65535)
+        log_queue.put(parse_syslog(data))   # thread-safe queue에 적재
+
+# ② DB 저장: asyncio 코루틴 (비동기)
+async def drain_queue():
+    while True:
+        batch = []
+        while not log_queue.empty() and len(batch) < 200:
+            batch.append(log_queue.get_nowait())
+        if batch:
+            await db_pool.executemany(INSERT_SQL, batch)
+        await asyncio.sleep(0.5)            # 0.5초 주기</code></pre>
+  <div class="box" style="margin-top:0.6em;">
+    <strong>결과</strong> — 수신 스레드와 asyncio가 독립적으로 동작.<br>
+    대량 패킷이 들어와도 웹 서버 응답에 영향 없음.
+  </div>
+</section>
+
+<!-- 08. RFC 3164 파서 -->
+<section>
+  <span class="label">Parser</span>
+  <h2>RFC 3164 비표준 대응 파서</h2>
+  <pre><code class="language-python">def parse_syslog(data: bytes) -> dict:
+    msg = data.decode('utf-8', errors='replace')
+
+    # ① PRI 추출 — 없으면 facility=1(user), severity=6(info) 기본값
+    pri_match = re.match(r"^<(\d+)>", msg)
+    pri = int(pri_match.group(1)) if pri_match else 14
+    facility, severity = pri >> 3, pri & 0x7
+
+    # ② timestamp — 있으면 소비하고 없으면 무시
+    ts_match = re.match(r"^[A-Za-z]{3}\s+\d{1,2}\s+\d{2}:\d{2}:\d{2}\s+", msg)
+
+    # ③ app[pid]: message — 실패하면 message 전체로 처리
+    app_match = re.match(r"^([^\[\s:]+?)(?:\[(\d+)\])?:\s*(.*)", msg, re.DOTALL)
+
+    return {'facility': facility, 'severity': severity, ...}</code></pre>
+  <div class="box" style="margin-top:0.6em;">
+    파싱 오류 시 <code>repr(data)</code>를 raw 필드에 저장 → 디버깅 가능하게 유지
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════
+     CHAPTER 04
+══════════════════════════════════════════ -->
+<section class="chapter">
+  <div class="ch-num">04</div>
+  <h2>Gemini AI 연동</h2>
+  <p class="ch-desc">자동 분석 · 로그 요약 · 채팅</p>
+</section>
+
+<!-- 09. Gemini AI -->
+<section>
+  <span class="label">AI</span>
+  <h2>Gemini AI 자동 분석</h2>
+  <div class="cols cols-2">
+    <div>
+      <h3>동작 방식</h3>
+      <div class="flow" style="margin-top:0.4em;">
+<span class="note">주기적으로 실행</span>
+<span class="arrow">↓</span>
+<span class="node">ai_summary IS NULL</span> 행 조회
+<span class="note">(최대 50건씩 배치)</span>
+<span class="arrow">↓</span>
+<span class="ylw">Gemini API</span> 전송
+<span class="note">로그 요약 + severity 판단</span>
+<span class="arrow">↓</span>
+<span class="node">ai_summary, ai_severity</span> UPDATE
+      </div>
+    </div>
+    <div>
+      <h3>JSON 파싱 문제 & 해결</h3>
+      <div class="box yellow" style="margin-top:0.4em;">
+        <strong class="warn">문제</strong> — JSON 반환 요청에도<br>
+        앞뒤에 설명 텍스트 혼재:<br>
+        <code>"물론이죠! [{"id":1,...}] 이상입니다."</code>
+      </div>
+      <pre style="margin-top:0.4em;"><code class="language-python"># 정규식으로 JSON 블록만 추출
+match = re.search(
+    r'\[.*\]', text, re.DOTALL
+)
+if match:
+    results = json.loads(match.group())</code></pre>
+    </div>
+  </div>
+  <div class="box" style="margin-top:0.6em;">
+    웹 UI 채팅창에서 로그 데이터에 대해 <strong class="accent">자연어로 질문</strong> 가능 — "어제 오류 패턴이 뭔가요?"
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════
+     CHAPTER 05
+══════════════════════════════════════════ -->
+<section class="chapter">
+  <div class="ch-num">05</div>
+  <h2>운영 자동화</h2>
+  <p class="ch-desc">systemd · 30일 보관 · VACUUM</p>
+</section>
+
+<!-- 10. 운영 자동화 -->
+<section>
+  <span class="label">Operations</span>
+  <h2>운영 자동화</h2>
+  <div class="cols cols-2">
+    <div>
+      <h3>systemd 서비스</h3>
+      <pre style="margin-top:0.4em;"><code class="language-ini">[Service]
+WorkingDirectory=/opt/syslog-viewer
+ExecStart=/usr/bin/python3 -m uvicorn \
+  main:app --host 0.0.0.0 --port 9200
+Restart=always</code></pre>
+      <div class="box yellow" style="margin-top:0.5em; font-size:0.76em;">
+        <strong class="warn">주의</strong> WorkingDirectory 미설정 시<br>
+        정적 파일 경로 오류 발생 (FileNotFoundError)
+      </div>
+    </div>
+    <div>
+      <h3>30일 retention (cron)</h3>
+      <pre style="margin-top:0.4em;"><code class="language-bash"># 매일 새벽 2시 실행
+0 2 * * * /opt/syslog-viewer/retention.sh
+
+# retention.sh
+psql -c "DELETE FROM logs
+  WHERE received_at < NOW() - INTERVAL '30 days';"
+
+psql -c "VACUUM ANALYZE logs;"</code></pre>
+      <div class="box red" style="margin-top:0.5em; font-size:0.76em;">
+        <strong class="red">VACUUM 필수</strong> — DELETE만 하면<br>
+        PostgreSQL이 dead tuple을 디스크에서<br>
+        실제로 반환하지 않음
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════
+     CHAPTER 06
+══════════════════════════════════════════ -->
+<section class="chapter">
+  <div class="ch-num">06</div>
+  <h2>주요 기술 과제</h2>
+  <p class="ch-desc">설계·구현 과정에서 맞닥뜨린 문제들</p>
+</section>
+
+<!-- 11. 과제 1,2 -->
+<section>
+  <span class="label">Challenge 01 · 02</span>
+  <h2>UDP 514 바인딩 · asyncio 블로킹</h2>
+  <div class="box yellow" style="margin-bottom:0.6em;">
+    <strong class="warn">UDP 514 권한 문제</strong><br>
+    Linux에서 1024 미만 포트는 root 필요.<br>
+    <code>setcap</code>으로 Python 바이너리에 권한 부여 시도 → venv에서 모듈 임포트 실패<br>
+    → <strong>systemd 서비스를 root로 실행</strong>하는 방식으로 해결
+  </div>
+  <div class="box yellow">
+    <strong class="warn">asyncio 이벤트 루프 블로킹</strong><br>
+    <code>asyncio.get_event_loop().run_in_executor()</code> 시도 →<br>
+    반환값이 한 번뿐이라 연속 수신 루프에 맞지 않음<br>
+    → <strong>threading.Thread(daemon=True) + queue.Queue</strong> 패턴으로 전환
+  </div>
+</section>
+
+<!-- 12. 과제 3,4 -->
+<section>
+  <span class="label">Challenge 03 · 04</span>
+  <h2>DB 스키마 변경 · VACUUM 누락</h2>
+  <div class="box yellow" style="margin-bottom:0.6em;">
+    <strong class="warn">운영 중 컬럼 추가</strong><br>
+    <code>source_ip</code>, <code>ai_severity</code> 컬럼을 나중에 추가해야 했는데,<br>
+    <code>ALTER TABLE ... ADD COLUMN</code> → 이미 존재하면 오류<br>
+    → <code>ALTER TABLE logs ADD COLUMN IF NOT EXISTS source_ip VARCHAR(45);</code><br>
+    → <strong>lifespan에서 앱 시작마다 멱등하게 실행</strong>
+  </div>
+  <div class="box red">
+    <strong class="red">VACUUM 없이 DELETE만 실행</strong><br>
+    DELETE 후 디스크 사용량이 줄지 않는 현상 발생.<br>
+    PostgreSQL은 삭제 행을 "dead tuple"로 표시만 하고 즉시 회수하지 않음.<br>
+    → retention.sh에 <code>VACUUM ANALYZE logs;</code> 추가 후 실제 반환 확인
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════
+     기술 스택
+══════════════════════════════════════════ -->
+<section>
+  <span class="label">Tech Stack</span>
+  <h2>사용 기술 한눈에 보기</h2>
+  <div class="cols cols-2">
+    <div>
+      <table class="kv-table">
+        <tr><th>수신</th><th></th></tr>
+        <tr><td>UDP 소켓</td><td class="muted">syslog port 514</td></tr>
+        <tr><td>RFC 3164 파서</td><td class="muted">단계별 정규식 + fallback</td></tr>
+        <tr><th style="padding-top:0.8em;">처리</th><th></th></tr>
+        <tr><td>threading</td><td class="muted">blocking I/O 분리</td></tr>
+        <tr><td>asyncio</td><td class="muted">비동기 이벤트 루프</td></tr>
+        <tr><td>queue.Queue</td><td class="muted">thread-safe 버퍼</td></tr>
+      </table>
+    </div>
+    <div>
+      <table class="kv-table">
+        <tr><th>저장</th><th></th></tr>
+        <tr><td>asyncpg</td><td class="muted">비동기 PostgreSQL</td></tr>
+        <tr><td>PostgreSQL</td><td class="muted">로그 DB, 30일 보관</td></tr>
+        <tr><th style="padding-top:0.8em;">분석 / 서빙</th><th></th></tr>
+        <tr><td>Gemini API</td><td class="muted">로그 자동 요약·분석</td></tr>
+        <tr><td>FastAPI + uvicorn</td><td class="muted">웹 서버 (port 9200)</td></tr>
+        <tr><td>systemd + cron</td><td class="muted">자동 기동 · retention</td></tr>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════
+     핵심 요약
+══════════════════════════════════════════ -->
+<section class="center-slide">
+  <span class="label">Summary</span>
+  <h2 style="text-align:center; border:none; color:#fff; font-size:1.8em; margin-bottom:0.8em;">핵심 요약</h2>
+  <div style="max-width:600px; margin:0 auto; text-align:left;">
+    <div class="box"><strong class="accent">01</strong> syslog = 모든 장비 로그를 한 곳으로 — UDP 514, RFC 3164 표준</div>
+    <div class="box"><strong class="accent">02</strong> threading + asyncio 분리 — blocking I/O를 이벤트 루프에서 격리</div>
+    <div class="box"><strong class="accent">03</strong> 비표준 장비 대응 — 단계별 정규식 파서 + graceful fallback</div>
+    <div class="box"><strong class="accent">04</strong> Gemini AI 자동 분석 — 배치 요약·심각도 판단·채팅 인터페이스</div>
+    <div class="box"><strong class="accent">05</strong> 운영 자동화 — systemd 자동 기동 + cron DELETE + VACUUM</div>
+  </div>
+</section>
+
+<section class="center-slide title-slide">
+  <h2 style="border:none; color:#fff; font-size:2em;">감사합니다</h2>
+  <p class="subtitle" style="margin-top:0.6em;">Q &amp; A</p>
+  <div class="title-meta" style="justify-content:center; margin-top:2em;">
+    <div>github <span>choiyoungjune</span></div>
+  </div>
+</section>
+
+</div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/dist/reveal.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/plugin/highlight/highlight.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/plugin/notes/notes.js"></script>
+<script>
+  Reveal.initialize({
+    hash: true,
+    slideNumber: 'c/t',
+    transition: 'slide',
+    transitionSpeed: 'fast',
+    controls: true,
+    progress: true,
+    center: false,
+    width: 1280,
+    height: 720,
+    margin: 0.08,
+    plugins: [RevealHighlight, RevealNotes]
+  });
+</script>
+</body>
+</html>
