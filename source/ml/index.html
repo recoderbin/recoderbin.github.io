@@ -1,0 +1,317 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ML/AI 프로젝트 발표</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/dist/reset.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/dist/reveal.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/dist/theme/night.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/plugin/highlight/monokai.css">
+<style>
+  :root { --accent: #A78BFA; }
+  .reveal { font-size: 26px; }
+  .reveal h1 { font-size: 1.8em; color: var(--accent); }
+  .reveal h2 { font-size: 1.3em; color: var(--accent); border-bottom: 1px solid rgba(167,139,250,.4); padding-bottom: .3em; }
+  .reveal h3 { font-size: 1.0em; color: #C4B5FD; }
+  .reveal pre { font-size: 0.55em; }
+  .reveal table { font-size: 0.8em; }
+  .reveal table th { background: rgba(167,139,250,.2); }
+  .tag { display:inline-block; background:rgba(167,139,250,.2); color:#C4B5FD;
+         padding:2px 10px; border-radius:4px; font-size:0.7em; margin:3px; }
+  .accent { color: var(--accent); font-weight: bold; }
+  .box { background:rgba(255,255,255,.05); border-left:3px solid var(--accent);
+         padding:.6em 1em; border-radius:4px; margin:.5em 0; font-size:0.85em; }
+  .flow { display:flex; justify-content:center; align-items:center; gap:.5em; flex-wrap:wrap; }
+  .flow-item { background:rgba(167,139,250,.15); border:1px solid rgba(167,139,250,.4);
+               padding:.4em .9em; border-radius:6px; font-size:0.8em; }
+  .arrow { color: var(--accent); font-size:1.2em; }
+</style>
+</head>
+<body>
+<div class="reveal">
+<div class="slides">
+
+<!-- 제목 -->
+<section>
+  <h1>ML / AI 프로젝트</h1>
+  <p style="color:#9CA3AF">ChoiYoungJune · 2025</p>
+  <div style="margin-top:1.5em; display:flex; justify-content:center; gap:1em; flex-wrap:wrap;">
+    <span class="tag">해수면 상승 예측</span>
+    <span class="tag">수면 무호흡 탐지</span>
+    <span class="tag">위험 야생동물 인식</span>
+  </div>
+</section>
+
+<!-- 목차 -->
+<section>
+  <h2>목차</h2>
+  <ol style="line-height:2.2em;">
+    <li>해수면 상승 예측 — RNN / LSTM 시계열 모델</li>
+    <li>수면 무호흡 탐지 — 신경망 분류 모델</li>
+    <li>위험 야생동물 인식 — SIFT 특징점 매칭</li>
+  </ol>
+</section>
+
+<!-- ───────────── PROJECT 1 ───────────── -->
+<section>
+  <section>
+    <h2>① 해수면 상승 예측</h2>
+    <p style="color:#9CA3AF">RNN / LSTM 시계열 모델</p>
+    <div class="box">
+      기후변화 데이터셋으로 연도별 해수면 상승을 예측.<br>
+      SimpleRNN과 LSTM 두 아키텍처를 비교 실험.
+    </div>
+    <div style="margin-top:1em">
+      <span class="tag">TensorFlow/Keras</span>
+      <span class="tag">pandas</span>
+      <span class="tag">scikit-learn</span>
+      <span class="tag">matplotlib</span>
+    </div>
+  </section>
+
+  <section>
+    <h2>데이터 처리</h2>
+    <pre><code class="python">df = pd.read_csv("climate_change_dataset.csv")
+
+# 연도·국가 기준 평균 집계
+df_grouped = df.groupby(["Year", "Country"]).mean().reset_index()
+
+# MinMaxScaler 정규화
+scaler = MinMaxScaler()
+scaled = scaler.fit_transform(df_grouped[features])
+
+# 시계열 시퀀스 생성 (window=10)
+def create_sequences(data, seq_len=10):
+    X, y = [], []
+    for i in range(len(data) - seq_len):
+        X.append(data[i:i+seq_len])
+        y.append(data[i+seq_len])
+    return np.array(X), np.array(y)</code></pre>
+  </section>
+
+  <section>
+    <h2>모델 아키텍처</h2>
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:1em;">
+      <div>
+        <h3>SimpleRNN</h3>
+        <div class="flow" style="flex-direction:column; gap:.3em;">
+          <div class="flow-item">Input (seq_len, features)</div>
+          <div class="arrow">↓</div>
+          <div class="flow-item">SimpleRNN(64)</div>
+          <div class="arrow">↓</div>
+          <div class="flow-item">Dropout</div>
+          <div class="arrow">↓</div>
+          <div class="flow-item">Dense(1)</div>
+        </div>
+      </div>
+      <div>
+        <h3>LSTM</h3>
+        <div class="flow" style="flex-direction:column; gap:.3em;">
+          <div class="flow-item">Input (seq_len, features)</div>
+          <div class="arrow">↓</div>
+          <div class="flow-item" style="border-color:#A78BFA">LSTM(64)</div>
+          <div class="arrow">↓</div>
+          <div class="flow-item">Dropout</div>
+          <div class="arrow">↓</div>
+          <div class="flow-item">Dense(1)</div>
+        </div>
+      </div>
+    </div>
+    <div class="box" style="margin-top:1em; font-size:0.75em;">
+      EarlyStopping 콜백으로 과적합 방지 · 성능 지표: MSE, R² Score
+    </div>
+  </section>
+</section>
+
+<!-- ───────────── PROJECT 2 ───────────── -->
+<section>
+  <section>
+    <h2>② 수면 무호흡 탐지</h2>
+    <p style="color:#9CA3AF">신경망 3클래스 분류</p>
+    <div class="box">
+      Sleep Health &amp; Lifestyle 데이터셋으로<br>
+      수면 장애 여부와 종류를 신경망으로 분류.
+    </div>
+    <table style="margin-top:1em">
+      <tr><th>클래스</th><th>의미</th></tr>
+      <tr><td>0</td><td>정상 (None)</td></tr>
+      <tr><td>1</td><td>수면 무호흡 (Sleep Apnea)</td></tr>
+      <tr><td>2</td><td>불면증 (Insomnia)</td></tr>
+    </table>
+    <div style="margin-top:.8em">
+      <span class="tag">TensorFlow/Keras</span>
+      <span class="tag">scikit-learn</span>
+      <span class="tag">pandas</span>
+    </div>
+  </section>
+
+  <section>
+    <h2>전처리 파이프라인</h2>
+    <pre><code class="python">from sklearn.compose import ColumnTransformer
+from sklearn.preprocessing import StandardScaler, OneHotEncoder
+
+preprocessor = ColumnTransformer([
+    ('num', StandardScaler(), numeric_cols),   # Age, Sleep Duration 등
+    ('cat', OneHotEncoder(), categorical_cols) # Gender, Occupation 등
+])
+
+X = preprocessor.fit_transform(df[features])
+y = LabelEncoder().fit_transform(df['Sleep Disorder'])
+X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2)</code></pre>
+  </section>
+
+  <section>
+    <h2>모델 구조</h2>
+    <pre><code class="python">model = Sequential([
+    Dense(64, activation='relu', input_shape=(n_features,)),
+    Dense(32, activation='relu'),
+    Dense(3, activation='softmax')   # 3클래스 출력
+])
+
+model.compile(
+    optimizer='adam',
+    loss='sparse_categorical_crossentropy',
+    metrics=['accuracy']
+)
+model.fit(X_train, y_train, epochs=30)</code></pre>
+    <div class="flow" style="margin-top:.8em">
+      <div class="flow-item">Dense(64) ReLU</div>
+      <div class="arrow">→</div>
+      <div class="flow-item">Dense(32) ReLU</div>
+      <div class="arrow">→</div>
+      <div class="flow-item" style="border-color:#A78BFA">Dense(3) Softmax</div>
+    </div>
+  </section>
+</section>
+
+<!-- ───────────── PROJECT 3 ───────────── -->
+<section>
+  <section>
+    <h2>③ 위험 야생동물 인식</h2>
+    <p style="color:#9CA3AF">SIFT 특징점 매칭 + PyQt5 GUI</p>
+    <div class="box">
+      SIFT 알고리즘으로 야생동물을 인식하고,<br>
+      경고음을 재생하는 실시간 감지 시스템.
+    </div>
+    <table style="margin-top:1em">
+      <tr><th>클래스</th><th>종류</th></tr>
+      <tr><td>멧돼지</td><td>위험 동물</td></tr>
+      <tr><td>고라니</td><td>위험 동물</td></tr>
+      <tr><td>까치</td><td>조류</td></tr>
+      <tr><td>사람</td><td>비교 기준</td></tr>
+    </table>
+    <div style="margin-top:.8em">
+      <span class="tag">OpenCV</span>
+      <span class="tag">SIFT</span>
+      <span class="tag">PyQt5</span>
+      <span class="tag">playsound</span>
+    </div>
+  </section>
+
+  <section>
+    <h2>SIFT 매칭 원리</h2>
+    <div class="box" style="font-size:0.8em">
+      SIFT(Scale-Invariant Feature Transform) — 크기·회전에 불변하는 특징점 추출
+    </div>
+    <pre><code class="python">sift = cv2.SIFT_create()
+bf   = cv2.BFMatcher()
+
+# 등록: 클래스별 이미지 descriptor 사전 추출
+def register_images(class_dir):
+    descriptors = {}
+    for cls in os.listdir(class_dir):
+        imgs = glob(f"{class_dir}/{cls}/*.jpg")
+        descs = []
+        for path in imgs:
+            img = cv2.imread(path, cv2.IMREAD_GRAYSCALE)
+            _, des = sift.detectAndCompute(img, None)
+            descs.append(des)
+        descriptors[cls] = descs
+    return descriptors
+
+# 인식: 프레임과 등록 descriptor 매칭
+def recognize(frame, descriptors):
+    gray = cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY)
+    _, des = sift.detectAndCompute(gray, None)
+    scores = {}
+    for cls, descs in descriptors.items():
+        good = sum(
+            len([m for m,n in bf.knnMatch(des, d, k=2) if m.distance < 0.75*n.distance])
+            for d in descs
+        )
+        scores[cls] = good
+    return max(scores, key=scores.get)</code></pre>
+  </section>
+
+  <section>
+    <h2>3가지 입력 모드</h2>
+    <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:.8em; margin-top:.5em">
+      <div class="box" style="text-align:center">
+        <div style="font-size:1.5em; margin-bottom:.3em">🖼️</div>
+        <strong>이미지 등록</strong><br>
+        <span style="font-size:0.75em; color:#9CA3AF">signFunction<br>클래스별 사진 등록</span>
+      </div>
+      <div class="box" style="text-align:center">
+        <div style="font-size:1.5em; margin-bottom:.3em">🎬</div>
+        <strong>영상 인식</strong><br>
+        <span style="font-size:0.75em; color:#9CA3AF">roadFunction<br>동영상 파일 분석</span>
+      </div>
+      <div class="box" style="text-align:center">
+        <div style="font-size:1.5em; margin-bottom:.3em">📷</div>
+        <strong>웹캠 실시간</strong><br>
+        <span style="font-size:0.75em; color:#9CA3AF">webcamFunction<br>카메라 스트림 처리</span>
+      </div>
+    </div>
+    <div class="box" style="margin-top:1em; font-size:0.8em">
+      인식 시 <span class="accent">playsound + threading</span>으로 경고음 비동기 재생
+    </div>
+  </section>
+</section>
+
+<!-- 요약 -->
+<section>
+  <h2>프로젝트 요약</h2>
+  <table>
+    <tr>
+      <th>프로젝트</th>
+      <th>알고리즘</th>
+      <th>주요 기술</th>
+    </tr>
+    <tr>
+      <td>해수면 예측</td>
+      <td>RNN / LSTM</td>
+      <td>TensorFlow, MinMaxScaler</td>
+    </tr>
+    <tr>
+      <td>수면 무호흡 탐지</td>
+      <td>Dense 신경망</td>
+      <td>TensorFlow, OneHotEncoder</td>
+    </tr>
+    <tr>
+      <td>야생동물 인식</td>
+      <td>SIFT 특징점 매칭</td>
+      <td>OpenCV, PyQt5, playsound</td>
+    </tr>
+  </table>
+</section>
+
+<!-- Q&A -->
+<section>
+  <h1>Q &amp; A</h1>
+  <p style="color:#9CA3AF">github.com/recoderbin</p>
+</section>
+
+</div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/dist/reveal.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/plugin/highlight/highlight.js"></script>
+<script>
+  Reveal.initialize({
+    width: 1280, height: 720, margin: 0.08,
+    hash: true, slideNumber: true,
+    plugins: [RevealHighlight]
+  });
+</script>
+</body>
+</html>
