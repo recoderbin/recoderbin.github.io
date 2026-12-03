@@ -1,6 +1,6 @@
 ---
 title: eduroam Korea NRO Portal 구축
-date: 2025-03-01
+date: 2026-12-03
 categories: projects
 tags:
   - eduroam
