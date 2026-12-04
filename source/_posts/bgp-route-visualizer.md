@@ -24,7 +24,6 @@ BGP(Border Gateway Protocol) 경로 이벤트를 실시간으로 받아 D3.js Fo
 | 항목 | 내용 |
 |------|------|
 | 기간 | 2026-11 |
-| 서버 | 144번 서버 (`/opt/bgp-viz`) |
 | 접속 | SSH 터널 → `localhost:8081` |
 
 ---
