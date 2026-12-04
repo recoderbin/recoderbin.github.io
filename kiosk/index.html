@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Oracle Cafe — 웹 기반 카페 키오스크</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/dist/reveal.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/dist/theme/night.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/plugin/highlight/monokai.css">
+<style>
+  :root { --accent: #A78BFA; --accent2: #60A5FA; }
+  .reveal h1, .reveal h2 { color: var(--accent); }
+  .reveal h3 { color: var(--accent2); }
+  .accent { color: var(--accent); font-weight: bold; }
+  .blue { color: var(--accent2); font-weight: bold; }
+  .label { display: inline-block; padding: 2px 10px; border-radius: 4px; font-size: 0.8em; font-weight: bold; margin: 2px; }
+  .lbl-java  { background: #c62828; color: #fff; }
+  .lbl-jsp   { background: #1565c0; color: #e3f2fd; }
+  .lbl-mysql { background: #2e7d32; color: #e8f5e9; }
+  .lbl-ajax  { background: #f9a825; color: #1a1a1a; }
+  .lbl-team  { background: #5e35b1; color: #ede7f6; }
+  .mvc-box { display: flex; gap: 12px; justify-content: center; margin-top: 16px; }
+  .mvc-layer { flex: 1; border-radius: 8px; padding: 12px; text-align: center; font-size: 0.8em; }
+  .mvc-v { background: rgba(167,139,250,0.15); border: 1px solid #A78BFA; }
+  .mvc-c { background: rgba(96,165,250,0.15); border: 1px solid #60A5FA; }
+  .mvc-m { background: rgba(52,211,153,0.15); border: 1px solid #34D399; }
+  .reveal table { font-size: 0.75em; }
+  .reveal table th { background: rgba(167,139,250,0.2); }
+  .reveal pre code { max-height: 300px; }
+  .meta-row { font-size: 0.65em; color: #aaa; margin-top: 4px; }
+  .flow-box { border-left: 4px solid var(--accent); padding: 8px 16px; margin: 8px 0; background: rgba(167,139,250,0.07); border-radius: 0 8px 8px 0; }
+</style>
+</head>
+<body>
+<div class="reveal">
+<div class="slides">
+
+<!-- 표지 -->
+<section>
+  <h1 style="font-size:1.6em;">Oracle Cafe</h1>
+  <p style="font-size:1em; color:#94a3b8;">웹 기반 카페 키오스크 (팀 프로젝트)</p>
+  <div style="margin:24px 0;">
+    <span class="label lbl-java">Java EE</span>
+    <span class="label lbl-jsp">JSP</span>
+    <span class="label lbl-jsp">Servlet</span>
+    <span class="label lbl-mysql">MySQL</span>
+    <span class="label lbl-ajax">AJAX</span>
+    <span class="label lbl-team">2인 팀</span>
+  </div>
+  <p class="meta-row">김동준 · 최영준 · 2025-12</p>
+</section>
+
+<!-- 목차 -->
+<section>
+  <h2>목차</h2>
+  <ol style="font-size:0.9em; line-height:2em;">
+    <li>프로젝트 개요</li>
+    <li>MVC 아키텍처</li>
+    <li>주요 기능</li>
+    <li>Servlet 역할</li>
+    <li>AJAX 장바구니</li>
+    <li>주문·결제 트랜잭션</li>
+    <li>DB 테이블 구성</li>
+    <li>후기</li>
+  </ol>
+</section>
+
+<!-- 개요 -->
+<section>
+  <h2>프로젝트 개요</h2>
+  <div style="font-size:0.88em; line-height:1.7em;">
+    <div class="flow-box">
+      <strong>목적</strong>: DB를 활용한 실제 상용 시스템 핵심 기능 직접 구현<br>
+      일상에서 가장 친숙한 <span class="accent">카페 키오스크</span>를 주제로 선정
+    </div>
+    <div class="flow-box">
+      <strong>범위</strong>: 메뉴 조회 → 장바구니 → 결제 → 스탬프 적립까지 전 과정
+    </div>
+    <div class="flow-box">
+      <strong>환경</strong>: Eclipse IDE · Apache Tomcat 10.1 · MySQL Workbench
+    </div>
+  </div>
+</section>
+
+<!-- MVC 아키텍처 -->
+<section>
+  <h2>MVC 아키텍처</h2>
+  <div class="mvc-box">
+    <div class="mvc-layer mvc-v">
+      <div style="font-weight:bold; margin-bottom:8px; color:#A78BFA;">View (JSP)</div>
+      <div>login.jsp<br>menu.jsp</div>
+      <div style="font-size:0.85em; margin-top:8px; color:#94a3b8;">HTML 렌더링<br>AJAX 요청 발송</div>
+    </div>
+    <div class="mvc-layer mvc-c">
+      <div style="font-weight:bold; margin-bottom:8px; color:#60A5FA;">Controller (Servlet)</div>
+      <div>LoginServlet<br>MenuServlet<br>CartServlet<br>OrderServlet</div>
+    </div>
+    <div class="mvc-layer mvc-m">
+      <div style="font-weight:bold; margin-bottom:8px; color:#34D399;">Model (DTO)</div>
+      <div>Menu.java<br>Customer.java<br>ShoppingCart.java</div>
+      <div style="font-size:0.85em; margin-top:8px; color:#94a3b8;">MySQL DAO 연동</div>
+    </div>
+  </div>
+</section>
+
+<!-- 주요 기능 -->
+<section>
+  <h2>주요 기능</h2>
+  <table>
+    <thead><tr><th>기능</th><th>설명</th></tr></thead>
+    <tbody>
+      <tr><td>로그인 / 비회원</td><td>DB 대조 로그인 + <code>formnovalidate</code> 비회원 게스트 세션</td></tr>
+      <tr><td>메뉴 조회</td><td>ALL_MENU 테이블 → JSP 카드 UI + 이미지</td></tr>
+      <tr><td>AJAX 장바구니</td><td>페이지 새로고침 없이 추가·수량 변경·삭제</td></tr>
+      <tr><td>결제 & 스탬프</td><td>ORDERS 기록 + 회원 스탬프(PC) +1 트랜잭션</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- Servlet 역할 -->
+<section>
+  <h2>Servlet 역할</h2>
+  <table>
+    <thead><tr><th>Servlet</th><th>역할</th></tr></thead>
+    <tbody>
+      <tr><td><code>LoginServlet</code></td><td>ID/PW 검증 → 회원 세션 or 게스트 세션 생성</td></tr>
+      <tr><td><code>MenuServlet</code></td><td>ALL_MENU + SHOPPINGCART 조회 → menu.jsp 전달</td></tr>
+      <tr><td><code>CartServlet</code></td><td>AJAX INSERT / UPDATE / DELETE 처리</td></tr>
+      <tr><td><code>OrderServlet</code></td><td>결제 트랜잭션 (ORDERS + 스탬프 + 장바구니 초기화)</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- AJAX 장바구니 -->
+<section>
+  <h2>AJAX 장바구니</h2>
+  <pre><code class="language-javascript" data-trim>
+// menu.jsp — 장바구니 추가 (페이지 새로고침 없음)
+function addToCart(menuId, quantity) {
+    fetch('/cart', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: `action=add&menuId=${menuId}&quantity=${quantity}`
+    })
+    .then(res => res.json())
+    .then(data => {
+        updateCartUI(data.cartItems);   // 장바구니 UI 갱신
+        showToast(`장바구니에 추가되었습니다`);
+    });
+}
+  </code></pre>
+  <p style="font-size:0.75em; color:#94a3b8;">CartServlet이 JSON으로 응답 → JS가 DOM 직접 갱신 → 새로고침 없는 UX</p>
+</section>
+
+<!-- 주문 트랜잭션 -->
+<section>
+  <h2>주문·결제 트랜잭션</h2>
+  <div style="font-size:0.85em; line-height:1.6em;">
+    <div class="flow-box">1️⃣ SHOPPINGCART에서 총액 계산</div>
+    <div class="flow-box">2️⃣ ORDERS 테이블에 주문 기록 (INSERT)</div>
+    <div class="flow-box">3️⃣ 회원이면 CUSTOMER.PC (스탬프) +1 (UPDATE)</div>
+    <div class="flow-box">4️⃣ SHOPPINGCART 비우기 (DELETE)</div>
+    <p style="margin-top:12px; color:#94a3b8; font-size:0.85em;">→ 하나의 트랜잭션으로 묶어 중간 실패 시 롤백</p>
+  </div>
+</section>
+
+<!-- DB 구성 -->
+<section>
+  <h2>DB 테이블 구성</h2>
+  <table>
+    <thead><tr><th>테이블</th><th>주요 컬럼</th></tr></thead>
+    <tbody>
+      <tr><td>ALL_MENU</td><td>menuId, name, price, category, imageUrl</td></tr>
+      <tr><td>CUSTOMER</td><td>id, pw, name, PC(스탬프)</td></tr>
+      <tr><td>SHOPPINGCART</td><td>customerId, menuId, quantity</td></tr>
+      <tr><td>ORDERS</td><td>orderId, customerId, totalPrice, orderDate</td></tr>
+    </tbody>
+  </table>
+  <p style="font-size:0.8em; color:#94a3b8; margin-top:12px;">ShoppingCart.java는 SHOPPINGCART ⋈ ALL_MENU JOIN 결과를 담는 DTO</p>
+</section>
+
+<!-- 후기 -->
+<section>
+  <h2>후기</h2>
+  <div style="font-size:0.88em; line-height:1.7em;">
+    <div class="flow-box">
+      <strong>주요 도전</strong>: AJAX 비동기 통신 — 클라이언트·서버·DB 사이의 데이터 흐름 제어
+    </div>
+    <div class="flow-box">
+      <strong>핵심 학습</strong>: 주문 처리 트랜잭션 (ORDERS 기록 → 스탬프 +1 → 장바구니 초기화)<br>
+      → 원자성을 직접 구현하며 DB 트랜잭션의 중요성을 경험
+    </div>
+    <div class="flow-box">
+      <strong>팀 협업</strong>: 2인 팀으로 View·Controller 역할 분담 → 코드 리뷰 과정에서 MVC 구조 이해 심화
+    </div>
+  </div>
+</section>
+
+</div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/dist/reveal.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/plugin/highlight/highlight.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/plugin/notes/notes.js"></script>
+<script>
+Reveal.initialize({
+  width: 1280, height: 720,
+  margin: 0.08,
+  transition: 'slide',
+  plugins: [RevealHighlight, RevealNotes]
+});
+</script>
+</body>
+</html>

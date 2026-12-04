@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BGP Route Visualizer</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/dist/reveal.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/dist/theme/night.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/plugin/highlight/monokai.css">
+<style>
+  :root { --accent: #60A5FA; --accent2: #34D399; }
+  .reveal { font-family: 'Segoe UI', system-ui, sans-serif; }
+  .reveal h1, .reveal h2 { color: var(--accent); }
+  .reveal h3 { color: var(--accent2); }
+  .accent { color: var(--accent); font-weight: bold; }
+  .green  { color: var(--accent2); font-weight: bold; }
+  .label  { display: inline-block; padding: 2px 10px; border-radius: 4px; font-size: 0.8em; font-weight: bold; margin: 2px; }
+  .lbl-cpp   { background: #1565c0; color: #e3f2fd; }
+  .lbl-cs    { background: #5e35b1; color: #ede7f6; }
+  .lbl-js    { background: #2e7d32; color: #e8f5e9; }
+  .lbl-db    { background: #f9a825; color: #1a1a1a; }
+  .lbl-docker{ background: #0288d1; color: #fff; }
+  .layer-box { border-left: 4px solid var(--accent); padding: 8px 16px; margin: 8px 0; background: rgba(96,165,250,0.08); border-radius: 0 8px 8px 0; }
+  .reveal table { font-size: 0.75em; }
+  .reveal table th { background: rgba(96,165,250,0.2); }
+  .reveal pre code { max-height: 320px; }
+  .flow-arrow { font-size: 1.4em; color: var(--accent); }
+  .stat-card { display: inline-block; border: 1px solid var(--accent); border-radius: 8px; padding: 10px 20px; margin: 6px; min-width: 120px; }
+  .stat-num { font-size: 2em; font-weight: bold; color: var(--accent); }
+  .meta-row { font-size: 0.65em; color: #aaa; margin-top: 4px; }
+</style>
+</head>
+<body>
+<div class="reveal">
+<div class="slides">
+
+<!-- 표지 -->
+<section>
+  <h1 style="font-size:1.8em;">BGP Route Visualizer</h1>
+  <p style="font-size:1.1em; color:#94a3b8;">실시간 인터넷 경로 시각화 대시보드</p>
+  <div style="margin:30px 0;">
+    <span class="label lbl-cpp">C++17</span>
+    <span class="label lbl-cs">C# .NET 8</span>
+    <span class="label lbl-js">D3.js v7</span>
+    <span class="label lbl-db">SQLite</span>
+    <span class="label lbl-docker">Docker</span>
+  </div>
+  <p class="meta-row">최영준 · 2026-11</p>
+</section>
+
+<!-- 목차 -->
+<section>
+  <h2>목차</h2>
+  <ol style="font-size:0.9em; line-height:2em;">
+    <li>배경 및 목적</li>
+    <li>시스템 아키텍처 (3계층)</li>
+    <li>BGP 이벤트 유형</li>
+    <li>핵심 알고리즘 — BFS 경로 탐색</li>
+    <li>SSE 실시간 스트림</li>
+    <li>AS 구성 & 허브 분석</li>
+    <li>기술 스택 선택 이유</li>
+    <li>한계와 확장 방향</li>
+  </ol>
+</section>
+
+<!-- 배경 -->
+<section>
+  <h2>배경 — 왜 만들었나</h2>
+  <div style="display:flex; gap:20px; align-items:flex-start; font-size:0.85em;">
+    <div style="flex:1; border:1px solid #ef5350; border-radius:8px; padding:16px;">
+      <div style="color:#ef5350; font-weight:bold; margin-bottom:8px;">기존 방식</div>
+      <code>$ show ip bgp</code>
+      <p style="margin-top:8px;">텍스트 테이블 수백~수천 줄<br>경로 모양·변화 감 잡기 어려움</p>
+    </div>
+    <div class="flow-arrow" style="padding-top:40px;">→</div>
+    <div style="flex:1; border:1px solid #34D399; border-radius:8px; padding:16px;">
+      <div style="color:#34D399; font-weight:bold; margin-bottom:8px;">BGP Route Visualizer</div>
+      <p>브라우저에서 토폴로지 그래프<br>경로 하이라이트 + 실시간 로그</p>
+      <p style="margin-top:8px; font-size:0.85em; color:#94a3b8;">NSO 워크샵 BGP 개념 시연용</p>
+    </div>
+  </div>
+</section>
+
+<!-- 아키텍처 -->
+<section>
+  <h2>시스템 아키텍처 (3계층)</h2>
+  <div class="layer-box">
+    <span class="label lbl-cpp">C++17</span> 데이터 계층 — 2~7초마다 BGP 이벤트 생성, BFS 경로 탐색, SQLite INSERT
+  </div>
+  <div style="text-align:center; color:#60A5FA;">↓ Docker Volume 공유 (bgp-data)</div>
+  <div class="layer-box">
+    <span class="label lbl-cs">C# .NET 8</span> API 계층 — REST API + SSE 스트림 (`/api/events/stream`)
+  </div>
+  <div style="text-align:center; color:#60A5FA;">↓ JSON / text/event-stream</div>
+  <div class="layer-box">
+    <span class="label lbl-js">D3.js v7</span> 프론트엔드 — Force-Directed 토폴로지 그래프, 경로 애니메이션
+  </div>
+  <p style="font-size:0.7em; color:#94a3b8; margin-top:12px;">외부 포트 없음 — SSH 터널(144번 서버 :8080 → localhost:8081)로만 접근</p>
+</section>
+
+<!-- BGP 이벤트 -->
+<section>
+  <h2>BGP 이벤트 유형</h2>
+  <table>
+    <thead><tr><th>이벤트</th><th>색상</th><th>의미</th><th>비율</th></tr></thead>
+    <tbody>
+      <tr><td><code>UPDATE</code></td><td style="color:#60A5FA;">■ 파랑</td><td>새 경로 광고</td><td>67%</td></tr>
+      <tr><td><code>WITHDRAW</code></td><td style="color:#ef5350;">■ 빨강</td><td>경로 철회</td><td>17%</td></tr>
+      <tr><td><code>PATH_CHANGE</code></td><td style="color:#AB47BC;">■ 보라</td><td>경로 변경</td><td>17%</td></tr>
+    </tbody>
+  </table>
+  <div style="margin-top:24px; font-size:0.85em;">
+    <div style="display:flex; gap:12px; justify-content:center;">
+      <div class="stat-card"><div class="stat-num">19</div>AS 노드</div>
+      <div class="stat-card"><div class="stat-num">30</div>링크</div>
+      <div class="stat-card"><div class="stat-num">&lt;1.5s</div>지연</div>
+    </div>
+  </div>
+</section>
+
+<!-- BFS 알고리즘 -->
+<section>
+  <h2>핵심 알고리즘 — BFS 경로 탐색</h2>
+  <p style="font-size:0.8em;">두 AS 사이의 최단 홉 경로를 BFS O(V+E)로 탐색 (V=19, E=30)</p>
+  <pre><code class="language-cpp" data-trim>
+// 큐 기반 BFS — 인접 AS 순회
+std::queue&lt;std::pair&lt;int, std::vector&lt;int&gt;&gt;&gt; q;
+q.push({from_asn, {from_asn}});
+while (!q.empty()) {
+    auto [node, path] = q.front(); q.pop();
+    for (int nb : adj[node]) {
+        if (nb == to_asn) return path + nb;    // 도착!
+        if (!visited[nb]) {
+            visited[nb] = true;
+            q.push({nb, path + nb});
+        }
+    }
+}
+  </code></pre>
+  <p style="font-size:0.75em; color:#94a3b8;">예: KREONET → Google = 3홉 (KREONET → KT → Lumen → Google)</p>
+</section>
+
+<!-- SSE -->
+<section>
+  <h2>SSE 실시간 스트림 (C#)</h2>
+  <pre><code class="language-csharp" data-trim>
+app.MapGet("/api/events/stream", async (HttpContext ctx) => {
+    ctx.Response.Headers["Content-Type"] = "text/event-stream";
+    long lastId = GetCurrentMaxId(db);          // 과거 건너뜀
+    while (!ctx.RequestAborted.IsCancellationRequested) {
+        var events = GetEventsAfter(db, lastId, limit: 5);
+        foreach (var e in events) {
+            await ctx.Response.WriteAsync($"data: {e.ToJson()}\n\n");
+            lastId = e.Id;
+        }
+        await Task.Delay(1500);                 // 1.5초 폴링
+    }
+});
+  </code></pre>
+  <p style="font-size:0.75em; color:#94a3b8;">이벤트 생성 후 최대 1.5초 내 화면 반영 → 경로 에지 2.5초 하이라이트</p>
+</section>
+
+<!-- AS 구성 -->
+<section>
+  <h2>AS 구성 & 허브 분석</h2>
+  <table style="font-size:0.72em;">
+    <thead><tr><th>유형</th><th>색상</th><th>AS (예)</th></tr></thead>
+    <tbody>
+      <tr><td>Research (R&amp;E)</td><td style="color:#60A5FA;">■</td><td>KREONET, TEIN, GÉANT, Internet2</td></tr>
+      <tr><td>ISP</td><td style="color:#FFB300;">■</td><td>KT, SKB, LGU+</td></tr>
+      <tr><td>Hyperscaler</td><td style="color:#ef5350;">■</td><td>Google, Amazon, Meta, Cloudflare</td></tr>
+      <tr><td>Transit</td><td style="color:#AB47BC;">■</td><td>Lumen, NTT, HE, Cogent</td></tr>
+    </tbody>
+  </table>
+  <div style="margin-top:16px; font-size:0.82em;">
+    <span class="label lbl-cpp" style="background:#6a1b9a;">허브 1위</span>
+    <strong style="color:#AB47BC;"> Lumen AS3356 — 11개 링크</strong>
+    <p style="font-size:0.85em; color:#94a3b8;">국내 ISP 3사 + 하이퍼스케일러 4곳이 모두 Lumen에 연결<br>→ 실제 Tier-1 트랜짓 사업자 역할을 그대로 반영</p>
+  </div>
+</section>
+
+<!-- 기술 선택 이유 -->
+<section>
+  <h2>기술 스택 선택 이유</h2>
+  <table style="font-size:0.78em;">
+    <thead><tr><th>계층</th><th>기술</th><th>선택 이유</th></tr></thead>
+    <tbody>
+      <tr><td>데이터 생성</td><td>C++17</td><td>빠른 그래프 탐색, 메모리 효율</td></tr>
+      <tr><td>API 서버</td><td>C# .NET 8</td><td>Minimal API로 REST·SSE 짧게 구현</td></tr>
+      <tr><td>프론트엔드</td><td>D3.js v7</td><td>인터랙티브 Force-Directed 그래프 표준</td></tr>
+      <tr><td>저장소</td><td>SQLite</td><td>별도 DB 서버 없이 볼륨으로 공유</td></tr>
+      <tr><td>인프라</td><td>Docker Compose</td><td>명령 1줄로 2개 컨테이너 운영</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- 한계와 확장 -->
+<section>
+  <h2>한계와 확장 방향</h2>
+  <div style="display:flex; gap:16px; font-size:0.8em;">
+    <div style="flex:1; border:1px solid #ef5350; border-radius:8px; padding:12px;">
+      <div style="color:#ef5350; margin-bottom:8px; font-weight:bold;">현재 한계</div>
+      <ul style="list-style:none; padding:0;">
+        <li>🔴 시뮬레이션 데이터 (실제 BGP 미연동)</li>
+        <li>🔴 고정 토폴로지 (실제 경로와 다름)</li>
+        <li>🔴 SQLite (대용량 처리 불가)</li>
+        <li>🔴 필터·알림 없음</li>
+      </ul>
+    </div>
+    <div style="flex:1; border:1px solid #34D399; border-radius:8px; padding:12px;">
+      <div style="color:#34D399; margin-bottom:8px; font-weight:bold;">확장 방향</div>
+      <ul style="list-style:none; padding:0;">
+        <li>🟢 RIPE NCC RIS Live WebSocket</li>
+        <li>🟢 D3 + TopoJSON 세계 지도</li>
+        <li>🟢 ClickHouse / TimescaleDB</li>
+        <li>🟢 AS 유형·국가 필터 + Slack 경보</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- 마무리 -->
+<section>
+  <h2>정리</h2>
+  <div style="font-size:0.9em; line-height:1.8em;">
+    <p>✅ <span class="accent">C++ / C# / JavaScript</span> 3언어를 계층별로 역할 분담</p>
+    <p>✅ 별도 메시지 브로커 없이 <span class="green">SSE</span>로 1.5초 이내 실시간성</p>
+    <p>✅ <span class="accent">Docker Compose 2컨테이너</span>로 단순 배포</p>
+    <p>✅ 외부 포트 없는 <span class="green">SSH 터널 접근</span>으로 보안 유지</p>
+  </div>
+  <p style="margin-top:30px; font-size:0.75em; color:#94a3b8;">교육·시연 목적으로 완성 · 실제 모니터링 용도는 RIPE RIS 연동 후 가능</p>
+</section>
+
+</div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/dist/reveal.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/plugin/highlight/highlight.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/plugin/notes/notes.js"></script>
+<script>
+Reveal.initialize({
+  width: 1280, height: 720,
+  margin: 0.08,
+  transition: 'slide',
+  plugins: [RevealHighlight, RevealNotes]
+});
+</script>
+</body>
+</html>

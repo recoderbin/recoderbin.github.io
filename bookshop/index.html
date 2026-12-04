@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>온라인 서점 시스템</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/dist/reveal.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/dist/theme/night.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/plugin/highlight/monokai.css">
+<style>
+  :root { --accent: #FB923C; --accent2: #FBBF24; }
+  .reveal h1, .reveal h2 { color: var(--accent); }
+  .reveal h3 { color: var(--accent2); }
+  .accent { color: var(--accent); font-weight: bold; }
+  .yellow { color: var(--accent2); font-weight: bold; }
+  .label { display: inline-block; padding: 2px 10px; border-radius: 4px; font-size: 0.8em; font-weight: bold; margin: 2px; }
+  .lbl-java  { background: #c62828; color: #fff; }
+  .lbl-mysql { background: #2e7d32; color: #e8f5e9; }
+  .lbl-jdbc  { background: #1565c0; color: #e3f2fd; }
+  .feature-box { border-left: 4px solid var(--accent); padding: 10px 16px; margin: 10px 0; background: rgba(251,146,60,0.08); border-radius: 0 8px 8px 0; }
+  .reveal table { font-size: 0.78em; }
+  .reveal table th { background: rgba(251,146,60,0.2); }
+  .reveal pre code { max-height: 300px; }
+  .meta-row { font-size: 0.65em; color: #aaa; margin-top: 4px; }
+  .screen-row { display: flex; gap: 12px; justify-content: center; margin-top: 16px; }
+  .screen-card { flex: 1; border: 1px solid var(--accent); border-radius: 8px; padding: 12px; text-align: center; font-size: 0.78em; }
+  .flow-step { display: flex; align-items: center; gap: 12px; margin: 8px 0; font-size: 0.85em; }
+  .step-num { width: 28px; height: 28px; border-radius: 50%; background: var(--accent); color: #1a1a1a; font-weight: bold; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+</style>
+</head>
+<body>
+<div class="reveal">
+<div class="slides">
+
+<!-- 표지 -->
+<section>
+  <h1 style="font-size:1.8em;">온라인 서점 시스템</h1>
+  <p style="font-size:1em; color:#94a3b8;">Java + MySQL 도서 구매 애플리케이션</p>
+  <div style="margin:24px 0;">
+    <span class="label lbl-java">Java</span>
+    <span class="label lbl-mysql">MySQL</span>
+    <span class="label lbl-jdbc">JDBC</span>
+  </div>
+  <p class="meta-row">최영준</p>
+</section>
+
+<!-- 목차 -->
+<section>
+  <h2>목차</h2>
+  <ol style="font-size:0.9em; line-height:2em;">
+    <li>프로젝트 개요</li>
+    <li>화면 흐름</li>
+    <li>로그인 & DB 연결 로딩</li>
+    <li>도서 정보 조회</li>
+    <li>수령 기간 선택</li>
+    <li>인기 도서 차트</li>
+    <li>친구에게 선물 보내기</li>
+  </ol>
+</section>
+
+<!-- 개요 -->
+<section>
+  <h2>프로젝트 개요</h2>
+  <div style="font-size:0.88em; line-height:1.7em;">
+    <div class="feature-box">
+      <strong>목적</strong>: MySQL과 Java를 연동해 온라인 서점의 핵심 기능을 직접 구현
+    </div>
+    <div class="feature-box">
+      <strong>특징</strong>: 로그인 → 도서 조회 → 수령일 선택 → 차트 → 선물 보내기<br>
+      전 과정을 하나의 애플리케이션에서 처리
+    </div>
+  </div>
+  <table style="margin-top:20px;">
+    <thead><tr><th>기능</th><th>기술</th></tr></thead>
+    <tbody>
+      <tr><td>로그인 / 로딩</td><td>MySQL 회원 테이블 조회, DB 연결 상태 로딩 UI</td></tr>
+      <tr><td>도서 조회</td><td>MySQL 도서 테이블 → 이름·가격·평점 출력</td></tr>
+      <tr><td>기간 선택</td><td>달력 버튼 클릭 → 텍스트 자동 입력</td></tr>
+      <tr><td>인기 도서</td><td>장르별 구매 횟수 차트, 평점순 목록</td></tr>
+      <tr><td>선물 보내기</td><td>친구 목록 DB 조회 → 선물 수신자 INSERT</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- 화면 흐름 -->
+<section>
+  <h2>화면 흐름</h2>
+  <div style="margin-top:16px;">
+    <div class="flow-step">
+      <div class="step-num">1</div>
+      <div><strong>로그인 화면</strong> — ID/PW 입력, DB 연결 로딩 (100% 완료 시 "연동 끝" → 메인 이동)</div>
+    </div>
+    <div class="flow-step">
+      <div class="step-num">2</div>
+      <div><strong>메인 화면</strong> — 도서 선택 → 구매 책 정보란에 상세 정보 표시</div>
+    </div>
+    <div class="flow-step">
+      <div class="step-num">3</div>
+      <div><strong>기간 선택</strong> — 수령 선호일 클릭 → 구매 정보란에 날짜 자동 입력</div>
+    </div>
+    <div class="flow-step">
+      <div class="step-num">4</div>
+      <div><strong>인기 도서</strong> — 장르별 구매 횟수 차트, 평점순 조회</div>
+    </div>
+    <div class="flow-step">
+      <div class="step-num">5</div>
+      <div><strong>친구에게 보내기</strong> — 친구 목록 조회 → 선물 수신자 선택 → 전송</div>
+    </div>
+  </div>
+</section>
+
+<!-- 로그인 & 로딩 -->
+<section>
+  <h2>로그인 & DB 연결 로딩</h2>
+  <div style="display:flex; gap:20px; font-size:0.85em; align-items:flex-start; margin-top:16px;">
+    <div style="flex:1;">
+      <div class="feature-box">
+        <strong>로딩 화면</strong><br>
+        DB 연결 진행률을 로딩 UI로 표시<br>
+        연결 100% 완료 → <span class="accent">"연동 끝"</span> 출력<br>
+        → 메인 화면으로 자동 이동
+      </div>
+    </div>
+    <div style="flex:1;">
+      <div class="feature-box">
+        <strong>로그인 처리</strong><br>
+        MYSQL 회원 테이블에서<br>
+        입력된 ID / PW 일치 여부 조회<br>
+        일치 → 메인 / 불일치 → 오류 화면
+      </div>
+    </div>
+  </div>
+  <pre style="margin-top:16px;"><code class="language-java" data-trim>
+// JDBC 연결 예시
+Connection conn = DriverManager.getConnection(
+    "jdbc:mysql://localhost:3306/bookstore", user, pw);
+PreparedStatement ps = conn.prepareStatement(
+    "SELECT * FROM member WHERE id=? AND pw=?");
+ps.setString(1, inputId);
+ps.setString(2, inputPw);
+ResultSet rs = ps.executeQuery();
+  </code></pre>
+</section>
+
+<!-- 도서 정보 조회 -->
+<section>
+  <h2>도서 정보 조회</h2>
+  <div class="feature-box">
+    <strong>기능</strong>: 선택한 도서의 이름·가격·평점 등 상세 정보를 MySQL에서 조회해 화면에 출력
+  </div>
+  <div class="feature-box">
+    <strong>수령 선호일</strong>: 빈칸 클릭 → 기간 선택 화면으로 전환
+  </div>
+  <table style="margin-top:16px;">
+    <thead><tr><th>도서 정보 항목</th><th>설명</th></tr></thead>
+    <tbody>
+      <tr><td>도서명</td><td>MySQL 도서 테이블에서 조회</td></tr>
+      <tr><td>가격</td><td>구매 금액 표시</td></tr>
+      <tr><td>평점</td><td>장르별 평점 데이터</td></tr>
+      <tr><td>수령 선호일</td><td>기간 선택 화면에서 입력</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- 기간 선택 -->
+<section>
+  <h2>수령 기간 선택</h2>
+  <div style="font-size:0.88em;">
+    <div class="feature-box">
+      <strong>동작 방식</strong>
+      <ol style="margin-top:8px; line-height:1.8em;">
+        <li>수령 선호일 빈칸 클릭 → 기간 선택 화면 열림</li>
+        <li>달력 형태의 날짜 버튼에서 원하는 날짜 클릭</li>
+        <li>클릭한 버튼의 텍스트가 빈칸에 자동 입력됨</li>
+        <li>"입력" 버튼 클릭 → 구매 책 정보란에 선택 날짜 반영</li>
+      </ol>
+    </div>
+    <p style="font-size:0.82em; color:#94a3b8; margin-top:12px;">
+      버튼 클릭 이벤트로 텍스트를 추출해 입력 필드에 자동 채움<br>
+      → 사용자가 날짜를 직접 타이핑하지 않아도 되는 UX
+    </p>
+  </div>
+</section>
+
+<!-- 인기 도서 차트 -->
+<section>
+  <h2>인기 도서 차트</h2>
+  <div style="display:flex; gap:16px; font-size:0.85em; margin-top:16px;">
+    <div style="flex:1;">
+      <div class="feature-box">
+        <strong>장르별 차트</strong><br>
+        DB에 기록된 장르별 구매 횟수를 차트로 시각화<br>
+        어떤 장르가 가장 인기인지 한눈에 파악
+      </div>
+    </div>
+    <div style="flex:1;">
+      <div class="feature-box">
+        <strong>평점순 목록</strong><br>
+        해당 장르에 속한 도서를<br>
+        평점 높은 순서로 정렬해 출력
+      </div>
+    </div>
+  </div>
+  <div style="margin-top:20px; font-size:0.82em; color:#94a3b8;">
+    장르 선택 → DB 쿼리 → 구매 횟수/평점 집계 → 차트 렌더링
+  </div>
+</section>
+
+<!-- 친구에게 선물 -->
+<section>
+  <h2>친구에게 선물 보내기</h2>
+  <div class="feature-box">
+    <strong>친구 목록 조회</strong><br>
+    DB에 저장된 친구들의 이름을 전체 또는 조건별로 조회<br>
+    원하는 사람을 선택 체크
+  </div>
+  <div class="feature-box">
+    <strong>선물 전송</strong><br>
+    "보내기" 클릭 → 선택된 친구들을 수신자 DB에 INSERT<br>
+    "초기화" 클릭 → 검색 결과 삭제
+  </div>
+  <pre style="margin-top:12px;"><code class="language-java" data-trim>
+// 선물 수신자 INSERT 예시
+String sql = "INSERT INTO gift_receiver (sender_id, receiver_id, book_id)"
+           + " VALUES (?, ?, ?)";
+PreparedStatement ps = conn.prepareStatement(sql);
+for (String receiverId : selectedFriends) {
+    ps.setString(1, currentUser);
+    ps.setString(2, receiverId);
+    ps.setInt(3, selectedBookId);
+    ps.addBatch();
+}
+ps.executeBatch();
+  </code></pre>
+</section>
+
+<!-- 마무리 -->
+<section>
+  <h2>정리</h2>
+  <div style="font-size:0.9em; line-height:1.8em;">
+    <p>✅ <span class="accent">Java + MySQL JDBC</span> 직접 연동으로 DB 기반 앱 개발 경험</p>
+    <p>✅ 로딩 UI → 로그인 → 도서 조회 → 결제 <span class="yellow">전 흐름 구현</span></p>
+    <p>✅ <span class="accent">장르별 차트</span>로 데이터 시각화</p>
+    <p>✅ <span class="yellow">친구 선물</span> 기능으로 소셜 기능 추가</p>
+  </div>
+</section>
+
+</div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/dist/reveal.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/plugin/highlight/highlight.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/plugin/notes/notes.js"></script>
+<script>
+Reveal.initialize({
+  width: 1280, height: 720,
+  margin: 0.08,
+  transition: 'slide',
+  plugins: [RevealHighlight, RevealNotes]
+});
+</script>
+</body>
+</html>
