@@ -566,14 +566,14 @@ def nt_hash(password: str) -> str:
   <pre><code class="language-bash"># 서브넷 명시적 고정
 docker network create \
   --driver bridge \
-  --subnet xxx.xx.0.0/16 \
+  --subnet ooo.ooo.0.0/16 \
   eduroam
 
 # docker-compose.yml에서 고정 IP 지정
 networks:
   eduroam:
     external: true
-    ipv4_address: xxx.xx.xx.xx</code></pre>
+    ipv4_address: ooo.ooo.ooo.ooo</code></pre>
   <div class="box green" style="margin-top:0.6em;">
     <strong>교훈</strong> — 외부 Docker 네트워크는 서브넷을 반드시 명시적으로 고정.
   </div>
