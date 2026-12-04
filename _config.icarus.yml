@@ -231,6 +231,11 @@ widgets:
             쓰레기 신고 슬라이드: /trash/
             Arduino 슬라이드: /bookstore/
             알고리즘 슬라이드: /algorithm/
+            BGP Visualizer 슬라이드: /bgp/
+            명함 생성기 슬라이드: /cardgen/
+            식당 관리 슬라이드: /restaurant/
+            Oracle Cafe 슬라이드: /kiosk/
+            온라인 서점 슬라이드: /bookshop/
     # Categories widget configurations
     -
         # Where should the widget be placed, left sidebar or right sidebar

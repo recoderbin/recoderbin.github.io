@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Business Card Generator</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/dist/reveal.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/dist/theme/night.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/plugin/highlight/monokai.css">
+<style>
+  :root { --accent: #34D399; --accent2: #60A5FA; }
+  .reveal h1, .reveal h2 { color: var(--accent); }
+  .reveal h3 { color: var(--accent2); }
+  .accent { color: var(--accent); font-weight: bold; }
+  .blue { color: var(--accent2); font-weight: bold; }
+  .label { display: inline-block; padding: 2px 10px; border-radius: 4px; font-size: 0.8em; font-weight: bold; margin: 2px; }
+  .lbl-py    { background: #1565c0; color: #e3f2fd; }
+  .lbl-flask { background: #2e7d32; color: #e8f5e9; }
+  .lbl-pil   { background: #6a1b9a; color: #f3e5f5; }
+  .lbl-js    { background: #f9a825; color: #1a1a1a; }
+  .lbl-docker{ background: #0288d1; color: #fff; }
+  .tpl-box { display: inline-block; width: 160px; height: 90px; border-radius: 8px; margin: 8px; vertical-align: middle; padding: 10px; font-size: 0.7em; }
+  .tpl-classic { background: #fff; color: #1a1a1a; border-left: 8px solid #7c3aed; }
+  .tpl-dark    { background: #1a1a2e; color: #fff; border-bottom: 6px solid #34D399; }
+  .tpl-modern  { background: linear-gradient(to bottom, #34D399 40%, #fff 40%); color: #1a1a1a; }
+  .reveal table { font-size: 0.75em; }
+  .reveal table th { background: rgba(52,211,153,0.2); }
+  .reveal pre code { max-height: 300px; }
+  .meta-row { font-size: 0.65em; color: #aaa; margin-top: 4px; }
+  .flow-box { border-left: 4px solid var(--accent); padding: 8px 16px; margin: 8px 0; background: rgba(52,211,153,0.07); border-radius: 0 8px 8px 0; }
+</style>
+</head>
+<body>
+<div class="reveal">
+<div class="slides">
+
+<!-- 표지 -->
+<section>
+  <h1 style="font-size:1.8em;">Business Card Generator</h1>
+  <p style="font-size:1em; color:#94a3b8;">실시간 명함 이미지 생성 웹 애플리케이션</p>
+  <div style="margin:24px 0;">
+    <span class="label lbl-py">Python 3.9</span>
+    <span class="label lbl-flask">Flask</span>
+    <span class="label lbl-pil">Pillow (PIL)</span>
+    <span class="label lbl-js">Canvas API</span>
+    <span class="label lbl-docker">Docker</span>
+  </div>
+  <p class="meta-row">최영준 · 2026-06</p>
+</section>
+
+<!-- 목차 -->
+<section>
+  <h2>목차</h2>
+  <ol style="font-size:0.9em; line-height:2em;">
+    <li>프로젝트 개요</li>
+    <li>기술 스택</li>
+    <li>템플릿 3종</li>
+    <li>핵심 구현 — Canvas ↔ PIL 좌표 변환</li>
+    <li>백엔드 흐름 (Flask → PIL → PNG)</li>
+    <li>프론트엔드 흐름 (Canvas 실시간 미리보기)</li>
+    <li>배포 구성</li>
+  </ol>
+</section>
+
+<!-- 개요 -->
+<section>
+  <h2>프로젝트 개요</h2>
+  <div style="font-size:0.88em; line-height:1.7em;">
+    <div class="flow-box">
+      <strong>프론트엔드</strong>: Canvas 2D API로 텍스트 위치·크기를 실시간 미리보기<br>드래그 앤 드롭으로 각 요소 이동
+    </div>
+    <div class="flow-box">
+      <strong>백엔드</strong>: Flask + Pillow로 동일 레이아웃을 900×500 고해상도 PNG 출력<br>한국어 NanumGothic TTF 직접 렌더링
+    </div>
+    <div class="flow-box">
+      <strong>빌드 도구 없음</strong>: Vanilla JS 단일 HTML 파일 SPA (739줄)<br>별도 번들러·트랜스파일러 없이 순수 ES6
+    </div>
+  </div>
+</section>
+
+<!-- 기술 스택 -->
+<section>
+  <h2>기술 스택</h2>
+  <table>
+    <thead><tr><th>영역</th><th>기술</th><th>역할</th></tr></thead>
+    <tbody>
+      <tr><td>백엔드</td><td>Python 3.9 / Flask</td><td>REST API, PNG 반환</td></tr>
+      <tr><td>이미지 생성</td><td>Pillow (PIL)</td><td>900×500 PNG 드로잉</td></tr>
+      <tr><td>프론트엔드</td><td>HTML5 + CSS3 + ES6</td><td>빌드 도구 없는 SPA</td></tr>
+      <tr><td>그래픽 API</td><td>Canvas 2D API</td><td>실시간 미리보기</td></tr>
+      <tr><td>한글 폰트</td><td>NanumGothic TTF</td><td>서버 PIL 렌더링</td></tr>
+      <tr><td>인프라</td><td>Docker Compose</td><td>포트 8082 → 5000</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- 템플릿 3종 -->
+<section>
+  <h2>템플릿 3종</h2>
+  <div style="display:flex; justify-content:center; gap:16px; margin-top:20px;">
+    <div class="tpl-box tpl-classic">
+      <div style="font-weight:bold; font-size:1.1em;">Classic</div>
+      <div style="font-size:0.85em; color:#555;">흰 배경 + 왼쪽 10px<br>보라 세로 바</div>
+    </div>
+    <div class="tpl-box tpl-dark">
+      <div style="font-weight:bold; font-size:1.1em;">Dark</div>
+      <div style="font-size:0.85em; color:#94a3b8;">다크 배경 + 하단<br>8px 가로 바</div>
+    </div>
+    <div class="tpl-box tpl-modern">
+      <div style="font-weight:bold; font-size:1.1em;">Modern</div>
+      <div style="font-size:0.85em; color:#333;">그라디언트 헤더<br>185px 영역</div>
+    </div>
+  </div>
+  <p style="font-size:0.8em; color:#94a3b8; margin-top:16px;">각 템플릿별 배경색·악센트색·텍스트 색상 커스터마이징 가능</p>
+</section>
+
+<!-- Canvas ↔ PIL 좌표 변환 -->
+<section>
+  <h2>핵심 구현 — 좌표 변환</h2>
+  <p style="font-size:0.82em;">Canvas와 PIL의 텍스트 기준점이 다릅니다.</p>
+  <table style="font-size:0.8em; margin-bottom:16px;">
+    <thead><tr><th>환경</th><th>기준점</th></tr></thead>
+    <tbody>
+      <tr><td>Canvas 2D</td><td>텍스트 baseline (아래쪽)</td></tr>
+      <tr><td>PIL ImageDraw</td><td>텍스트 top-left (위쪽)</td></tr>
+    </tbody>
+  </table>
+  <pre><code class="language-python" data-trim>
+def canvas_y_to_pil(canvas_y, font_size):
+    """Canvas baseline Y → PIL top-left Y"""
+    return int(canvas_y - font_size * 0.78)
+
+# 사용 예
+cx = int(pos['name']['x'])
+cy = canvas_y_to_pil(pos['name']['y'], sz['name'])
+draw.text((cx, cy), data['name'], font=load_font(sz['name']), fill=tc)
+  </code></pre>
+  <p style="font-size:0.7em; color:#94a3b8;">0.78 계수 = 대부분의 TrueType 폰트에서 ascender 비율 근사값</p>
+</section>
+
+<!-- 백엔드 흐름 -->
+<section>
+  <h2>백엔드 흐름</h2>
+  <pre><code class="language-python" data-trim>
+@app.route('/generate', methods=['POST'])
+def generate():
+    data = {k: request.form.get(k, '') for k in FIELDS}
+    pos  = json.loads(request.form.get('positions', '{}'))
+    sz   = json.loads(request.form.get('sizes', '{}'))
+
+    img  = Image.new('RGB', (W, H))          # 900 × 500
+    draw = ImageDraw.Draw(img)
+
+    # 1) 배경 그리기 (classic / dark / modern)
+    draw_bg(draw, data)
+    # 2) 텍스트 요소 그리기
+    draw_elements(draw, data, pos, sz, company_align)
+
+    buf = io.BytesIO()
+    img.save(buf, 'PNG')
+    buf.seek(0)
+    return send_file(buf, mimetype='image/png',
+                     download_name='business_card.png', as_attachment=True)
+  </code></pre>
+</section>
+
+<!-- 배포 구성 -->
+<section>
+  <h2>배포 구성</h2>
+  <pre><code class="language-yaml" data-trim>
+# docker-compose.yml
+services:
+  card-studio:
+    build: .
+    container_name: premium_card_generator
+    ports:
+      - "8082:5000"    # 호스트 8082 → 컨테이너 5000
+    restart: always
+  </code></pre>
+  <div style="font-size:0.82em; margin-top:16px; color:#94a3b8;">
+    <p>Dockerfile: <code>python:3.9-slim</code> 기반, NanumGothic 폰트 복사</p>
+    <p>접근: <code>http://localhost:8082</code> (로컬 실행 또는 SSH 터널)</p>
+  </div>
+</section>
+
+</div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/dist/reveal.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/plugin/highlight/highlight.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/plugin/notes/notes.js"></script>
+<script>
+Reveal.initialize({
+  width: 1280, height: 720,
+  margin: 0.08,
+  transition: 'slide',
+  plugins: [RevealHighlight, RevealNotes]
+});
+</script>
+</body>
+</html>

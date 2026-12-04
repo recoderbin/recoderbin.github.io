@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>식당 관리 시스템</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/dist/reveal.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/dist/theme/night.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/plugin/highlight/monokai.css">
+<style>
+  :root { --accent: #FBBF24; --accent2: #34D399; }
+  .reveal h1, .reveal h2 { color: var(--accent); }
+  .reveal h3 { color: var(--accent2); }
+  .accent { color: var(--accent); font-weight: bold; }
+  .green { color: var(--accent2); font-weight: bold; }
+  .label { display: inline-block; padding: 2px 10px; border-radius: 4px; font-size: 0.8em; font-weight: bold; margin: 2px; }
+  .lbl-py     { background: #1565c0; color: #e3f2fd; }
+  .lbl-django { background: #2e7d32; color: #e8f5e9; }
+  .lbl-db     { background: #f9a825; color: #1a1a1a; }
+  .lbl-chart  { background: #ef5350; color: #fff; }
+  .module-box { border-left: 4px solid var(--accent); padding: 8px 16px; margin: 8px 0; background: rgba(251,191,36,0.07); border-radius: 0 8px 8px 0; }
+  .reveal table { font-size: 0.75em; }
+  .reveal table th { background: rgba(251,191,36,0.2); }
+  .reveal pre code { max-height: 300px; }
+  .meta-row { font-size: 0.65em; color: #aaa; margin-top: 4px; }
+  .screen-card { display: inline-block; border: 1px solid var(--accent); border-radius: 8px; padding: 10px 14px; margin: 6px; min-width: 130px; text-align: center; font-size: 0.75em; }
+</style>
+</head>
+<body>
+<div class="reveal">
+<div class="slides">
+
+<!-- 표지 -->
+<section>
+  <h1 style="font-size:1.8em;">식당 관리 시스템</h1>
+  <p style="font-size:1em; color:#94a3b8;">Django 기반 사내 식당 운영 도구</p>
+  <div style="margin:24px 0;">
+    <span class="label lbl-py">Python</span>
+    <span class="label lbl-django">Django</span>
+    <span class="label lbl-db">SQLite</span>
+    <span class="label lbl-chart">Chart.js</span>
+  </div>
+  <p class="meta-row">최영준 · 2025-07</p>
+</section>
+
+<!-- 목차 -->
+<section>
+  <h2>목차</h2>
+  <ol style="font-size:0.9em; line-height:2em;">
+    <li>프로젝트 목적</li>
+    <li>기술 스택</li>
+    <li>앱(모듈) 구성</li>
+    <li>주요 화면</li>
+    <li>재고 & 냉장고 관리</li>
+    <li>근무표</li>
+    <li>공지사항 / FAQ</li>
+  </ol>
+</section>
+
+<!-- 목적 -->
+<section>
+  <h2>프로젝트 목적</h2>
+  <div style="font-size:0.88em; line-height:1.7em;">
+    <div class="module-box">
+      <strong>문제</strong>: 사내 식당의 재고·근무표·공지사항을 별도 Excel/메모장으로 관리<br>
+      → 담당자 교체 시 인수인계 어려움, 실시간 현황 파악 불가
+    </div>
+    <div class="module-box">
+      <strong>해결</strong>: Django 웹으로 한 곳에서 조회·수정<br>
+      재고 수량을 바 차트로 시각화 → 한눈에 현황 파악
+    </div>
+  </div>
+</section>
+
+<!-- 기술 스택 -->
+<section>
+  <h2>기술 스택</h2>
+  <table>
+    <thead><tr><th>영역</th><th>기술</th><th>역할</th></tr></thead>
+    <tbody>
+      <tr><td>백엔드</td><td>Python / Django</td><td>ORM, URL 라우팅, 뷰</td></tr>
+      <tr><td>데이터베이스</td><td>SQLite 3</td><td>파일 기반 경량 DB</td></tr>
+      <tr><td>템플릿</td><td>Django Template</td><td>HTML 서버사이드 렌더링</td></tr>
+      <tr><td>차트</td><td>Chart.js</td><td>재고·냉장고 현황 바 차트</td></tr>
+      <tr><td>샘플 데이터</td><td>populate_data.py</td><td>초기 데이터 자동 생성</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- 앱 구성 -->
+<section>
+  <h2>앱(모듈) 구성</h2>
+  <div class="module-box">
+    <span class="label lbl-django">inventory</span>
+    재고 품목 / 냉장고 재고 / 유제품(전처리) 관리
+  </div>
+  <div class="module-box">
+    <span class="label lbl-django">schedule</span>
+    근무표 (날짜·장소·시간·비고)
+  </div>
+  <div class="module-box">
+    <span class="label lbl-django">community</span>
+    공지사항 / FAQ
+  </div>
+  <div class="module-box">
+    <span class="label lbl-py">config</span>
+    Django 프로젝트 설정 (settings.py, urls.py)
+  </div>
+</section>
+
+<!-- 주요 화면 -->
+<section>
+  <h2>주요 화면</h2>
+  <div style="display:flex; flex-wrap:wrap; justify-content:center; gap:8px; margin-top:16px;">
+    <div class="screen-card">🏠<br>메인 화면<br><span style="color:#94a3b8;">메뉴 카드</span></div>
+    <div class="screen-card">📊<br>재고 현황<br><span style="color:#94a3b8;">가로 바 차트</span></div>
+    <div class="screen-card">❄️<br>냉장고 현황<br><span style="color:#94a3b8;">섹션별 차트</span></div>
+    <div class="screen-card">📅<br>근무표<br><span style="color:#94a3b8;">날짜별 조회</span></div>
+    <div class="screen-card">📢<br>공지사항<br><span style="color:#94a3b8;">직원 공지</span></div>
+    <div class="screen-card">❓<br>FAQ<br><span style="color:#94a3b8;">자주 묻는 질문</span></div>
+  </div>
+</section>
+
+<!-- 재고 관리 -->
+<section>
+  <h2>재고 & 냉장고 관리</h2>
+  <div style="font-size:0.82em;">
+    <table>
+      <thead><tr><th>섹션</th><th>모델</th><th>내용</th></tr></thead>
+      <tbody>
+        <tr><td>재고 현황</td><td>Stock</td><td>품목명·종류·수량·제조사 + 가로 바 차트</td></tr>
+        <tr><td>냉장고 (일반)</td><td>FridgeStock<br>fridge_type=general</td><td>냉장고로 이동한 재고</td></tr>
+        <tr><td>냉장고 (주류)</td><td>FridgeStock<br>fridge_type=alcohol</td><td>소주·맥주·와인 등</td></tr>
+        <tr><td>전처리 (유제품)</td><td>FridgeStock<br>fridge_type=prep</td><td>버터·치즈 등</td></tr>
+      </tbody>
+    </table>
+    <p style="margin-top:12px; color:#94a3b8;">재고 품목 테이블 → 냉장고 테이블로 이동 시 fridge_type으로 구분</p>
+  </div>
+</section>
+
+<!-- 근무표 -->
+<section>
+  <h2>근무표</h2>
+  <table style="font-size:0.8em;">
+    <thead><tr><th>날짜</th><th>근무 장소</th><th>근무 시간</th><th>비고</th></tr></thead>
+    <tbody>
+      <tr><td>2025-07-01</td><td>카페</td><td>05:30 ~ 15:30</td><td>00 회사 방문</td></tr>
+      <tr><td>2025-07-02</td><td>메인 로비</td><td>05:30 ~ 15:30</td><td>대회의실 귀빈 방문</td></tr>
+    </tbody>
+  </table>
+  <p style="font-size:0.8em; color:#94a3b8; margin-top:16px;">날짜별 필터로 특정 기간 근무 조회 가능</p>
+</section>
+
+</div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/dist/reveal.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/plugin/highlight/highlight.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/plugin/notes/notes.js"></script>
+<script>
+Reveal.initialize({
+  width: 1280, height: 720,
+  margin: 0.08,
+  transition: 'slide',
+  plugins: [RevealHighlight, RevealNotes]
+});
+</script>
+</body>
+</html>
