@@ -1,0 +1,1814 @@
+<!doctype html>
+<html lang="ko" data-appearance-mode="auto" data-appearance="auto"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><script src="/js/appearance.js"></script><meta name="color-scheme" content="light dark"><meta><title>ChoiYoungJune</title><link rel="manifest" href="/manifest.json"><meta name="application-name" content="ChoiYoungJune"><meta name="msapplication-TileImage" content="/img/favicon.svg"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="ChoiYoungJune"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="description" content="해수면 상승 예측 AI — Sea Level Rise Prediction *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; } :root { --primary: #0077b6; --primary-dark: #03045e; --primary-mid: #0096c7; --accent"><meta property="og:type" content="website"><meta property="og:title" content="ChoiYoungJune"><meta property="og:url" content="https://recoderbin.github.io/demo-sealevel/"><meta property="og:site_name" content="ChoiYoungJune"><meta property="og:description" content="해수면 상승 예측 AI — Sea Level Rise Prediction *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; } :root { --primary: #0077b6; --primary-dark: #03045e; --primary-mid: #0096c7; --accent"><meta property="og:locale" content="ko_KR"><meta property="og:image" content="https://recoderbin.github.io/img/og_image.png"><meta property="article:published_time" content="2026-12-07T01:03:07.239Z"><meta property="article:modified_time" content="2026-12-07T01:03:07.234Z"><meta property="article:author" content="ChoiYoungJune"><meta property="article:tag" content="eduroam, FreeRADIUS, syslog, FastAPI, Docker, network"><meta property="twitter:card" content="summary"><meta property="twitter:image:src" content="https://recoderbin.github.io/img/og_image.png"><script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","mainEntityOfPage":{"@type":"WebPage","@id":"https://recoderbin.github.io/demo-sealevel/"},"headline":"ChoiYoungJune","image":["https://recoderbin.github.io/img/og_image.png"],"datePublished":"2026-12-07T01:03:07.239Z","dateModified":"2026-12-07T01:03:07.234Z","author":{"@type":"Person","name":"ChoiYoungJune"},"publisher":{"@type":"Organization","name":"ChoiYoungJune","logo":{"@type":"ImageObject","url":"https://recoderbin.github.io/img/logo.svg"}},"description":"해수면 상승 예측 AI — Sea Level Rise Prediction *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; } :root { --primary: #0077b6; --primary-dark: #03045e; --primary-mid: #0096c7; --accent"}</script><link rel="canonical" href="https://recoderbin.github.io/demo-sealevel/"><link rel="icon" href="/img/favicon.svg"><link rel="preconnect" href="https://use.fontawesome.com" crossorigin="anonymous"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous"><link rel="stylesheet" href="https://use.fontawesome.com/releases/v6.0.0/css/all.css"><link rel="stylesheet" href="/css/github-calendar.css"><link data-pjax rel="stylesheet" href="https://cdn.jsdelivr.net/npm/highlight.js@11.11.1/styles/atom-one-light.css" media="(prefers-color-scheme: light)"><link data-pjax rel="stylesheet" href="https://cdn.jsdelivr.net/npm/highlight.js@11.11.1/styles/atom-one-dark.css" media="(prefers-color-scheme: dark)"><script>window.IcarusAppearance.sync();</script><link data-variant rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Ubuntu:wght@400;600&amp;family=Source+Code+Pro&amp;display=swap"><link data-variant rel="stylesheet" href="/css/default.css"><script>if (!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)) {
+    document.documentElement.classList.add('is-animating');
+}</script><style>html.is-animating body>.footer,html.is-animating body>.navbar,html.is-animating body>.section{opacity:0}</style><!--!--><!--!--><!--!--><!--!--><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/cookieconsent@3.1.1/build/cookieconsent.min.css"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/lightgallery@3.0.0/css/lightgallery-bundle.min.css" data-pjax><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/justified-gallery@4.0.2/dist/assets/justified-gallery.css" data-pjax><!--!--><!--!--><!--!--><!--!--><style>.pace{-webkit-pointer-events:none;pointer-events:none;-webkit-user-select:none;-moz-user-select:none;user-select:none}.pace-inactive{display:none}.pace .pace-progress{background:#3273dc;position:fixed;z-index:2000;top:0;right:100%;width:100%;height:3px}</style><script>window.paceOptions = Object.assign({}, window.paceOptions, {
+      restartOnPushState: false,
+      restartOnRequestAfter: false
+    });
+    document.addEventListener('pjax:send', function () {
+      if (window.Pace) window.Pace.restart();
+    });</script><script src="https://cdn.jsdelivr.net/npm/pace-js@1.2.4/pace.min.js"></script><!--!--><!--!--><!--!--><!-- hexo injector head_end start --><script>
+  (function () {
+      function switchTab() {
+          if (!location.hash) {
+            return;
+          }
+
+          let hash = location.hash.substring(1);
+          try {
+            // Non-ASCII IDs are percent-encoded in the URL
+            hash = decodeURIComponent(hash);
+          } catch (e) {}
+          const id = '#' + CSS.escape(hash);
+          const $tabMenu = document.querySelector(`.tabs a[href="${id}"]`);
+          if (!$tabMenu) {
+            return;
+          }
+
+          const $tabMenuContainer = $tabMenu.parentElement.parentElement;
+          Array.from($tabMenuContainer.children).forEach($menu => $menu.classList.remove('is-active'));
+          Array.from($tabMenuContainer.querySelectorAll('a'))
+              .map($menu => document.getElementById($menu.getAttribute("href").substring(1)))
+              .forEach($content => $content.classList.add('is-hidden'));
+
+          if ($tabMenu) {
+              $tabMenu.parentElement.classList.add('is-active');
+          }
+          const $activeTab = document.querySelector(id);
+          if ($activeTab) {
+              $activeTab.classList.remove('is-hidden');
+          }
+      }
+      // The script is in <head>, so wait for the tabs to switch to the tab in the URL
+      if (document.readyState === 'loading') {
+          document.addEventListener('DOMContentLoaded', switchTab);
+      } else {
+          switchTab();
+      }
+      window.addEventListener('hashchange', switchTab, false);
+  })();
+  </script><!-- hexo injector head_end end --><meta name="generator" content="Hexo 8.1.2"></head><body class="is-2-column"><div id="browser-notice" data-pjax></div><nav class="navbar navbar-main"><div class="container navbar-container"><div class="navbar-brand justify-content-center"><a class="navbar-item navbar-logo" href="/"><picture><source srcset="/img/logo-dark.svg" media="(prefers-color-scheme: dark)"><img src="/img/logo.svg" alt="ChoiYoungJune" height="28"></picture></a></div><div class="navbar-menu"><button class="navbar-item navbar-toggle" type="button" title="메뉴" aria-label="메뉴" aria-expanded="false" aria-controls="navbar-main-menu"><i class="fas fa-bars" aria-hidden="true"></i></button><div class="navbar-start" id="navbar-main-menu"><a class="navbar-item" href="/">Home</a><a class="navbar-item" href="/archives">Archives</a><a class="navbar-item" href="/categories">Categories</a><a class="navbar-item" href="/tags">Tags</a><a class="navbar-item" href="/about">About</a></div><div class="navbar-end"><a class="navbar-item" target="_blank" rel="noopener" title="GitHub" href="https://github.com/recoderbin" aria-label="GitHub"><i class="fab fa-github" aria-hidden="true"></i></a><button class="navbar-item appearance-toggle" type="button" title="다크 모드 전환" aria-label="다크 모드 전환" aria-pressed="false"><i class="fas fa-adjust" aria-hidden="true"></i></button><button class="navbar-item search" type="button" title="검색" aria-label="검색"><i class="fas fa-search" aria-hidden="true"></i></button></div></div></div></nav><section class="section"><div class="container"><div class="columns"><div class="column order-2 column-main is-8-tablet is-8-desktop is-8-widescreen"><div class="card"><article class="card-content article" role="article"><div class="content"><!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>해수면 상승 예측 AI — Sea Level Rise Prediction</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --primary:      #0077b6;
+      --primary-dark: #03045e;
+      --primary-mid:  #0096c7;
+      --accent:       #00b4d8;
+      --light:        #90e0ef;
+      --success:      #06d6a0;
+      --warning:      #f77f00;
+      --danger:       #ef476f;
+      --bg:           #f0f8ff;
+      --card:         #ffffff;
+      --text:         #0d1b2a;
+      --muted:        #6c757d;
+      --border:       #d0e4f0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans KR', Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.5;
+    }
+
+    /* ── DEMO badge ── */
+    .demo-badge {
+      position: fixed;
+      top: 14px;
+      right: 14px;
+      background: var(--warning);
+      color: #fff;
+      font-size: 0.65rem;
+      font-weight: 800;
+      letter-spacing: 0.12em;
+      padding: 0.28rem 0.65rem;
+      border-radius: 5px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.25);
+      z-index: 1000;
+    }
+
+    /* ── Header ── */
+    header {
+      background: linear-gradient(140deg, var(--primary-dark) 0%, var(--primary) 55%, var(--accent) 100%);
+      color: #fff;
+      padding: 2.5rem 1.5rem 4.5rem;
+      position: relative;
+      overflow: hidden;
+    }
+
+    header::before {
+      content: '';
+      position: absolute;
+      top: -40%;
+      right: -10%;
+      width: 500px;
+      height: 500px;
+      background: radial-gradient(circle, rgba(144,224,239,0.18) 0%, transparent 70%);
+      pointer-events: none;
+    }
+
+    .header-inner {
+      max-width: 1080px;
+      margin: 0 auto;
+      position: relative;
+      z-index: 1;
+    }
+
+    .header-eyebrow {
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      opacity: 0.75;
+      margin-bottom: 0.5rem;
+    }
+
+    .header-title {
+      font-size: 2rem;
+      font-weight: 800;
+      line-height: 1.2;
+      margin-bottom: 0.75rem;
+    }
+
+    .header-title .wave-icon { display: inline-block; animation: float 3s ease-in-out infinite; }
+
+    @keyframes float {
+      0%, 100% { transform: translateY(0); }
+      50%       { transform: translateY(-5px); }
+    }
+
+    .header-desc {
+      font-size: 0.9rem;
+      opacity: 0.85;
+      max-width: 600px;
+      margin-bottom: 1.4rem;
+      line-height: 1.65;
+    }
+
+    .tech-stack { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+
+    .tech-pill {
+      background: rgba(255,255,255,0.18);
+      border: 1px solid rgba(255,255,255,0.3);
+      color: #fff;
+      padding: 0.2rem 0.7rem;
+      border-radius: 20px;
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+
+    /* Wave SVG divider */
+    .wave-divider {
+      position: absolute;
+      bottom: -1px;
+      left: 0;
+      width: 100%;
+      height: 70px;
+    }
+
+    .wave-divider svg { display: block; width: 100%; height: 100%; }
+
+    /* ── Main ── */
+    main {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 2rem 1.5rem 4rem;
+    }
+
+    .section-heading {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: var(--primary-dark);
+      margin-bottom: 1.1rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .section-heading::before {
+      content: '';
+      display: inline-block;
+      width: 4px;
+      height: 1.1rem;
+      background: linear-gradient(to bottom, var(--primary), var(--accent));
+      border-radius: 2px;
+      flex-shrink: 0;
+    }
+
+    /* ── Card ── */
+    .card {
+      background: var(--card);
+      border-radius: 14px;
+      padding: 1.5rem;
+      box-shadow: 0 2px 16px rgba(0, 55, 100, 0.08);
+      border: 1px solid var(--border);
+    }
+
+    /* ── Two-column layout ── */
+    .predict-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.4rem;
+      margin-bottom: 1.4rem;
+      align-items: start;
+    }
+
+    @media (max-width: 720px) {
+      .predict-grid { grid-template-columns: 1fr; }
+      .header-title { font-size: 1.5rem; }
+      .model-perf-grid { grid-template-columns: 1fr !important; }
+    }
+
+    /* ── Form ── */
+    .form-row { margin-bottom: 1.1rem; }
+
+    .form-label-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 0.4rem;
+    }
+
+    .form-label-text { font-size: 0.82rem; font-weight: 600; color: var(--text); }
+
+    .form-label-val {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--primary);
+      background: #e0f0fb;
+      padding: 0.1rem 0.5rem;
+      border-radius: 5px;
+    }
+
+    select.form-select {
+      width: 100%;
+      padding: 0.5rem 0.8rem;
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.88rem;
+      color: var(--text);
+      background: #fff;
+      cursor: pointer;
+      transition: border-color 0.15s;
+      appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%236c757d' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 0.75rem center;
+      padding-right: 2rem;
+    }
+
+    select.form-select:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(0,119,182,0.12); }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 5px;
+      background: #dee2e6;
+      border-radius: 3px;
+      outline: none;
+      border: none;
+      padding: 0;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: var(--primary);
+      border: 2.5px solid #fff;
+      box-shadow: 0 1px 5px rgba(0,0,0,0.22);
+      cursor: pointer;
+    }
+
+    input[type="range"]::-moz-range-thumb {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: var(--primary);
+      border: 2.5px solid #fff;
+      box-shadow: 0 1px 5px rgba(0,0,0,0.22);
+      cursor: pointer;
+    }
+
+    /* Predict button */
+    .btn-predict {
+      width: 100%;
+      padding: 0.85rem;
+      background: linear-gradient(135deg, var(--primary) 0%, var(--accent) 100%);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 4px 18px rgba(0,119,182,0.32);
+      transition: transform 0.1s, box-shadow 0.2s, opacity 0.2s;
+      margin-top: 0.3rem;
+      letter-spacing: 0.02em;
+    }
+
+    .btn-predict:hover  { transform: translateY(-2px); box-shadow: 0 7px 24px rgba(0,119,182,0.4); }
+    .btn-predict:active { transform: translateY(0); box-shadow: 0 3px 10px rgba(0,119,182,0.3); }
+    .btn-predict:disabled { opacity: 0.6; cursor: default; transform: none; }
+
+    /* ── Results panel ── */
+    .result-panel { display: flex; flex-direction: column; }
+
+    .placeholder-state {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      flex: 1;
+      min-height: 300px;
+      text-align: center;
+      color: var(--muted);
+      gap: 0.9rem;
+    }
+
+    .placeholder-state svg { opacity: 0.28; }
+
+    .placeholder-state p { font-size: 0.88rem; line-height: 1.6; }
+
+    .loading-state {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      flex: 1;
+      min-height: 300px;
+      gap: 1rem;
+    }
+
+    .loading-state.on { display: flex; }
+
+    .spinner {
+      width: 38px;
+      height: 38px;
+      border: 4px solid var(--light);
+      border-top-color: var(--primary);
+      border-radius: 50%;
+      animation: spin 0.75s linear infinite;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .loading-state p { font-size: 0.85rem; color: var(--muted); }
+
+    .result-view { display: none; }
+    .result-view.on { display: block; }
+
+    /* Model tabs */
+    .model-tabs { display: flex; gap: 0.4rem; margin-bottom: 1.1rem; }
+
+    .mtab {
+      flex: 1;
+      text-align: center;
+      padding: 0.42rem 0;
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      background: #fff;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--muted);
+      cursor: pointer;
+      transition: all 0.18s;
+    }
+
+    .mtab:hover { border-color: var(--primary); color: var(--primary); }
+
+    .mtab.active.dnn { border-color: var(--primary); background: var(--primary); color: #fff; }
+    .mtab.active.ann { border-color: var(--warning); background: var(--warning); color: #fff; }
+    .mtab.active.rnn { border-color: var(--success);  background: var(--success);  color: #fff; }
+
+    /* Big prediction number */
+    .pred-display {
+      text-align: center;
+      padding: 1.2rem 0 0.8rem;
+    }
+
+    .pred-number {
+      font-size: 3.2rem;
+      font-weight: 800;
+      color: var(--primary-dark);
+      line-height: 1;
+      letter-spacing: -0.02em;
+    }
+
+    .pred-unit { font-size: 0.95rem; color: var(--muted); margin-top: 0.3rem; }
+    .pred-label { font-size: 0.8rem; color: var(--muted); margin-top: 0.25rem; }
+
+    /* Metrics */
+    .metrics-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.75rem;
+      margin-top: 1rem;
+    }
+
+    .metric-box {
+      background: var(--bg);
+      border-radius: 8px;
+      padding: 0.7rem 0.8rem;
+      text-align: center;
+      border: 1px solid var(--border);
+    }
+
+    .metric-name  { font-size: 0.7rem; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; }
+    .metric-val   { font-size: 1.35rem; font-weight: 800; color: var(--primary); margin-top: 0.2rem; }
+
+    /* Confidence bar */
+    .conf-row { margin-top: 1rem; }
+    .conf-label-row { display: flex; justify-content: space-between; font-size: 0.75rem; color: var(--muted); margin-bottom: 0.4rem; }
+    .bar-track { height: 8px; background: #dee2e6; border-radius: 4px; overflow: hidden; }
+    .bar-fill   { height: 100%; border-radius: 4px; transition: width 1s cubic-bezier(0.25,1,0.5,1); width: 0; }
+    .bar-fill.dnn { background: linear-gradient(to right, var(--primary), var(--accent)); }
+    .bar-fill.ann { background: linear-gradient(to right, #e06000, var(--warning)); }
+    .bar-fill.rnn { background: linear-gradient(to right, #04a07a, var(--success)); }
+
+    /* Interpretation */
+    .interp-box {
+      margin-top: 1rem;
+      padding: 0.75rem 1rem;
+      background: #e8f4fd;
+      border-left: 3px solid var(--primary);
+      border-radius: 0 8px 8px 0;
+      font-size: 0.8rem;
+      color: #1a3a5c;
+      line-height: 1.6;
+    }
+
+    .interp-box strong { color: var(--primary); }
+
+    /* ── Trend Chart ── */
+    .chart-card { margin-bottom: 1.4rem; }
+
+    .chart-wrapper { position: relative; height: 320px; }
+
+    .chart-note {
+      font-size: 0.72rem;
+      color: var(--muted);
+      margin-top: 0.6rem;
+      text-align: right;
+    }
+
+    /* ── Model performance cards ── */
+    .model-perf-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1rem;
+    }
+
+    .perf-card {
+      background: var(--card);
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      border-top: 4px solid var(--border);
+      padding: 1.2rem;
+      box-shadow: 0 2px 10px rgba(0,55,100,0.07);
+    }
+
+    .perf-card.dnn { border-top-color: var(--primary); }
+    .perf-card.ann { border-top-color: var(--warning); }
+    .perf-card.rnn { border-top-color: var(--success); }
+
+    .perf-model  { font-size: 1.15rem; font-weight: 800; }
+    .perf-model.dnn { color: var(--primary); }
+    .perf-model.ann { color: var(--warning); }
+    .perf-model.rnn { color: var(--success); }
+
+    .perf-full   { font-size: 0.72rem; color: var(--muted); margin-bottom: 0.9rem; }
+
+    .perf-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0.38rem 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.82rem;
+    }
+
+    .perf-row:last-child { border-bottom: none; }
+    .perf-row-label { color: var(--muted); }
+    .perf-row-val   { font-weight: 700; }
+    .neg { color: var(--danger); }
+    .pos { color: var(--success); }
+
+    /* ── Footer ── */
+    footer {
+      background: #fff;
+      border-top: 1px solid var(--border);
+      padding: 1.6rem;
+      text-align: center;
+      font-size: 0.75rem;
+      color: var(--muted);
+      line-height: 1.8;
+    }
+  </style>
+</head>
+<body>
+
+<div class="demo-badge">DEMO</div>
+
+<header>
+  <div class="header-inner">
+    <p class="header-eyebrow">Machine Learning Portfolio</p>
+    <h1 class="header-title">
+      <span class="wave-icon">🌊</span> 해수면 상승 예측 AI
+    </h1>
+    <p class="header-desc">
+      연도·국가·평균기온·CO₂ 배출량·강수량·재생에너지 비율 등 환경 변수를 입력받아
+      DNN / ANN / RNN 딥러닝 모델로 미래 해수면 상승을 예측합니다.
+    </p>
+    <div class="tech-stack">
+      <span class="tech-pill">Python</span>
+      <span class="tech-pill">TensorFlow</span>
+      <span class="tech-pill">Keras</span>
+      <span class="tech-pill">NumPy</span>
+      <span class="tech-pill">Pandas</span>
+    </div>
+  </div>
+  <div class="wave-divider">
+    <svg viewBox="0 0 1200 70" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none">
+      <path d="M0,35 C150,65 350,5 600,35 C850,65 1050,5 1200,35 L1200,70 L0,70 Z" fill="#f0f8ff"/>
+    </svg>
+  </div>
+</header>
+
+<main>
+
+  <!-- Predict grid: form + results -->
+  <div class="predict-grid">
+
+    <!-- Input Form -->
+    <div class="card">
+      <h2 class="section-heading">입력 변수 설정</h2>
+
+      <div class="form-row">
+        <div class="form-label-row">
+          <span class="form-label-text">예측 연도</span>
+          <span class="form-label-val" id="v-year">2035년</span>
+        </div>
+        <input type="range" id="s-year" min="2024" max="2050" value="2035"
+               oninput="syncSlider(this,'v-year','년','int')">
+      </div>
+
+      <div class="form-row">
+        <div class="form-label-row">
+          <span class="form-label-text">국가 / 지역</span>
+        </div>
+        <select class="form-select" id="s-country">
+          <option value="한국">🇰🇷 한국</option>
+          <option value="미국">🇺🇸 미국</option>
+          <option value="중국">🇨🇳 중국</option>
+          <option value="일본">🇯🇵 일본</option>
+          <option value="독일">🇩🇪 독일</option>
+          <option value="인도">🇮🇳 인도</option>
+          <option value="호주">🇦🇺 호주</option>
+          <option value="브라질">🇧🇷 브라질</option>
+          <option value="영국">🇬🇧 영국</option>
+          <option value="프랑스">🇫🇷 프랑스</option>
+        </select>
+      </div>
+
+      <div class="form-row">
+        <div class="form-label-row">
+          <span class="form-label-text">연평균 기온 (°C)</span>
+          <span class="form-label-val" id="v-temp">15.0°C</span>
+        </div>
+        <input type="range" id="s-temp" min="-10" max="45" step="0.5" value="15"
+               oninput="syncSlider(this,'v-temp','°C','float')">
+      </div>
+
+      <div class="form-row">
+        <div class="form-label-row">
+          <span class="form-label-text">CO₂ 배출량 (톤/인)</span>
+          <span class="form-label-val" id="v-co2">12.0톤</span>
+        </div>
+        <input type="range" id="s-co2" min="0" max="50" step="0.5" value="12"
+               oninput="syncSlider(this,'v-co2','톤','float')">
+      </div>
+
+      <div class="form-row">
+        <div class="form-label-row">
+          <span class="form-label-text">연간 강수량 (mm)</span>
+          <span class="form-label-val" id="v-precip">1200mm</span>
+        </div>
+        <input type="range" id="s-precip" min="0" max="3000" step="50" value="1200"
+               oninput="syncSlider(this,'v-precip','mm','int')">
+      </div>
+
+      <div class="form-row">
+        <div class="form-label-row">
+          <span class="form-label-text">재생에너지 비율 (%)</span>
+          <span class="form-label-val" id="v-renew">25%</span>
+        </div>
+        <input type="range" id="s-renew" min="0" max="100" step="1" value="25"
+               oninput="syncSlider(this,'v-renew','%','int')">
+      </div>
+
+      <button class="btn-predict" id="predict-btn" onclick="runPrediction()">
+        🔮 예측 실행
+      </button>
+    </div>
+
+    <!-- Results Panel -->
+    <div class="card result-panel" style="min-height:360px;">
+      <h2 class="section-heading">예측 결과</h2>
+
+      <!-- Placeholder -->
+      <div class="placeholder-state" id="state-placeholder">
+        <svg width="88" height="88" viewBox="0 0 88 88" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="44" cy="44" r="42" stroke="#0077b6" stroke-width="2.5"/>
+          <path d="M18 56 Q28 34 38 44 Q48 54 58 36" stroke="#0077b6" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M38 44 Q50 32 68 38" stroke="#00b4d8" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-dasharray="5 3"/>
+          <circle cx="68" cy="38" r="4" fill="#00b4d8" opacity="0.6"/>
+        </svg>
+        <p style="font-weight:600; font-size:0.9rem;">입력값을 설정하고<br>예측을 실행해 주세요</p>
+        <p>DNN · ANN · RNN 모델 비교 예측</p>
+      </div>
+
+      <!-- Loading -->
+      <div class="loading-state" id="state-loading">
+        <div class="spinner"></div>
+        <p>모델 추론 중...</p>
+      </div>
+
+      <!-- Result View -->
+      <div class="result-view" id="state-result">
+        <div class="model-tabs">
+          <button class="mtab dnn active" id="tab-DNN" onclick="switchTab('DNN')">DNN</button>
+          <button class="mtab ann"         id="tab-ANN" onclick="switchTab('ANN')">ANN</button>
+          <button class="mtab rnn"         id="tab-RNN" onclick="switchTab('RNN')">RNN</button>
+        </div>
+
+        <div class="pred-display">
+          <div class="pred-number" id="pred-number">—</div>
+          <div class="pred-unit">mm &nbsp;(2000년 대비 해수면 상승)</div>
+          <div class="pred-label" id="pred-label">—</div>
+        </div>
+
+        <div class="metrics-row">
+          <div class="metric-box">
+            <div class="metric-name">MSE</div>
+            <div class="metric-val" id="m-mse">—</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-name">R²</div>
+            <div class="metric-val" id="m-r2">—</div>
+          </div>
+        </div>
+
+        <div class="conf-row">
+          <div class="conf-label-row">
+            <span>예측 신뢰도</span>
+            <span id="conf-pct">—</span>
+          </div>
+          <div class="bar-track">
+            <div class="bar-fill dnn" id="conf-bar"></div>
+          </div>
+        </div>
+
+        <div class="interp-box" id="interp-box">
+          <strong>해석:</strong> <span id="interp-text">—</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Trend Chart -->
+  <div class="card chart-card">
+    <h2 class="section-heading">해수면 상승 추이 (2000–2050)</h2>
+    <div class="chart-wrapper">
+      <canvas id="trend-chart"></canvas>
+    </div>
+    <p class="chart-note">
+      실선: 역사적 데이터 (2000–2024) &nbsp;|&nbsp; 점선: 예측 (2025–2050, 예측 실행 후 표시)
+    </p>
+  </div>
+
+  <!-- Model Performance -->
+  <div>
+    <h2 class="section-heading" style="margin-bottom:1rem;">모델 성능 비교</h2>
+    <div class="model-perf-grid">
+
+      <div class="perf-card dnn">
+        <div class="perf-model dnn">DNN</div>
+        <div class="perf-full">Deep Neural Network</div>
+        <div class="perf-row"><span class="perf-row-label">MSE</span>   <span class="perf-row-val">0.55</span></div>
+        <div class="perf-row"><span class="perf-row-label">RMSE</span>  <span class="perf-row-val">0.74</span></div>
+        <div class="perf-row"><span class="perf-row-label">R²</span>    <span class="perf-row-val pos">0.055</span></div>
+        <div class="perf-row"><span class="perf-row-label">레이어</span> <span class="perf-row-val">5층</span></div>
+        <div class="perf-row"><span class="perf-row-label">활성화</span> <span class="perf-row-val">ReLU</span></div>
+        <div class="perf-row"><span class="perf-row-label">옵티마이저</span><span class="perf-row-val">Adam</span></div>
+      </div>
+
+      <div class="perf-card ann">
+        <div class="perf-model ann">ANN</div>
+        <div class="perf-full">Artificial Neural Network</div>
+        <div class="perf-row"><span class="perf-row-label">MSE</span>   <span class="perf-row-val">0.67</span></div>
+        <div class="perf-row"><span class="perf-row-label">RMSE</span>  <span class="perf-row-val">0.82</span></div>
+        <div class="perf-row"><span class="perf-row-label">R²</span>    <span class="perf-row-val neg">-0.144</span></div>
+        <div class="perf-row"><span class="perf-row-label">레이어</span> <span class="perf-row-val">3층</span></div>
+        <div class="perf-row"><span class="perf-row-label">활성화</span> <span class="perf-row-val">Sigmoid</span></div>
+        <div class="perf-row"><span class="perf-row-label">옵티마이저</span><span class="perf-row-val">SGD</span></div>
+      </div>
+
+      <div class="perf-card rnn">
+        <div class="perf-model rnn">RNN</div>
+        <div class="perf-full">Recurrent Neural Network (LSTM)</div>
+        <div class="perf-row"><span class="perf-row-label">MSE</span>   <span class="perf-row-val">0.53</span></div>
+        <div class="perf-row"><span class="perf-row-label">RMSE</span>  <span class="perf-row-val">0.73</span></div>
+        <div class="perf-row"><span class="perf-row-label">R²</span>    <span class="perf-row-val pos">0.087</span></div>
+        <div class="perf-row"><span class="perf-row-label">셀 타입</span><span class="perf-row-val">LSTM</span></div>
+        <div class="perf-row"><span class="perf-row-label">시퀀스</span> <span class="perf-row-val">10 steps</span></div>
+        <div class="perf-row"><span class="perf-row-label">옵티마이저</span><span class="perf-row-val">Adam</span></div>
+      </div>
+
+    </div>
+  </div>
+
+</main>
+
+<footer>
+  <p>이 페이지는 <strong>포트폴리오 데모</strong>입니다. 실제 AI 모델 서버에 연결되지 않으며, 예측값은 목업 계산으로 생성됩니다.</p>
+  <p>해수면 상승 예측 AI &mdash; Python · TensorFlow · Keras · NumPy · Pandas</p>
+</footer>
+
+<script>
+/* ═══════════════════════════════════════════
+   Constants
+═══════════════════════════════════════════ */
+const MODEL_META = {
+  DNN: { mse: 0.55, r2: 0.055,  conf: 65, label: 'Deep Neural Network',        cls: 'dnn' },
+  ANN: { mse: 0.67, r2: -0.144, conf: 52, label: 'Artificial Neural Network',  cls: 'ann' },
+  RNN: { mse: 0.53, r2: 0.087,  conf: 68, label: 'Recurrent Neural Network',   cls: 'rnn' },
+};
+
+const COUNTRY_FACTOR = {
+  '한국': 1.00, '미국': 1.28, '중국': 1.38, '일본': 0.92,
+  '독일': 0.83, '인도': 1.18, '호주': 1.12, '브라질': 0.88,
+  '영국': 0.78, '프랑스': 0.75,
+};
+
+// Historical sea-level rise data 2000–2024 (mm, relative to 2000, mock)
+const HIST_YEARS  = Array.from({length: 25}, (_, i) => 2000 + i);
+const HIST_VALUES = [
+  0, 2.4, 5.1, 8.0, 11.2, 14.8, 18.7, 22.9, 27.4, 32.0,
+  36.9, 41.9, 47.2, 52.7, 58.4, 64.1, 69.9, 75.2, 80.1,
+  84.6, 88.7, 92.3, 95.6, 98.5, 103.0
+];
+
+let trendChart = null;
+let lastPredictions = null;
+let activeModel = 'DNN';
+
+/* ═══════════════════════════════════════════
+   Slider sync
+═══════════════════════════════════════════ */
+function syncSlider(el, valId, suffix, type) {
+  const min = parseFloat(el.min);
+  const max = parseFloat(el.max);
+  const val = parseFloat(el.value);
+  const pct = ((val - min) / (max - min)) * 100;
+  el.style.background =
+    `linear-gradient(to right, #0077b6 0%, #0077b6 ${pct}%, #dee2e6 ${pct}%, #dee2e6 100%)`;
+  const disp = type === 'float' ? val.toFixed(1) : Math.round(val);
+  document.getElementById(valId).textContent = disp + suffix;
+}
+
+/* ═══════════════════════════════════════════
+   Mock prediction computation
+═══════════════════════════════════════════ */
+function computeBase(year, country, temp, co2, precip, renew) {
+  const factor = COUNTRY_FACTOR[country] || 1.0;
+  const yearOffset = year - 2024;
+  // Annual rate depends on environmental inputs
+  const annualRate = 3.0
+    + (temp  - 14)    * 0.09
+    + co2             * 0.045
+    - Math.max(0, (renew  - 10)) * 0.022
+    + (precip - 1000) * 0.0008;
+  const base = 103 + yearOffset * annualRate;
+  return Math.max(50, base * factor);
+}
+
+function computePredictions(year, country, temp, co2, precip, renew) {
+  const base = computeBase(year, country, temp, co2, precip, renew);
+  return {
+    DNN: parseFloat((base * 0.980).toFixed(1)),
+    ANN: parseFloat((base * 1.030).toFixed(1)),
+    RNN: parseFloat((base * 0.953).toFixed(1)),
+  };
+}
+
+function getInputs() {
+  return {
+    year:    parseInt(document.getElementById('s-year').value),
+    country: document.getElementById('s-country').value,
+    temp:    parseFloat(document.getElementById('s-temp').value),
+    co2:     parseFloat(document.getElementById('s-co2').value),
+    precip:  parseFloat(document.getElementById('s-precip').value),
+    renew:   parseFloat(document.getElementById('s-renew').value),
+  };
+}
+
+/* ═══════════════════════════════════════════
+   Animated counter
+═══════════════════════════════════════════ */
+function animateCount(el, target, duration) {
+  const start = Date.now();
+  function tick() {
+    const t = Math.min((Date.now() - start) / duration, 1);
+    const ease = 1 - Math.pow(1 - t, 3);
+    el.textContent = (target * ease).toFixed(1);
+    if (t < 1) requestAnimationFrame(tick);
+  }
+  requestAnimationFrame(tick);
+}
+
+/* ═══════════════════════════════════════════
+   Render result for active model
+═══════════════════════════════════════════ */
+function renderModelResult(model) {
+  if (!lastPredictions) return;
+  const inp = getInputs();
+  const val = lastPredictions[model];
+  const meta = MODEL_META[model];
+
+  // Number
+  animateCount(document.getElementById('pred-number'), val, 850);
+
+  // Label
+  document.getElementById('pred-label').textContent =
+    `${inp.year}년 · ${inp.country} 기준 (${meta.label})`;
+
+  // Metrics
+  document.getElementById('m-mse').textContent = meta.mse.toFixed(2);
+  document.getElementById('m-r2').textContent  = meta.r2.toFixed(3);
+
+  // Confidence bar
+  const bar = document.getElementById('conf-bar');
+  bar.className = `bar-fill ${meta.cls}`;
+  document.getElementById('conf-pct').textContent = `${meta.conf}%`;
+  setTimeout(() => { bar.style.width = meta.conf + '%'; }, 50);
+
+  // Interpretation
+  let txt;
+  if (val < 110)       txt = `현재(2024년) 해수면 대비 소폭 상승이 예상됩니다. 현재 추세가 유지될 경우의 시나리오입니다.`;
+  else if (val < 160)  txt = `약 ${Math.round(val - 103)}mm 추가 상승이 예측됩니다. 연안 저지대 침수 위험이 점진적으로 높아집니다.`;
+  else if (val < 230)  txt = `상당한 해수면 상승(${val.toFixed(1)}mm)이 예측됩니다. 연안 도시 적응 대책이 필요한 수준입니다.`;
+  else                 txt = `심각한 수준의 해수면 상승(${val.toFixed(1)}mm)이 예측됩니다. 적극적인 감축 정책과 적응 계획이 시급합니다.`;
+  document.getElementById('interp-text').textContent = txt;
+}
+
+/* ═══════════════════════════════════════════
+   Tab switch
+═══════════════════════════════════════════ */
+function switchTab(model) {
+  activeModel = model;
+  ['DNN','ANN','RNN'].forEach(m => {
+    const tab = document.getElementById('tab-' + m);
+    tab.className = 'mtab ' + MODEL_META[m].cls + (m === model ? ' active' : '');
+  });
+  renderModelResult(model);
+}
+
+/* ═══════════════════════════════════════════
+   Run prediction
+═══════════════════════════════════════════ */
+function runPrediction() {
+  const btn = document.getElementById('predict-btn');
+  btn.disabled = true;
+
+  // Show loading
+  document.getElementById('state-placeholder').style.display = 'none';
+  document.getElementById('state-loading').classList.add('on');
+  document.getElementById('state-result').classList.remove('on');
+
+  setTimeout(() => {
+    const inp = getInputs();
+    lastPredictions = computePredictions(inp.year, inp.country, inp.temp, inp.co2, inp.precip, inp.renew);
+
+    // Show results
+    document.getElementById('state-loading').classList.remove('on');
+    document.getElementById('state-result').classList.add('on');
+
+    activeModel = 'DNN';
+    ['DNN','ANN','RNN'].forEach(m => {
+      const tab = document.getElementById('tab-' + m);
+      tab.className = 'mtab ' + MODEL_META[m].cls + (m === activeModel ? ' active' : '');
+    });
+
+    renderModelResult(activeModel);
+    updateTrendChart(inp);
+
+    btn.disabled = false;
+  }, 1300);
+}
+
+/* ═══════════════════════════════════════════
+   Trend Chart
+═══════════════════════════════════════════ */
+function buildTrendData(params) {
+  const labels = [];
+  const historical = [];
+  const dnnLine = [];
+  const annLine = [];
+  const rnnLine = [];
+
+  // Historical 2000-2024
+  HIST_YEARS.forEach((y, i) => {
+    labels.push(y);
+    historical.push(HIST_VALUES[i]);
+    dnnLine.push(null);
+    annLine.push(null);
+    rnnLine.push(null);
+  });
+
+  // Predicted 2025-2050
+  if (params) {
+    for (let y = 2025; y <= 2050; y++) {
+      labels.push(y);
+      historical.push(null);
+      const p = computePredictions(y, params.country, params.temp, params.co2, params.precip, params.renew);
+      // Connect 2024 to 2025
+      if (y === 2025) {
+        dnnLine[dnnLine.length - 1] = HIST_VALUES[HIST_VALUES.length - 1];
+        annLine[annLine.length - 1] = HIST_VALUES[HIST_VALUES.length - 1];
+        rnnLine[rnnLine.length - 1] = HIST_VALUES[HIST_VALUES.length - 1];
+      }
+      dnnLine.push(p.DNN);
+      annLine.push(p.ANN);
+      rnnLine.push(p.RNN);
+    }
+  } else {
+    for (let y = 2025; y <= 2050; y++) {
+      labels.push(y);
+      historical.push(null);
+      dnnLine.push(null);
+      annLine.push(null);
+      rnnLine.push(null);
+    }
+  }
+
+  return { labels, historical, dnnLine, annLine, rnnLine };
+}
+
+function initTrendChart() {
+  const ctx = document.getElementById('trend-chart').getContext('2d');
+  const { labels, historical, dnnLine, annLine, rnnLine } = buildTrendData(null);
+
+  trendChart = new Chart(ctx, {
+    type: 'line',
+    data: {
+      labels,
+      datasets: [
+        {
+          label: '역사적 데이터',
+          data: historical,
+          borderColor: '#0077b6',
+          backgroundColor: 'rgba(0,119,182,0.08)',
+          borderWidth: 2.5,
+          pointRadius: 2,
+          pointHoverRadius: 5,
+          fill: true,
+          tension: 0.4,
+          spanGaps: false,
+        },
+        {
+          label: 'DNN 예측',
+          data: dnnLine,
+          borderColor: '#0077b6',
+          borderWidth: 2,
+          borderDash: [6, 4],
+          pointRadius: 1.5,
+          pointHoverRadius: 4,
+          fill: false,
+          tension: 0.3,
+          spanGaps: false,
+        },
+        {
+          label: 'ANN 예측',
+          data: annLine,
+          borderColor: '#f77f00',
+          borderWidth: 2,
+          borderDash: [6, 4],
+          pointRadius: 1.5,
+          pointHoverRadius: 4,
+          fill: false,
+          tension: 0.3,
+          spanGaps: false,
+        },
+        {
+          label: 'RNN 예측',
+          data: rnnLine,
+          borderColor: '#06d6a0',
+          borderWidth: 2,
+          borderDash: [6, 4],
+          pointRadius: 1.5,
+          pointHoverRadius: 4,
+          fill: false,
+          tension: 0.3,
+          spanGaps: false,
+        },
+      ],
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      interaction: { mode: 'index', intersect: false },
+      plugins: {
+        legend: {
+          position: 'top',
+          labels: { font: { size: 11 }, boxWidth: 24, padding: 14 },
+        },
+        tooltip: {
+          callbacks: {
+            label: ctx => ctx.parsed.y !== null
+              ? `${ctx.dataset.label}: ${ctx.parsed.y.toFixed(1)} mm`
+              : null,
+          },
+        },
+      },
+      scales: {
+        x: {
+          grid: { color: 'rgba(0,0,0,0.05)' },
+          ticks: {
+            font: { size: 10 },
+            maxTicksLimit: 12,
+            callback: (val, idx, ticks) => {
+              const year = trendChart.data.labels[idx];
+              return year % 5 === 0 ? year : '';
+            },
+          },
+        },
+        y: {
+          grid: { color: 'rgba(0,0,0,0.06)' },
+          ticks: { font: { size: 10 } },
+          title: {
+            display: true,
+            text: '해수면 상승 (mm)',
+            font: { size: 11 },
+            color: '#6c757d',
+          },
+        },
+      },
+    },
+  });
+}
+
+function updateTrendChart(params) {
+  if (!trendChart) return;
+  const { labels, historical, dnnLine, annLine, rnnLine } = buildTrendData(params);
+  trendChart.data.labels = labels;
+  trendChart.data.datasets[0].data = historical;
+  trendChart.data.datasets[1].data = dnnLine;
+  trendChart.data.datasets[2].data = annLine;
+  trendChart.data.datasets[3].data = rnnLine;
+  trendChart.update('active');
+}
+
+/* ═══════════════════════════════════════════
+   Init
+═══════════════════════════════════════════ */
+function initSliders() {
+  const sliders = [
+    { id: 's-year',   valId: 'v-year',   suffix: '년',  type: 'int'   },
+    { id: 's-temp',   valId: 'v-temp',   suffix: '°C',  type: 'float' },
+    { id: 's-co2',    valId: 'v-co2',    suffix: '톤',  type: 'float' },
+    { id: 's-precip', valId: 'v-precip', suffix: 'mm',  type: 'int'   },
+    { id: 's-renew',  valId: 'v-renew',  suffix: '%',   type: 'int'   },
+  ];
+  sliders.forEach(({ id, valId, suffix, type }) => {
+    const el = document.getElementById(id);
+    syncSlider(el, valId, suffix, type);
+  });
+}
+
+window.addEventListener('DOMContentLoaded', () => {
+  initSliders();
+  initTrendChart();
+});
+</script>
+
+</body>
+</html>
+</div><div class="article-licensing box"><div class="licensing-title"><p><a href="https://recoderbin.github.io/demo-sealevel/">https://recoderbin.github.io/demo-sealevel/</a></p></div><div class="licensing-meta level is-mobile"><div class="level-left"><div class="level-item is-narrow"><div><h6>Author</h6><p>ChoiYoungJune</p></div></div><div class="level-item is-narrow"><div><h6>Posted on</h6><p>2026-12-07</p></div></div><div class="level-item is-narrow"><div><h6>Updated on</h6><p>2026-12-07</p></div></div><div class="level-item is-narrow"><div><h6>Licensed under</h6><p><a class="icons" rel="noopener" target="_blank" title="Creative Commons" href="https://creativecommons.org/"><i class="icon fab fa-creative-commons"></i></a><a class="icons" rel="noopener" target="_blank" title="Attribution" href="https://creativecommons.org/licenses/by/4.0/"><i class="icon fab fa-creative-commons-by"></i></a><a class="icons" rel="noopener" target="_blank" title="Noncommercial" href="https://creativecommons.org/licenses/by-nc/4.0/"><i class="icon fab fa-creative-commons-nc"></i></a></p></div></div></div></div></div><!--!--></article></div><!--!--><!--!--></div><div class="column column-left is-4-tablet is-4-desktop is-4-widescreen  order-1"><div class="card widget" data-type="profile"><div class="card-content"><nav class="level"><div class="level-item has-text-centered flex-shrink-1"><div><p class="title is-size-4 is-block" style="line-height:inherit;">ChoiYoungJune</p><p class="is-size-6 is-block">Network Infrastructure Engineer</p><p class="is-size-6 is-flex justify-content-center"><i class="fas fa-map-marker-alt mr-1"></i><span>Daejeon, Korea</span></p></div></div></nav><nav class="level is-mobile"><div class="level-item has-text-centered is-marginless"><div><p class="heading">포스트</p><a href="/archives/"><p class="title">14</p></a></div></div><div class="level-item has-text-centered is-marginless"><div><p class="heading">카테고리</p><a href="/categories/"><p class="title">2</p></a></div></div><div class="level-item has-text-centered is-marginless"><div><p class="heading">태그</p><a href="/tags/"><p class="title">49</p></a></div></div></nav><div class="level"><a class="level-item button is-primary is-rounded" href="https://github.com/recoderbin" target="_blank" rel="me noopener">팔로우</a></div><div class="level is-mobile is-multiline"><a class="level-item button is-transparent is-marginless" target="_blank" rel="me noopener" title="Github" href="https://github.com/recoderbin" aria-label="Github"><i class="fab fa-github" aria-hidden="true"></i></a></div></div></div><div class="card widget" data-type="links"><div class="card-content"><div class="menu"><h3 class="menu-label">링크</h3><ul class="menu-list"><li><a class="level is-mobile" href="/eduroam/" target="_blank" rel="noopener"><span class="level-left"><span class="level-item">eduroam 슬라이드</span></span></a></li><li><a class="level is-mobile" href="/syslog/" target="_blank" rel="noopener"><span class="level-left"><span class="level-item">Syslog 슬라이드</span></span></a></li><li><a class="level is-mobile" href="/ml/" target="_blank" rel="noopener"><span class="level-left"><span class="level-item">ML 슬라이드 (통합)</span></span></a></li><li><a class="level is-mobile" href="/card/" target="_blank" rel="noopener"><span class="level-left"><span class="level-item">명함 관리 슬라이드</span></span></a></li><li><a class="level is-mobile" href="/trash/" target="_blank" rel="noopener"><span class="level-left"><span class="level-item">쓰레기 신고 슬라이드</span></span></a></li><li><a class="level is-mobile" href="/bookstore/" target="_blank" rel="noopener"><span class="level-left"><span class="level-item">Arduino 슬라이드</span></span></a></li><li><a class="level is-mobile" href="/algorithm/" target="_blank" rel="noopener"><span class="level-left"><span class="level-item">알고리즘 슬라이드</span></span></a></li><li><a class="level is-mobile" href="/bgp/" target="_blank" rel="noopener"><span class="level-left"><span class="level-item">BGP Visualizer 슬라이드</span></span></a></li><li><a class="level is-mobile" href="/cardgen/" target="_blank" rel="noopener"><span class="level-left"><span class="level-item">명함 생성기 슬라이드</span></span></a></li><li><a class="level is-mobile" href="/restaurant/" target="_blank" rel="noopener"><span class="level-left"><span class="level-item">식당 관리 슬라이드</span></span></a></li><li><a class="level is-mobile" href="/kiosk/" target="_blank" rel="noopener"><span class="level-left"><span class="level-item">Oracle Cafe 슬라이드</span></span></a></li><li><a class="level is-mobile" href="/bookshop/" target="_blank" rel="noopener"><span class="level-left"><span class="level-item">온라인 서점 슬라이드</span></span></a></li></ul></div></div></div><div class="card widget" data-type="categories"><div class="card-content"><div class="menu"><h3 class="menu-label">카테고리</h3><ul class="menu-list"><li><a class="level is-mobile" href="/categories/projects/"><span class="level-start"><span class="level-item">projects</span></span><span class="level-end"><span class="level-item tag">13</span></span></a></li><li><a class="level is-mobile" href="/categories/study/"><span class="level-start"><span class="level-item">study</span></span><span class="level-end"><span class="level-item tag">1</span></span></a></li></ul></div></div></div><div class="card widget" data-type="recent-posts"><div class="card-content"><h3 class="menu-label">최근 글</h3><article class="media"><div class="media-content"><p class="date"><time datetime="2026-12-02T15:00:00.000Z">2026-12-03</time></p><p class="title"><a href="/projects/eduroam-nro-portal/">eduroam Korea NRO Portal 구축</a></p><p class="categories"><a href="/categories/projects/">projects</a></p></div></article><article class="media"><div class="media-content"><p class="date"><time datetime="2026-12-02T15:00:00.000Z">2026-12-03</time></p><p class="title"><a href="/projects/syslog-viewer/">Syslog Viewer — AI 자동 분석 로그 플랫폼</a></p><p class="categories"><a href="/categories/projects/">projects</a></p></div></article><article class="media"><div class="media-content"><p class="date"><time datetime="2026-11-15T15:00:00.000Z">2026-11-16</time></p><p class="title"><a href="/projects/bgp-route-visualizer/">BGP Route Visualizer — 실시간 인터넷 경로 시각화 대시보드</a></p><p class="categories"><a href="/categories/projects/">projects</a></p></div></article><article class="media"><div class="media-content"><p class="date"><time datetime="2026-06-01T15:00:00.000Z">2026-06-02</time></p><p class="title"><a href="/projects/card-generator/">Business Card Generator — 실시간 명함 이미지 생성기</a></p><p class="categories"><a href="/categories/projects/">projects</a></p></div></article><article class="media"><div class="media-content"><p class="date"><time datetime="2025-11-30T15:00:00.000Z">2025-12-01</time></p><p class="title"><a href="/projects/oracle-cafe-kiosk/">Oracle Cafe — 웹 기반 카페 키오스크 (팀 프로젝트)</a></p><p class="categories"><a href="/categories/projects/">projects</a></p></div></article></div></div><div class="card widget" data-type="archives"><div class="card-content"><div class="menu"><h3 class="menu-label">아카이브</h3><ul class="menu-list"><li><a class="level is-mobile" href="/archives/2026/12/"><span class="level-start"><span class="level-item">12월 2026</span></span><span class="level-end"><span class="level-item tag">2</span></span></a></li><li><a class="level is-mobile" href="/archives/2026/11/"><span class="level-start"><span class="level-item">11월 2026</span></span><span class="level-end"><span class="level-item tag">1</span></span></a></li><li><a class="level is-mobile" href="/archives/2026/06/"><span class="level-start"><span class="level-item">6월 2026</span></span><span class="level-end"><span class="level-item tag">1</span></span></a></li><li><a class="level is-mobile" href="/archives/2025/12/"><span class="level-start"><span class="level-item">12월 2025</span></span><span class="level-end"><span class="level-item tag">1</span></span></a></li><li><a class="level is-mobile" href="/archives/2025/07/"><span class="level-start"><span class="level-item">7월 2025</span></span><span class="level-end"><span class="level-item tag">1</span></span></a></li><li><a class="level is-mobile" href="/archives/2025/06/"><span class="level-start"><span class="level-item">6월 2025</span></span><span class="level-end"><span class="level-item tag">3</span></span></a></li><li><a class="level is-mobile" href="/archives/2025/01/"><span class="level-start"><span class="level-item">1월 2025</span></span><span class="level-end"><span class="level-item tag">1</span></span></a></li><li><a class="level is-mobile" href="/archives/2023/12/"><span class="level-start"><span class="level-item">12월 2023</span></span><span class="level-end"><span class="level-item tag">1</span></span></a></li><li><a class="level is-mobile" href="/archives/2023/06/"><span class="level-start"><span class="level-item">6월 2023</span></span><span class="level-end"><span class="level-item tag">2</span></span></a></li><li><a class="level is-mobile" href="/archives/2023/01/"><span class="level-start"><span class="level-item">1월 2023</span></span><span class="level-end"><span class="level-item tag">1</span></span></a></li></ul></div></div></div><div class="card widget" data-type="tags"><div class="card-content"><div class="menu"><h3 class="menu-label">태그</h3><div class="field is-grouped is-grouped-multiline"><div class="control"><a class="tags has-addons" href="/tags/AJAX/"><span class="tag">AJAX</span><span class="tag">1</span></a></div><div class="control"><a class="tags has-addons" href="/tags/Arduino/"><span class="tag">Arduino</span><span class="tag">1</span></a></div><div class="control"><a class="tags has-addons" href="/tags/C/"><span class="tag">C++</span><span class="tag">2</span></a></div><div class="control"><a class="tags has-addons" href="/tags/CSharp/"><span class="tag">CSharp</span><span class="tag">1</span></a></div><div class="control"><a class="tags has-addons" href="/tags/Canvas/"><span class="tag">Canvas</span><span class="tag">1</span></a></div><div class="control"><a class="tags has-addons" href="/tags/ClickHouse/"><span class="tag">ClickHouse</span><span class="tag">1</span></a></div><div class="control"><a class="tags has-addons" href="/tags/D3-js/"><span class="tag">D3.js</span><span class="tag">1</span></a></div><div class="control"><a class="tags has-addons" href="/tags/Django/"><span class="tag">Django</span><span class="tag">1</span></a></div><div class="control"><a class="tags has-addons" href="/tags/Docker/"><span class="tag">Docker</span><span class="tag">3</span></a></div><div class="control"><a class="tags has-addons" href="/tags/FastAPI/"><span class="tag">FastAPI</span><span class="tag">1</span></a></div><div class="control"><a class="tags has-addons" href="/tags/Flask/"><span class="tag">Flask</span><span class="tag">2</span></a></div><div class="control"><a class="tags has-addons" href="/tags/FreeRADIUS/"><span class="tag">FreeRADIUS</span><span class="tag">1</span></a></div><div class="control"><a class="tags has-addons" href="/tags/Gemini/"><span class="tag">Gemini</span><span class="tag">1</span></a></div><div class="control"><a class="tags has-addons" href="/tags/JSP/"><span class="tag">JSP</span><span class="tag">3</span></a></div><div class="control"><a class="tags has-addons" href="/tags/Java/"><span class="tag">Java</span><span class="tag">4</span></a></div><div class="control"><a class="tags has-addons" href="/tags/JavaScript/"><span class="tag">JavaScript</span><span class="tag">1</span></a></div><div class="control"><a class="tags has-addons" href="/tags/LSTM/"><span class="tag">LSTM</span><span class="tag">1</span></a></div><div class="control"><a class="tags has-addons" href="/tags/Loki/"><span class="tag">Loki</span><span class="tag">1</span></a></div><div class="control"><a class="tags has-addons" href="/tags/MySQL/"><span class="tag">MySQL</span><span class="tag">4</span></a></div><div class="control"><a class="tags has-addons" href="/tags/OpenCV/"><span class="tag">OpenCV</span><span class="tag">1</span></a></div><div class="control"><a class="tags has-addons" href="/tags/PIL/"><span class="tag">PIL</span><span class="tag">1</span></a></div><div class="control"><a class="tags has-addons" href="/tags/PostgreSQL/"><span class="tag">PostgreSQL</span><span class="tag">1</span></a></div><div class="control"><a class="tags has-addons" href="/tags/PyQt5/"><span class="tag">PyQt5</span><span class="tag">1</span></a></div><div class="control"><a class="tags has-addons" href="/tags/Python/"><span class="tag">Python</span><span class="tag">7</span></a></div><div class="control"><a class="tags has-addons" href="/tags/RNN/"><span class="tag">RNN</span><span class="tag">1</span></a></div><div class="control"><a class="tags has-addons" href="/tags/RadSec/"><span class="tag">RadSec</span><span class="tag">1</span></a></div><div class="control"><a class="tags has-addons" href="/tags/SIFT/"><span class="tag">SIFT</span><span class="tag">1</span></a></div><div class="control"><a class="tags has-addons" href="/tags/SQLite/"><span class="tag">SQLite</span><span class="tag">2</span></a></div><div class="control"><a class="tags has-addons" href="/tags/Servlet/"><span class="tag">Servlet</span><span class="tag">3</span></a></div><div class="control"><a class="tags has-addons" href="/tags/TensorFlow/"><span class="tag">TensorFlow</span><span class="tag">2</span></a></div><div class="control"><a class="tags has-addons" href="/tags/asyncio/"><span class="tag">asyncio</span><span class="tag">1</span></a></div><div class="control"><a class="tags has-addons" href="/tags/eduroam/"><span class="tag">eduroam</span><span class="tag">1</span></a></div><div class="control"><a class="tags has-addons" href="/tags/syslog/"><span class="tag">syslog</span><span class="tag">1</span></a></div><div class="control"><a class="tags has-addons" href="/tags/%EB%84%A4%ED%8A%B8%EC%9B%8C%ED%81%AC/"><span class="tag">네트워크</span><span class="tag">1</span></a></div><div class="control"><a class="tags has-addons" href="/tags/%EB%8D%B0%EC%8A%A4%ED%81%AC%ED%86%B1%EC%95%B1/"><span class="tag">데스크톱앱</span><span class="tag">1</span></a></div><div class="control"><a class="tags has-addons" href="/tags/%EB%8D%B0%EC%9D%B4%ED%84%B0%EB%B6%84%EC%84%9D/"><span class="tag">데이터분석</span><span class="tag">1</span></a></div><div class="control"><a class="tags has-addons" href="/tags/%EB%A8%B8%EC%8B%A0%EB%9F%AC%EB%8B%9D/"><span class="tag">머신러닝</span><span class="tag">1</span></a></div><div class="control"><a class="tags has-addons" href="/tags/%EB%AA%A8%ED%84%B0%EC%A0%9C%EC%96%B4/"><span class="tag">모터제어</span><span class="tag">1</span></a></div><div class="control"><a class="tags has-addons" href="/tags/%EB%B6%84%EB%A5%98/"><span class="tag">분류</span><span class="tag">1</span></a></div><div class="control"><a class="tags has-addons" href="/tags/%EC%8B%9C%EA%B0%81%ED%99%94/"><span class="tag">시각화</span><span class="tag">1</span></a></div><div class="control"><a class="tags has-addons" href="/tags/%EC%8B%9C%EA%B3%84%EC%97%B4/"><span class="tag">시계열</span><span class="tag">1</span></a></div><div class="control"><a class="tags has-addons" href="/tags/%EC%95%8C%EA%B3%A0%EB%A6%AC%EC%A6%98/"><span class="tag">알고리즘</span><span class="tag">1</span></a></div><div class="control"><a class="tags has-addons" href="/tags/%EC%9B%B9%EA%B0%9C%EB%B0%9C/"><span class="tag">웹개발</span><span class="tag">5</span></a></div><div class="control"><a class="tags has-addons" href="/tags/%EC%9E%84%EB%B2%A0%EB%94%94%EB%93%9C/"><span class="tag">임베디드</span><span class="tag">1</span></a></div><div class="control"><a class="tags has-addons" href="/tags/%EC%9E%AC%EA%B3%A0%EA%B4%80%EB%A6%AC/"><span class="tag">재고관리</span><span class="tag">1</span></a></div><div class="control"><a class="tags has-addons" href="/tags/%EC%B0%A8%ED%8A%B8/"><span class="tag">차트</span><span class="tag">1</span></a></div><div class="control"><a class="tags has-addons" href="/tags/%EC%BB%B4%ED%93%A8%ED%84%B0%EB%B9%84%EC%A0%84/"><span class="tag">컴퓨터비전</span><span class="tag">1</span></a></div><div class="control"><a class="tags has-addons" href="/tags/%EC%BD%94%EB%94%A9%ED%85%8C%EC%8A%A4%ED%8A%B8/"><span class="tag">코딩테스트</span><span class="tag">1</span></a></div><div class="control"><a class="tags has-addons" href="/tags/%ED%97%AC%EC%8A%A4%EC%BC%80%EC%96%B4/"><span class="tag">헬스케어</span><span class="tag">1</span></a></div></div></div></div></div><!--!--><div class="card widget" data-type="subscribe-email"><div class="card-content"><div class="menu"><h3 class="menu-label">follow.it</h3><form action="" method="post" target="_blank"><div class="field has-addons"><div class="control has-icons-left is-expanded"><input class="input" name="email" type="email" placeholder="Email"><span class="icon is-small is-left"><i class="fas fa-envelope"></i></span></div><div class="control"><input class="button" type="submit" value="구독"></div></div></form></div></div></div></div><!--!--></div></div></section><footer class="footer"><div class="container"><div class="level"><div class="level-start"><a class="footer-logo is-block mb-2" href="/"><picture><source srcset="/img/logo-dark.svg" media="(prefers-color-scheme: dark)"><img src="/img/logo.svg" alt="ChoiYoungJune" height="28"></picture></a><p class="is-size-7"><span>&copy; 2026 ChoiYoungJune</span>  Powered by <a href="https://hexo.io/" target="_blank" rel="noopener">Hexo</a> &amp; <a href="https://github.com/ppoffice/hexo-theme-icarus" target="_blank" rel="noopener">Icarus</a></p><p class="is-size-7">© 2025 ChoiYoungJune</p></div><div class="level-end"><div class="field has-addons"><p class="control"><a class="button is-transparent is-large" target="_blank" rel="noopener" title="GitHub" href="https://github.com/recoderbin" aria-label="GitHub"><i class="fab fa-github" aria-hidden="true"></i></a></p></div></div></div></div></footer><script src="https://cdn.jsdelivr.net/npm/jquery@3.7.1/dist/jquery.min.js"></script><script src="https://cdn.jsdelivr.net/npm/clipboard@2.0.11/dist/clipboard.min.js" defer></script><script>(function installGallery(window) {
+  if (window.HexoGallery) return;
+  const document = window.document;
+  const requests = new Map();
+  const layouts = new Map();
+  const lightboxes = new Map();
+  function destroyLightbox(container) {
+    const state = lightboxes.get(container);
+    if (!state) return;
+    container.removeEventListener('click', state.click);
+    // The SDK removes its container through parentNode, even after a host replaced the body.
+    const dialog = state.instance.$container && state.instance.$container.get();
+    if (dialog && !dialog.parentNode) {
+      dialog.style.display = 'none';
+      document.body.appendChild(dialog);
+    }
+    if (state.instance.lgOpened) {
+      state.instance.settings.startAnimationDuration = 0;
+      state.instance.settings.backdropDuration = 0;
+    }
+    state.instance.destroy();
+    lightboxes.delete(container);
+  }
+  function lightbox(container, enabled) {
+    if (!enabled) {
+      destroyLightbox(container);
+      return;
+    }
+    if (typeof window.lightGallery !== 'function') return;
+    const plugins = (window.HexoGallery.lightGalleryPlugins || []).map(name => window[name]);
+    if (plugins.some(plugin => typeof plugin !== 'function')) return;
+    const items = Array.from(container.querySelectorAll('a.gallery-item[href]'));
+    if (!items.length) {
+      destroyLightbox(container);
+      return;
+    }
+    const elements = items.map(link => {
+      const image = link.querySelector('img');
+      const caption = document.createElement('span');
+      caption.textContent = image ? image.alt : '';
+      return {
+        src: link.href,
+        thumb: image ? image.currentSrc || image.src : link.href,
+        subHtml: caption.innerHTML,
+        alt: caption.innerHTML.replace(/"/g, '&quot;')
+      };
+    });
+    const signature = JSON.stringify(elements);
+    let state = lightboxes.get(container);
+    if (state) {
+      if (!sameItems(state.items, items) || state.signature !== signature) {
+        if (state.instance.lgOpened) {
+          state.instance.updateSlides(elements, Math.min(state.instance.index, elements.length - 1));
+        } else {
+          state.instance.refresh(elements);
+        }
+        state.items = items;
+        state.signature = signature;
+      }
+      return;
+    }
+    const instance = window.lightGallery(container, {
+      dynamic: true,
+      dynamicEl: elements,
+      plugins
+    });
+    state = {
+      instance,
+      items,
+      signature,
+      click: null
+    };
+    state.click = event => {
+      if (event.defaultPrevented || event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+      const link = event.target.closest('a.gallery-item');
+      const index = state.items.indexOf(link);
+      if (index < 0) return;
+      event.preventDefault();
+      instance.openGallery(index, link);
+    };
+    container.addEventListener('click', state.click);
+    lightboxes.set(container, state);
+  }
+  function sameItems(items, current) {
+    return items.length === current.length && Array.from(items).every((item, i) => item === current[i]);
+  }
+  function enhance(container) {
+    container.querySelectorAll('img:not(.not-gallery-item)').forEach(image => {
+      // Third-party SDK icons are controls, not article images. Script-load retries also
+      // scan icons inserted after the article's initial enhancement.
+      if (image.closest('a, .sharethis-inline-share-buttons, .a2a_kit, [data-share-provider]')) return;
+      const link = document.createElement('a');
+      link.className = 'gallery-item';
+      const src = image.getAttribute('src');
+      if (src !== null) link.setAttribute('href', src);
+      image.parentNode.insertBefore(link, image);
+      link.appendChild(image);
+      if (image.alt) {
+        const caption = document.createElement('p');
+        caption.className = 'has-text-centered is-size-6 caption';
+        caption.textContent = image.alt;
+        link.appendChild(caption);
+      }
+    });
+  }
+  function apply(root, options) {
+    const containers = root === document ? root.querySelectorAll('.article') : [root];
+    containers.forEach(enhance);
+    // Do not capture an incomplete article while HTML is still being parsed.
+    if (document.readyState === 'loading') return;
+    containers.forEach(container => lightbox(container, options.lightGallery));
+    if (options.justifiedGallery && typeof window.JustifiedGallery === 'function') {
+      const galleries = Array.from(root.querySelectorAll('.justified-gallery'));
+      if (root !== document && root.matches('.justified-gallery')) galleries.unshift(root);
+      galleries.forEach(gallery => {
+        const paragraphs = new Set(Array.from(gallery.querySelectorAll(':scope > p > .gallery-item'), link => link.parentNode));
+        paragraphs.forEach(paragraph => {
+          paragraph.replaceWith(...paragraph.childNodes);
+        });
+        gallery.querySelectorAll(':scope > .gallery-item > .caption').forEach(caption => {
+          caption.classList.add('jg-caption');
+        });
+        let state = layouts.get(gallery);
+        const items = () => Array.from(gallery.children).filter(item => !item.classList.contains('jg-spinner') && (item.matches(state.instance.settings.selector) || item.matches('div')));
+        if (state) {
+          if (sameItems(state.items, items())) return;
+          // init refreshes entries but starts another width watcher; stop and rewind first.
+          state.instance.widthWatcher.stop();
+          state.instance.stopImgAnalyzerStarter();
+          state.instance.rewind();
+        } else {
+          // The SDK reuses .jg-caption and safely creates captions for pre-existing links.
+          state = {
+            instance: new window.JustifiedGallery(gallery)
+          };
+          layouts.set(gallery, state);
+        }
+        state.instance.init();
+        state.items = items();
+      });
+    }
+  }
+  function prune() {
+    layouts.forEach((state, gallery) => {
+      if (!gallery.isConnected) destroyLayout(gallery);
+    });
+    lightboxes.forEach((state, container) => {
+      if (!container.isConnected) destroyLightbox(container);
+    });
+    requests.forEach((options, root) => {
+      if (root !== document && !root.isConnected) requests.delete(root);
+    });
+  }
+  function destroyLayout(gallery) {
+    const {
+      instance
+    } = layouts.get(gallery);
+    // The SDK's destroy does not stop an active loading spinner.
+    instance.stopLoadingSpinnerAnimation();
+    instance.destroy();
+    layouts.delete(gallery);
+  }
+  function retry() {
+    prune();
+    requests.forEach((options, root) => apply(root, options));
+  }
+  window.HexoGallery = {
+    /**
+     * Enhance images in a content container, optionally initializing the two Gallery SDKs.
+     * Repeated calls reuse existing wrappers, captions and plugin instances. Missing SDKs can be
+     * retried by calling init again; DOM ready, window load and subsequent script loads also retry
+     * connected containers with their latest options. SDK initialization waits for DOM readiness.
+     * Changed item collections refresh their existing SDK instance. Disabling the lightbox destroys
+     * it; the independently managed layout plugin is unchanged.
+     * @param {Document|Element} [root=document] Content container; document targets .article images
+     *     and lightboxes, and all .justified-gallery elements.
+     * @param {Object} [options={}] SDK opt-ins; omitted flags disable plugin initialization.
+     * @param {boolean} [options.lightGallery=false] Initialize lightGallery when available.
+     * @param {boolean} [options.justifiedGallery=false] Initialize justifiedGallery when available.
+     */
+    init: function (root, options) {
+      root = root || document;
+      options = options || {};
+      const enabled = {
+        lightGallery: options.lightGallery === true,
+        justifiedGallery: options.justifiedGallery === true
+      };
+      prune();
+      requests.set(root, enabled);
+      apply(root, enabled);
+    },
+    /** Destroy lightboxes, layouts and pending retries before content is replaced (e.g. PJAX). */
+    destroy: function (root) {
+      root = root || document;
+      lightboxes.forEach((state, container) => {
+        if (root === document || root === container || root.contains(container)) destroyLightbox(container);
+      });
+      layouts.forEach((state, gallery) => {
+        if (root === document || root === gallery || root.contains(gallery)) destroyLayout(gallery);
+      });
+      requests.forEach((options, target) => {
+        if (root === document || root === target || root.contains(target)) requests.delete(target);
+      });
+    }
+  };
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', retry, {
+      once: true
+    });
+  }
+  if (document.readyState !== 'complete') window.addEventListener('load', retry, {
+    once: true
+  });
+  document.addEventListener('hexo:gallery:ready', retry);
+  // Deferred scripts may arrive after init, including on the first enabled page reached by PJAX.
+  // Retry the latest requests, rather than capturing a previous page's enabled configuration.
+  document.addEventListener('load', event => {
+    if (event.target.tagName === 'SCRIPT') retry();
+  }, true);
+})(window);</script><script data-pjax>var IcarusThemeSettings = {"gallery":true,"article":{"highlight":{"clipboard":true,"fold":"unfolded","fold_preview":0}},"i18n":{"copy":"복사","copied":"복사됨!"}};
+if (document.readyState !== 'loading') {
+    window.HexoGallery.init(document, {
+        lightGallery: IcarusThemeSettings.gallery,
+        justifiedGallery: IcarusThemeSettings.gallery
+    });
+}</script><script data-pjax src="/js/column.js"></script><script src="/js/navbar.js" defer></script><script src="/js/github-calendar.js" defer></script><script src="/js/pjax-page.js"></script><script src="/js/pjax-prefetch.js"></script><script src="/js/animation.js" onerror="document.documentElement.classList.remove(&#039;is-animating&#039;)"></script><button type="button" id="back-to-top" title="맨 위로" aria-label="맨 위로"><i class="fas fa-chevron-up" aria-hidden="true"></i></button><script data-pjax src="/js/back_to_top.js" defer></script><!--!--><!--!--><!--!--><script>(function () {
+    var urls = ["https://cdn.jsdelivr.net/npm/cookieconsent@3.1.1/build/cookieconsent.min.js"];
+    var attrs = {};
+    function run() {
+      
+      if (!window.hexoComponentCookieConsentPopup) {
+      window.hexoComponentCookieConsentPopup = true;
+      window.cookieconsent.initialise({
+        type: "info",
+        theme: "edgeless",
+        static: false,
+        position: "bottom-left",
+        
+        content: {
+          message: "이 웹 사이트는 귀하의 경험을 향상시키기 위해 Cookie를 사용합니다.",
+          dismiss: "무시",
+          allow: "허용",
+          deny: "거부",
+          link: "더 알아보기",
+          policy: "Cookie 정책",
+          href: "https://www.cookiesandyou.com/",
+        },
+        palette: {
+          popup: {
+            background: "#edeff5",
+            text: "#838391"
+          },
+          button: {
+            background: "#4b81e8"
+          },
+        },
+      }, function (popup) {
+        window.hexoComponentCookieConsentPopup = popup;
+        
+      });
+      }
+    }
+    function load(i) {
+      if (i >= urls.length) {
+        run();
+        return;
+      }
+      var script = null;
+      for (var j = 0; j < document.scripts.length; j++) {
+        if (document.scripts[j].getAttribute('src') === urls[i]) {
+          script = document.scripts[j];
+          break;
+        }
+      }
+      if (script && script.getAttribute('data-loaded') !== 'false') {
+        load(i + 1);
+        return;
+      }
+      if (!script) {
+        script = document.createElement('script');
+        script.src = urls[i];
+        script.async = true;
+        script.setAttribute('data-loaded', 'false');
+        for (var name in attrs) {
+          script.setAttribute(name, attrs[name]);
+        }
+        script.addEventListener('load', function () {
+          this.setAttribute('data-loaded', 'true');
+        });
+        // Remove a script that fails to load, so that the next run, e.g., after a PJAX page switch,
+        // adds it again instead of waiting for it
+        script.addEventListener('error', function () {
+          this.remove();
+        });
+        document.head.appendChild(script);
+      }
+      script.addEventListener('load', function () {
+        load(i + 1);
+      });
+    }
+    load(0);
+  })();</script><script src="https://cdn.jsdelivr.net/npm/lightgallery@3.0.0/lightgallery.min.js" defer></script><script src="https://cdn.jsdelivr.net/npm/lightgallery@3.0.0/plugins/zoom/lg-zoom.min.js" defer></script><script src="https://cdn.jsdelivr.net/npm/lightgallery@3.0.0/plugins/thumbnail/lg-thumbnail.min.js" defer></script><script src="https://cdn.jsdelivr.net/npm/lightgallery@3.0.0/plugins/fullscreen/lg-fullscreen.min.js" defer></script><script>(function installGallery(window) {
+  if (window.HexoGallery) return;
+  const document = window.document;
+  const requests = new Map();
+  const layouts = new Map();
+  const lightboxes = new Map();
+  function destroyLightbox(container) {
+    const state = lightboxes.get(container);
+    if (!state) return;
+    container.removeEventListener('click', state.click);
+    // The SDK removes its container through parentNode, even after a host replaced the body.
+    const dialog = state.instance.$container && state.instance.$container.get();
+    if (dialog && !dialog.parentNode) {
+      dialog.style.display = 'none';
+      document.body.appendChild(dialog);
+    }
+    if (state.instance.lgOpened) {
+      state.instance.settings.startAnimationDuration = 0;
+      state.instance.settings.backdropDuration = 0;
+    }
+    state.instance.destroy();
+    lightboxes.delete(container);
+  }
+  function lightbox(container, enabled) {
+    if (!enabled) {
+      destroyLightbox(container);
+      return;
+    }
+    if (typeof window.lightGallery !== 'function') return;
+    const plugins = (window.HexoGallery.lightGalleryPlugins || []).map(name => window[name]);
+    if (plugins.some(plugin => typeof plugin !== 'function')) return;
+    const items = Array.from(container.querySelectorAll('a.gallery-item[href]'));
+    if (!items.length) {
+      destroyLightbox(container);
+      return;
+    }
+    const elements = items.map(link => {
+      const image = link.querySelector('img');
+      const caption = document.createElement('span');
+      caption.textContent = image ? image.alt : '';
+      return {
+        src: link.href,
+        thumb: image ? image.currentSrc || image.src : link.href,
+        subHtml: caption.innerHTML,
+        alt: caption.innerHTML.replace(/"/g, '&quot;')
+      };
+    });
+    const signature = JSON.stringify(elements);
+    let state = lightboxes.get(container);
+    if (state) {
+      if (!sameItems(state.items, items) || state.signature !== signature) {
+        if (state.instance.lgOpened) {
+          state.instance.updateSlides(elements, Math.min(state.instance.index, elements.length - 1));
+        } else {
+          state.instance.refresh(elements);
+        }
+        state.items = items;
+        state.signature = signature;
+      }
+      return;
+    }
+    const instance = window.lightGallery(container, {
+      dynamic: true,
+      dynamicEl: elements,
+      plugins
+    });
+    state = {
+      instance,
+      items,
+      signature,
+      click: null
+    };
+    state.click = event => {
+      if (event.defaultPrevented || event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+      const link = event.target.closest('a.gallery-item');
+      const index = state.items.indexOf(link);
+      if (index < 0) return;
+      event.preventDefault();
+      instance.openGallery(index, link);
+    };
+    container.addEventListener('click', state.click);
+    lightboxes.set(container, state);
+  }
+  function sameItems(items, current) {
+    return items.length === current.length && Array.from(items).every((item, i) => item === current[i]);
+  }
+  function enhance(container) {
+    container.querySelectorAll('img:not(.not-gallery-item)').forEach(image => {
+      // Third-party SDK icons are controls, not article images. Script-load retries also
+      // scan icons inserted after the article's initial enhancement.
+      if (image.closest('a, .sharethis-inline-share-buttons, .a2a_kit, [data-share-provider]')) return;
+      const link = document.createElement('a');
+      link.className = 'gallery-item';
+      const src = image.getAttribute('src');
+      if (src !== null) link.setAttribute('href', src);
+      image.parentNode.insertBefore(link, image);
+      link.appendChild(image);
+      if (image.alt) {
+        const caption = document.createElement('p');
+        caption.className = 'has-text-centered is-size-6 caption';
+        caption.textContent = image.alt;
+        link.appendChild(caption);
+      }
+    });
+  }
+  function apply(root, options) {
+    const containers = root === document ? root.querySelectorAll('.article') : [root];
+    containers.forEach(enhance);
+    // Do not capture an incomplete article while HTML is still being parsed.
+    if (document.readyState === 'loading') return;
+    containers.forEach(container => lightbox(container, options.lightGallery));
+    if (options.justifiedGallery && typeof window.JustifiedGallery === 'function') {
+      const galleries = Array.from(root.querySelectorAll('.justified-gallery'));
+      if (root !== document && root.matches('.justified-gallery')) galleries.unshift(root);
+      galleries.forEach(gallery => {
+        const paragraphs = new Set(Array.from(gallery.querySelectorAll(':scope > p > .gallery-item'), link => link.parentNode));
+        paragraphs.forEach(paragraph => {
+          paragraph.replaceWith(...paragraph.childNodes);
+        });
+        gallery.querySelectorAll(':scope > .gallery-item > .caption').forEach(caption => {
+          caption.classList.add('jg-caption');
+        });
+        let state = layouts.get(gallery);
+        const items = () => Array.from(gallery.children).filter(item => !item.classList.contains('jg-spinner') && (item.matches(state.instance.settings.selector) || item.matches('div')));
+        if (state) {
+          if (sameItems(state.items, items())) return;
+          // init refreshes entries but starts another width watcher; stop and rewind first.
+          state.instance.widthWatcher.stop();
+          state.instance.stopImgAnalyzerStarter();
+          state.instance.rewind();
+        } else {
+          // The SDK reuses .jg-caption and safely creates captions for pre-existing links.
+          state = {
+            instance: new window.JustifiedGallery(gallery)
+          };
+          layouts.set(gallery, state);
+        }
+        state.instance.init();
+        state.items = items();
+      });
+    }
+  }
+  function prune() {
+    layouts.forEach((state, gallery) => {
+      if (!gallery.isConnected) destroyLayout(gallery);
+    });
+    lightboxes.forEach((state, container) => {
+      if (!container.isConnected) destroyLightbox(container);
+    });
+    requests.forEach((options, root) => {
+      if (root !== document && !root.isConnected) requests.delete(root);
+    });
+  }
+  function destroyLayout(gallery) {
+    const {
+      instance
+    } = layouts.get(gallery);
+    // The SDK's destroy does not stop an active loading spinner.
+    instance.stopLoadingSpinnerAnimation();
+    instance.destroy();
+    layouts.delete(gallery);
+  }
+  function retry() {
+    prune();
+    requests.forEach((options, root) => apply(root, options));
+  }
+  window.HexoGallery = {
+    /**
+     * Enhance images in a content container, optionally initializing the two Gallery SDKs.
+     * Repeated calls reuse existing wrappers, captions and plugin instances. Missing SDKs can be
+     * retried by calling init again; DOM ready, window load and subsequent script loads also retry
+     * connected containers with their latest options. SDK initialization waits for DOM readiness.
+     * Changed item collections refresh their existing SDK instance. Disabling the lightbox destroys
+     * it; the independently managed layout plugin is unchanged.
+     * @param {Document|Element} [root=document] Content container; document targets .article images
+     *     and lightboxes, and all .justified-gallery elements.
+     * @param {Object} [options={}] SDK opt-ins; omitted flags disable plugin initialization.
+     * @param {boolean} [options.lightGallery=false] Initialize lightGallery when available.
+     * @param {boolean} [options.justifiedGallery=false] Initialize justifiedGallery when available.
+     */
+    init: function (root, options) {
+      root = root || document;
+      options = options || {};
+      const enabled = {
+        lightGallery: options.lightGallery === true,
+        justifiedGallery: options.justifiedGallery === true
+      };
+      prune();
+      requests.set(root, enabled);
+      apply(root, enabled);
+    },
+    /** Destroy lightboxes, layouts and pending retries before content is replaced (e.g. PJAX). */
+    destroy: function (root) {
+      root = root || document;
+      lightboxes.forEach((state, container) => {
+        if (root === document || root === container || root.contains(container)) destroyLightbox(container);
+      });
+      layouts.forEach((state, gallery) => {
+        if (root === document || root === gallery || root.contains(gallery)) destroyLayout(gallery);
+      });
+      requests.forEach((options, target) => {
+        if (root === document || root === target || root.contains(target)) requests.delete(target);
+      });
+    }
+  };
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', retry, {
+      once: true
+    });
+  }
+  if (document.readyState !== 'complete') window.addEventListener('load', retry, {
+    once: true
+  });
+  document.addEventListener('hexo:gallery:ready', retry);
+  // Deferred scripts may arrive after init, including on the first enabled page reached by PJAX.
+  // Retry the latest requests, rather than capturing a previous page's enabled configuration.
+  document.addEventListener('load', event => {
+    if (event.target.tagName === 'SCRIPT') retry();
+  }, true);
+})(window);
+window.HexoGallery.lightGalleryPlugins = ["lgZoom","lgThumbnail","lgFullscreen"];
+window.HexoGallery.init(document, {
+        lightGallery: true,
+        justifiedGallery: true
+    });</script><script type="module">import { JustifiedGallery } from "https://cdn.jsdelivr.net/npm/justified-gallery@4.0.2/dist/justified-gallery.js";
+window.JustifiedGallery = JustifiedGallery;
+document.dispatchEvent(new Event('hexo:gallery:ready'));</script><!--!--><!--!--><!--!--><script src="/js/pjax-core.js"></script><script src="/js/pjax.js"></script><!--!--><!--!--><!--!--><!--!--><script data-pjax src="/js/main.js" defer></script><div class="searchbox"><div class="searchbox-container"><div class="searchbox-header"><div class="searchbox-input-container"><input class="searchbox-input" type="text" placeholder="입력 하세요..."></div><a class="searchbox-close" href="javascript:;">×</a></div><div class="searchbox-body"></div></div></div><script data-pjax>(function installSearchbox(window) {
+  if (window.loadSearchbox) return;
+  const document = window.document;
+  let current;
+  window.loadSearchbox = function ($main, options) {
+    const $ = window.jQuery;
+    options = options || {};
+    // Preserve focus state only when replacing the controller for the same open DOM element.
+    let opener = current ? current.destroy($main[0]) : null;
+    let touch = false;
+    const $document = $(document);
+    const namespace = '.hexoSearchbox';
+    const controller = {
+      isCurrent: function () {
+        return current === controller && document.contains($main[0]);
+      },
+      destroy: function (nextMain) {
+        if (current !== controller) return null;
+        const nextOpener = nextMain === $main[0] && $main.hasClass('show') ? opener : null;
+        $document.off(namespace);
+        opener = null;
+        current = null;
+        if (options.onDestroy) options.onDestroy();
+        return nextOpener;
+      }
+    };
+    current = controller;
+    function open() {
+      if (!controller.isCurrent()) return;
+      if (!$main.hasClass('show')) {
+        opener = document.activeElement;
+        $main.addClass('show');
+      }
+      $main.find('.searchbox-input').focus();
+    }
+    function close(restoreFocus) {
+      $main.removeClass('show');
+      if (restoreFocus !== false && opener && document.contains(opener)) opener.focus();
+      opener = null;
+    }
+    function isSearchShortcut(e) {
+      if (e.altKey) return false;
+      if (e.ctrlKey || e.metaKey) {
+        return !e.shiftKey && typeof e.key === 'string' && e.key.toLowerCase() === 'k';
+      }
+      // e.key already accounts for the keyboard layout (including Shift).
+      const target = e.target;
+      const typing = target.isContentEditable || /^(input|textarea|select)$/i.test(target.tagName);
+      return e.key === '/' && !typing;
+    }
+    $document.on('click' + namespace, '.navbar-main .search', open).on('click' + namespace + (options.touch ? ' touchend' + namespace : ''), '.searchbox-close, .searchbox .searchbox-mask', e => {
+      if (!controller.isCurrent()) return;
+      if (e.type !== 'click' && !touch) return;
+      if (options.touch) {
+        $('.navbar-main').css('pointer-events', 'none');
+        setTimeout(() => {
+          $('.navbar-main').css('pointer-events', 'auto');
+        }, 400);
+      }
+      close();
+      touch = false;
+    }).on('focusin' + namespace, e => {
+      if (controller.isCurrent() && $main.hasClass('show') && !$main[0].contains(e.target)) {
+        close(false);
+      }
+    }).on('keydown' + namespace, e => {
+      if (!controller.isCurrent()) return;
+      if (isSearchShortcut(e)) {
+        e.preventDefault();
+        open();
+        return;
+      }
+      if (!$main.hasClass('show')) return;
+      if (e.keyCode === 27) close();else if (options.onKeyDown) options.onKeyDown(e);
+    }).on('touchstart' + namespace, () => {
+      touch = true;
+    }).on('touchmove' + namespace, () => {
+      touch = false;
+    });
+    return controller;
+  };
+})(window);
+window.searchInsight = (function createInsightSearch() {
+  const content = {
+    fields: ['title', 'text'],
+    weights: [3, 1]
+  };
+  const taxonomy = {
+    fields: ['name', 'slug'],
+    weights: [1, 1]
+  };
+  const sections = {
+    posts: content,
+    pages: content,
+    categories: taxonomy,
+    tags: taxonomy
+  };
+  function parseKeywords(query) {
+    return query.split(' ').filter(keyword => {
+      return !!keyword;
+    }).map(keyword => {
+      return keyword.toLowerCase();
+    });
+  }
+
+  // Every keyword must occur in at least one own field; keywords may span different fields.
+  function filter(keywords, obj, fields) {
+    const containKeywords = keywords.filter(keyword => {
+      const containFields = fields.filter(field => {
+        if (!Object.prototype.hasOwnProperty.call(obj, field)) {
+          return false;
+        }
+        if (obj[field].toLowerCase().indexOf(keyword) > -1) {
+          return true;
+        }
+        return false;
+      });
+      if (containFields.length > 0) {
+        return true;
+      }
+      return false;
+    });
+    return containKeywords.length === keywords.length;
+  }
+
+  // Count non-overlapping occurrences of a literal lowercase keyword, not a regular expression.
+  function countMatches(text, keyword) {
+    let count = 0;
+    for (let i = text.indexOf(keyword); i !== -1; i = text.indexOf(keyword, i + keyword.length)) {
+      count++;
+    }
+    return count;
+  }
+  function weight(keywords, obj, fields, weights) {
+    let value = 0;
+    keywords.forEach(keyword => {
+      fields.forEach((field, index) => {
+        if (Object.prototype.hasOwnProperty.call(obj, field)) {
+          value += countMatches(obj[field].toLowerCase(), keyword) * weights[index];
+        }
+      });
+    });
+    return value;
+  }
+
+  // Weigh each matching item once. Equal weights retain the input order, including an empty query.
+  function topItems(items, keywords, config) {
+    return items.filter(item => {
+      return filter(keywords, item, config.fields);
+    }).map(item => {
+      return {
+        item,
+        weight: weight(keywords, item, config.fields, config.weights)
+      };
+    }).sort((a, b) => {
+      return b.weight - a.weight;
+    }).slice(0, 5).map(result => {
+      return result.item;
+    });
+  }
+  return function search(json, query) {
+    const keywords = parseKeywords(query);
+    const results = {};
+    Object.keys(sections).forEach(section => {
+      results[section] = topItems(json[section], keywords, sections[section]);
+    });
+    return {
+      keywords,
+      results
+    };
+  };
+})();</script><script data-pjax src="/js/insight.js" defer></script><script data-pjax>function initInsight() {
+            loadInsight({"contentUrl":"/content.json"}, {"hint":"입력 하세요...","untitled":"(제목 없음)","posts":"포스트","pages":"페이지","categories":"카테고리","tags":"태그"});
+        }
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', initInsight, { once: true });
+        } else {
+            initInsight();
+        }</script></body></html>

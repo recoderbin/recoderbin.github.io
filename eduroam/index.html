@@ -1,0 +1,681 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>eduroam Korea NRO — ChoiYoungJune</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/dist/reset.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/dist/reveal.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/dist/theme/night.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/plugin/highlight/monokai.css">
+<style>
+  :root {
+    --accent: #38BDF8;
+    --accent2: #34D399;
+    --muted: #94A3B8;
+    --surface: #1E293B;
+    --warn: #FBBF24;
+  }
+
+  .reveal {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+    font-size: 26px;
+  }
+
+  .reveal h1, .reveal h2, .reveal h3 {
+    text-wrap: balance;
+    letter-spacing: -0.02em;
+  }
+
+  .reveal h1 { font-size: 1.8em; color: #fff; }
+  .reveal h2 { font-size: 1.3em; color: var(--accent); border-bottom: 1px solid #334155; padding-bottom: 0.3em; margin-bottom: 0.6em; }
+  .reveal h3 { font-size: 1.1em; color: var(--accent2); }
+
+  .reveal .slides section { text-align: left; }
+  .reveal .slides section.center-slide { text-align: center; }
+
+  .reveal p, .reveal li { font-size: 0.82em; line-height: 1.7; color: #CBD5E1; }
+  .reveal ul { margin-left: 1.2em; }
+  .reveal li { margin-bottom: 0.4em; }
+
+  .label {
+    display: inline-block;
+    font-size: 0.55em;
+    font-family: 'Courier New', monospace;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+    border: 1px solid #334155;
+    padding: 2px 10px;
+    border-radius: 3px;
+    margin-bottom: 1em;
+    vertical-align: middle;
+  }
+
+  .accent { color: var(--accent); font-weight: 600; }
+  .accent2 { color: var(--accent2); font-weight: 600; }
+  .warn { color: var(--warn); }
+  .muted { color: var(--muted); font-size: 0.85em; }
+
+  .box {
+    background: var(--surface);
+    border: 1px solid #334155;
+    border-left: 3px solid var(--accent);
+    border-radius: 4px;
+    padding: 0.8em 1.2em;
+    margin: 0.6em 0;
+    font-size: 0.78em;
+    line-height: 1.6;
+  }
+
+  .box.green  { border-left-color: var(--accent2); }
+  .box.yellow { border-left-color: var(--warn); }
+
+  .cols { display: grid; gap: 1.2em; }
+  .cols-2 { grid-template-columns: 1fr 1fr; }
+  .cols-3 { grid-template-columns: 1fr 1fr 1fr; }
+
+  .role-card {
+    background: var(--surface);
+    border: 1px solid #334155;
+    border-radius: 6px;
+    padding: 1em;
+    text-align: center;
+  }
+  .role-card .role-title {
+    font-size: 0.65em;
+    font-family: 'Courier New', monospace;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 0.4em;
+  }
+  .role-card .role-name {
+    font-size: 0.95em;
+    font-weight: 700;
+    color: var(--accent);
+    margin-bottom: 0.5em;
+  }
+  .role-card p {
+    font-size: 0.72em;
+    color: #94A3B8;
+    line-height: 1.5;
+    margin: 0;
+  }
+
+  .flow {
+    font-family: 'Courier New', monospace;
+    font-size: 0.72em;
+    background: var(--surface);
+    border: 1px solid #334155;
+    border-radius: 4px;
+    padding: 1em 1.4em;
+    line-height: 1.9;
+    color: #CBD5E1;
+  }
+  .flow .arrow { color: var(--accent); }
+  .flow .node  { color: var(--accent2); font-weight: 600; }
+  .flow .note  { color: var(--muted); font-size: 0.9em; }
+
+  .tag {
+    display: inline-block;
+    font-family: 'Courier New', monospace;
+    font-size: 0.6em;
+    padding: 2px 8px;
+    border-radius: 3px;
+    background: #0F172A;
+    border: 1px solid #334155;
+    color: var(--accent);
+    margin: 2px;
+  }
+
+  .tag-wrap { margin-top: 0.8em; }
+
+  .number-big {
+    font-size: 3.5em;
+    font-weight: 800;
+    color: var(--accent);
+    letter-spacing: -0.04em;
+    line-height: 1;
+  }
+
+  .kv-table { width: 100%; border-collapse: collapse; font-size: 0.75em; }
+  .kv-table th {
+    text-align: left;
+    color: var(--muted);
+    font-family: 'Courier New', monospace;
+    font-size: 0.85em;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    padding: 0.5em 0.8em;
+    border-bottom: 1px solid #334155;
+    font-weight: 400;
+  }
+  .kv-table td {
+    padding: 0.5em 0.8em;
+    border-bottom: 1px solid #1E293B;
+    color: #CBD5E1;
+    vertical-align: top;
+  }
+  .kv-table tr:last-child td { border-bottom: none; }
+
+  .reveal pre { width: 100%; box-shadow: none; }
+  .reveal code { font-family: 'Courier New', monospace; font-size: 0.85em; }
+  .reveal pre code { font-size: 0.78em; line-height: 1.6; padding: 1em; }
+
+  /* 제목 슬라이드 */
+  .title-slide h1 {
+    font-size: 2.4em;
+    line-height: 1.1;
+    margin-bottom: 0.3em;
+  }
+  .title-slide .subtitle {
+    font-size: 0.85em;
+    color: var(--muted);
+    margin-bottom: 1.6em;
+  }
+  .title-meta {
+    display: flex;
+    gap: 1.6em;
+    font-size: 0.72em;
+    color: var(--muted);
+    font-family: 'Courier New', monospace;
+  }
+  .title-meta span { color: #CBD5E1; }
+
+  /* 섹션 간지 */
+  .chapter {
+    text-align: center;
+  }
+  .chapter .ch-num {
+    font-size: 5em;
+    font-weight: 800;
+    color: #1E293B;
+    line-height: 1;
+    letter-spacing: -0.04em;
+  }
+  .chapter h2 {
+    border: none;
+    font-size: 1.8em;
+    color: #fff;
+    margin-top: -0.1em;
+  }
+  .chapter .ch-desc {
+    color: var(--muted);
+    font-size: 0.8em;
+    margin-top: 0.6em;
+  }
+</style>
+</head>
+<body>
+<div class="reveal">
+<div class="slides">
+
+<!-- ══════════════════════════════════════════
+     01. 제목
+══════════════════════════════════════════ -->
+<section class="center-slide title-slide">
+  <span class="label">Network Infrastructure · KISTI</span>
+  <h1>eduroam Korea<br>NRO 인프라 구축</h1>
+  <p class="subtitle">KISTI가 운영하는 국가 Wi-Fi 로밍(eduroam Korea) 인프라를 Docker 기반으로 설계·구축한 경험</p>
+  <div class="title-meta">
+    <div>발표자 <span>ChoiYoungJune</span></div>
+    <div>소속 <span>KISTI</span></div>
+    <div>github <span>choiyoungjune</span></div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════
+     02. 목차
+══════════════════════════════════════════ -->
+<section>
+  <span class="label">Contents</span>
+  <h2>발표 순서</h2>
+  <div class="cols cols-2" style="margin-top:1em;">
+    <div>
+      <div class="box">
+        <strong class="accent">01</strong> eduroam이란?<br>
+        <span class="muted">개념 · 역할 · realm</span>
+      </div>
+      <div class="box">
+        <strong class="accent">02</strong> 인증 프로토콜<br>
+        <span class="muted">RADIUS · EAP-TTLS · MSCHAP</span>
+      </div>
+      <div class="box">
+        <strong class="accent">03</strong> 인증 흐름<br>
+        <span class="muted">국내 로밍 · 국제 로밍(RadSec)</span>
+      </div>
+    </div>
+    <div>
+      <div class="box">
+        <strong class="accent">04</strong> 시스템 아키텍처<br>
+        <span class="muted">Docker · 멀티컨테이너 설계</span>
+      </div>
+      <div class="box">
+        <strong class="accent">05</strong> 로그 파이프라인<br>
+        <span class="muted">ClickHouse · Loki · Vector</span>
+      </div>
+      <div class="box">
+        <strong class="accent">06</strong> 주요 기술 과제<br>
+        <span class="muted">삽질과 해결</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════
+     CHAPTER 01
+══════════════════════════════════════════ -->
+<section class="chapter">
+  <div class="ch-num">01</div>
+  <h2>eduroam이란?</h2>
+  <p class="ch-desc">Education Roaming — 개념과 역할</p>
+</section>
+
+<!-- 03. eduroam 개요 -->
+<section>
+  <span class="label">Overview</span>
+  <h2>eduroam이란?</h2>
+  <p><strong class="accent">Education Roaming</strong>의 약자. 대학·연구기관 소속 사용자가 다른 기관을 방문했을 때 <strong>자기 계정으로 Wi-Fi에 자동 접속</strong>할 수 있는 국제 로밍 서비스.</p>
+  <div class="cols cols-3" style="margin-top:1em;">
+    <div class="role-card">
+      <div class="number-big">100<span style="font-size:0.4em">+</span></div>
+      <p>참여 국가</p>
+    </div>
+    <div class="role-card">
+      <div class="number-big">10K<span style="font-size:0.4em">+</span></div>
+      <p>참여 기관</p>
+    </div>
+    <div class="role-card">
+      <div class="number-big">1<span style="font-size:0.4em">회</span></div>
+      <p>프로파일 설치로<br>전 세계 자동 접속</p>
+    </div>
+  </div>
+  <div class="box green" style="margin-top:1em;">
+    💡 <strong>"계정은 본교, 접속은 어디서든"</strong> — 비밀번호를 방문 기관에 넘기지 않고 본교 서버가 직접 인증 처리
+  </div>
+</section>
+
+<!-- 04. 역할 3가지 -->
+<section>
+  <span class="label">Roles</span>
+  <h2>핵심 역할 3가지</h2>
+  <div class="cols cols-3" style="margin-top:0.8em;">
+    <div class="role-card">
+      <div class="role-title">Identity Provider</div>
+      <div class="role-name">IdP</div>
+      <p>사용자 계정을 <strong>관리·인증</strong>하는 기관<br><br>각 기관이 직접 운영</p>
+    </div>
+    <div class="role-card">
+      <div class="role-title">Service Provider</div>
+      <div class="role-name">SP</div>
+      <p>Wi-Fi <strong>접속을 제공</strong>하는 방문 기관<br><br>현재 사용자가 방문 중인 곳</p>
+    </div>
+    <div class="role-card">
+      <div class="role-title">National Roaming Operator</div>
+      <div class="role-name">NRO</div>
+      <p>국가 단위 <strong>중계 허브</strong><br><br>각 나라의 NRO가 담당</p>
+    </div>
+  </div>
+  <div class="box" style="margin-top:1em;">
+    <strong>realm</strong> — 이메일의 <code>@</code> 뒷부분 (<code>user@기관명.ac.kr</code> → <code>기관명.ac.kr</code>)<br>
+    FreeRADIUS가 realm을 보고 <span class="accent">"이 사람 계정은 어느 기관 소속?"</span>을 판단해 해당 서버로 중계
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════
+     CHAPTER 02
+══════════════════════════════════════════ -->
+<section class="chapter">
+  <div class="ch-num">02</div>
+  <h2>인증 프로토콜</h2>
+  <p class="ch-desc">RADIUS · EAP-TTLS · MSCHAP · RadSec</p>
+</section>
+
+<!-- 05. 프로토콜 구조 -->
+<section>
+  <span class="label">Protocol</span>
+  <h2>인증 프로토콜 구조</h2>
+  <div class="flow">
+    <span class="node">단말</span> <span class="arrow">←─ EAP (TLS 터널) ─→</span> <span class="node">AP</span> <span class="arrow">←─ RADIUS UDP 1812 ─→</span> <span class="node">FreeRADIUS</span>
+  </div>
+  <div class="cols cols-2" style="margin-top:0.8em;">
+    <div>
+      <h3>RADIUS</h3>
+      <ul>
+        <li>Wi-Fi·VPN 인증 표준 프로토콜</li>
+        <li>UDP 1812 (인증), 1813 (어카운팅)</li>
+        <li>각 기관 FreeRADIUS 서버 간 통신</li>
+      </ul>
+    </div>
+    <div>
+      <h3>EAP-TTLS / MSCHAP</h3>
+      <ul>
+        <li>TLS 터널을 먼저 맺고 그 안에서 비밀번호 교환</li>
+        <li>평문 비밀번호가 Wi-Fi 구간에 노출되지 않음</li>
+        <li>NT-Hash(MD4)로 저장 — 평문 없음</li>
+      </ul>
+    </div>
+  </div>
+  <div class="box yellow" style="margin-top:0.8em;">
+    <strong class="warn">RadSec</strong> — 국제 로밍 구간에서 RADIUS 패킷을 TLS로 한 번 더 암호화 (TCP 2083)
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════
+     CHAPTER 03
+══════════════════════════════════════════ -->
+<section class="chapter">
+  <div class="ch-num">03</div>
+  <h2>인증 흐름</h2>
+  <p class="ch-desc">국내 로밍 · 국제 로밍</p>
+</section>
+
+<!-- 06. 국내 로밍 -->
+<section>
+  <span class="label">Domestic Roaming</span>
+  <h2>국내 로밍 흐름</h2>
+  <p class="muted" style="margin-bottom:0.8em;">시나리오: A기관 직원이 B기관 방문 → eduroam 접속</p>
+  <div class="flow">
+① <span class="node">A기관 직원 단말</span> → KAIST AP 접속 시도<br>
+   <span class="note">   아이디: user@기관명.ac.kr</span><br>
+<br>
+② <span class="node">KAIST AP</span> <span class="arrow">→</span> <span class="node">KAIST FreeRADIUS</span><br>
+   <span class="note">   realm = "기관명.ac.kr" → "우리 기관 사람이 아님"</span><br>
+<br>
+③ <span class="node">KAIST FreeRADIUS</span> <span class="arrow">→</span> <span class="node">NRO FreeRADIUS</span><br>
+   <span class="note">   "기관명.ac.kr을 아는 서버에 중계"</span><br>
+<br>
+④ <span class="node">NRO</span> <span class="arrow">→</span> <span class="node">A기관 IdP FreeRADIUS</span><br>
+   <span class="note">   국내 기관 → 소속 기관 IdP로 직접 전달</span><br>
+<br>
+⑤ <span class="node">A기관 IdP</span> → NT-Password 조회 → MSCHAP 인증 → <span class="accent2">성공/실패</span><br>
+<br>
+⑥ 결과 역순 반환 → KAIST AP → <span class="accent2">단말 접속 허용</span>
+  </div>
+</section>
+
+<!-- 07. 국제 로밍 -->
+<section>
+  <span class="label">International Roaming</span>
+  <h2>국제 로밍 흐름</h2>
+  <p class="muted" style="margin-bottom:0.8em;">시나리오: A기관 직원이 해외 B기관 방문 → eduroam 접속</p>
+  <div class="flow">
+① <span class="node">MIT AP</span> <span class="arrow">→</span> <span class="node">MIT FreeRADIUS</span><br>
+   <span class="note">   realm = "기관명.ac.kr" → 모르는 realm</span><br>
+<br>
+② <span class="node">MIT FreeRADIUS</span> <span class="arrow">──RadSec (TLS/TCP 2083)──→</span> <span class="node">ETLR</span><br>
+   <span class="note">   유럽 국제 중계서버 · 국제 구간 암호화</span><br>
+<br>
+③ <span class="node">ETLR</span> <span class="arrow">──RadSec──→</span> <span class="node">한국 NRO FreeRADIUS</span><br>
+   <span class="note">   "기관명.ac.kr은 한국"</span><br>
+<br>
+④ <span class="node">NRO</span> <span class="arrow">→</span> <span class="node">A기관 IdP</span> → 국내와 동일하게 인증<br>
+<br>
+⑤ 결과 역순 반환 → ETLR → MIT → <span class="accent2">단말 접속 허용</span>
+  </div>
+  <div class="box yellow" style="margin-top:0.6em; font-size:0.75em;">
+    국내는 RADIUS(UDP) 직접 중계 · 국제는 <strong class="warn">RadSec(TLS/TCP)</strong> 추가 — 국가 간 도청 방지
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════
+     CHAPTER 04
+══════════════════════════════════════════ -->
+<section class="chapter">
+  <div class="ch-num">04</div>
+  <h2>시스템 아키텍처</h2>
+  <p class="ch-desc">Docker 멀티컨테이너 설계</p>
+</section>
+
+<!-- 08. 아키텍처 -->
+<section>
+  <span class="label">Architecture</span>
+  <h2>시스템 구성</h2>
+  <div class="cols cols-2">
+    <div>
+      <div class="box">
+        <strong class="accent2">idp 그룹</strong><br>
+        <span class="muted">직원 eduroam 인증</span><br><br>
+        <code>idp-radius</code> — 인증 처리<br>
+        <code>idp-mysql</code> — 비밀번호·로그 DB
+      </div>
+      <div class="box">
+        <strong class="accent">kr-nro 그룹</strong><br>
+        <span class="muted">국내/국제 중계</span><br><br>
+        <code>kr-nro-radius</code> — 국내 중계<br>
+        <code>kr-nro-radsecproxy</code> — ETLR TLS<br>
+        <code>kr-nro-vector</code> — 로그 수집<br>
+        <code>kr-nro-logs-loki</code> — 로그 저장
+      </div>
+    </div>
+    <div>
+      <div class="box">
+        <strong class="warn">eduroam-api</strong><br>
+        <span class="muted">Flask JWT API 서버</span><br><br>
+        <code>/api/v1/admin/*</code> — 직원 포털 백엔드<br>
+        <code>/api/v1/manager/*</code> — 관리자 포털<br>
+        <code>/api/v1/nro/*</code> — NRO 통계
+      </div>
+      <div class="box green">
+        <strong>포털 3개 (Jekyll 정적 사이트)</strong><br><br>
+        직원 포털 — eduroam 계정 관리<br>
+        관리자 포털 — 전국 기관 통계<br>
+        모니터링 포털 — 실시간 로그
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════
+     CHAPTER 05
+══════════════════════════════════════════ -->
+<section class="chapter">
+  <div class="ch-num">05</div>
+  <h2>로그 파이프라인</h2>
+  <p class="ch-desc">Vector · ClickHouse · Promtail · Loki</p>
+</section>
+
+<!-- 09. 로그 파이프라인 -->
+<section>
+  <span class="label">Log Pipeline</span>
+  <h2>로그 수집 흐름</h2>
+  <div class="flow">
+<span class="node">FreeRADIUS</span>
+  <span class="arrow">├──</span> auth.json <span class="arrow">──→</span> <span class="node">Vector</span> <span class="arrow">──→</span> <span class="node">ClickHouse</span>
+  <span class="note">  │              통계·집계에 특화된 컬럼형 DB</span>
+  <span class="note">  │              대시보드 KPI · Sankey 차트 원본</span>
+  <span class="arrow">└──</span> auth.json <span class="arrow">──→</span> <span class="node">Promtail</span> <span class="arrow">──→</span> <span class="node">Loki</span>
+  <span class="note">                 실시간 원문 로그 조회용</span>
+  <span class="note">                 경량·압축 저장, 모니터링 포털 연동</span>
+  </div>
+  <div class="cols cols-3" style="margin-top:0.8em;">
+    <div class="box">
+      <h3>ClickHouse</h3>
+      <p>컬럼형 DB<br>집계 초고속<br>통계·KPI·Sankey</p>
+    </div>
+    <div class="box">
+      <h3>Loki</h3>
+      <p>로그 특화 저장소<br>경량·압축<br>실시간 조회</p>
+    </div>
+    <div class="box">
+      <h3>MySQL</h3>
+      <p>인증 비밀번호<br>인증 결과 로그<br>사용자 관리</p>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════
+     CHAPTER 06
+══════════════════════════════════════════ -->
+<section class="chapter">
+  <div class="ch-num">06</div>
+  <h2>주요 기술 과제</h2>
+  <p class="ch-desc">설계·구현 과정에서 맞닥뜨린 문제들</p>
+</section>
+
+<!-- 10. 주요 과제 1 -->
+<section>
+  <span class="label">Challenge 01</span>
+  <h2>FreeRADIUS realm 라우팅 우선순위</h2>
+  <div class="box yellow">
+    <strong class="warn">문제</strong> — <code>$INCLUDE</code> 순서가 곧 realm 매칭 우선순위.<br>
+    <code>.ac.kr</code> catch-all이 먼저 로드되면 KAIST·POSTECH 요청이 모두 KREN RO로 올라감
+  </div>
+  <pre><code class="language-bash"># 잘못된 순서
+$INCLUDE kren_ro.conf    # .ac.kr catch-all이 먼저
+$INCLUDE conf.d/         # 기관별 설정이 나중 → 이미 매칭됨
+
+# 올바른 순서
+$INCLUDE conf.d/         # 구체적 realm 먼저
+$INCLUDE kren_ro.conf    # catch-all은 맨 뒤
+$INCLUDE blackhole.conf  # 모르는 realm 거절</code></pre>
+  <div class="box green" style="margin-top:0.6em;">
+    <strong>교훈</strong> — <code>$INCLUDE</code> 순서 = 매칭 우선순위. 항상 구체적 → 일반적 순서로.
+  </div>
+</section>
+
+<!-- 11. 주요 과제 2 -->
+<section>
+  <span class="label">Challenge 02</span>
+  <h2>NT-Hash 마이그레이션</h2>
+  <div class="box yellow">
+    <strong class="warn">문제</strong> — MSCHAP 인증은 NT-Hash(MD4)가 필요.<br>
+    초기에 Cleartext-Password만 저장 → MSCHAP 인증 전부 실패
+  </div>
+  <pre><code class="language-python"># NT-Hash: MD4(UTF-16LE(password))
+# Python 표준 라이브러리에 MD4 없음 → 순수 Python 직접 구현
+def nt_hash(password: str) -> str:
+    return md4(password.encode('utf-16-le')).hexdigest().upper()
+
+# radcheck 테이블에 NT-Password 속성으로 재삽입
+# FreeRADIUS mods-enabled/eap 설정에서 MSCHAP 모듈 활성화</code></pre>
+  <div class="box green" style="margin-top:0.6em;">
+    <strong>교훈</strong> — EAP-TTLS/MSCHAP 환경에서 비밀번호는 NT-Hash로만 저장. Python 3.9+ OpenSSL 기본 빌드에서 MD4 비활성화 → 순수 Python 구현 필요.
+  </div>
+</section>
+
+<!-- 12. 주요 과제 3 -->
+<section>
+  <span class="label">Challenge 03</span>
+  <h2>Docker 외부 네트워크 IP 충돌</h2>
+  <div class="box yellow">
+    <strong class="warn">문제</strong> — Docker가 서브넷을 자동 할당하면 서버 재시작 후 IP가 바뀜<br>
+    고정 IP(<code>ipv4_address</code>)를 사용하는 컨테이너 간 통신 충돌
+  </div>
+  <pre><code class="language-bash"># 서브넷 명시적 고정
+docker network create \
+  --driver bridge \
+  --subnet ooo.ooo.0.0/16 \
+  eduroam
+
+# docker-compose.yml에서 고정 IP 지정
+networks:
+  eduroam:
+    external: true
+    ipv4_address: ooo.ooo.ooo.ooo</code></pre>
+  <div class="box green" style="margin-top:0.6em;">
+    <strong>교훈</strong> — 외부 Docker 네트워크는 서브넷을 반드시 명시적으로 고정.
+  </div>
+</section>
+
+<!-- 13. 주요 과제 4 -->
+<section>
+  <span class="label">Challenge 04</span>
+  <h2>로컬 소스 vs 서버 소스 불일치</h2>
+  <div class="box yellow">
+    <strong class="warn">문제</strong> — 로컬에서 수정 후 <code>docker cp</code>로 패치했으나<br>
+    서버 소스는 갱신하지 않아 <code>docker compose build</code> 시 옛날 코드로 롤백
+  </div>
+  <pre><code class="language-bash"># 배포 절차 정립
+# 1. 로컬 → 서버 소스 동기화
+rsync -av ~/project/ user@server:/tmp/deploy/
+
+# 2. 서버에서 소스 반영 → 재빌드 → 재시작
+ssh user@server "
+  sudo rsync -av /tmp/deploy/ /opt/project/
+  sudo docker compose build api
+  sudo docker compose up -d api
+"</code></pre>
+  <div class="box green" style="margin-top:0.6em;">
+    <strong>교훈</strong> — <code>docker cp</code>는 임시방편. 항상 로컬 소스와 서버 소스를 함께 갱신하는 절차 정립 필수.
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════
+     기술 스택
+══════════════════════════════════════════ -->
+<section>
+  <span class="label">Tech Stack</span>
+  <h2>사용 기술</h2>
+  <div class="cols cols-2">
+    <div>
+      <table class="kv-table">
+        <tr><th>Network / Auth</th><th></th></tr>
+        <tr><td>FreeRADIUS</td><td class="muted">RADIUS 서버</td></tr>
+        <tr><td>radsecproxy</td><td class="muted">RadSec TLS 중계</td></tr>
+        <tr><td>EAP-TTLS / MSCHAP</td><td class="muted">Wi-Fi 인증 프로토콜</td></tr>
+        <tr><td>nginx</td><td class="muted">리버스 프록시</td></tr>
+      </table>
+    </div>
+    <div>
+      <table class="kv-table">
+        <tr><th>Backend / Data</th><th></th></tr>
+        <tr><td>Flask (Python)</td><td class="muted">JWT API 서버</td></tr>
+        <tr><td>ClickHouse</td><td class="muted">통계·집계 DB</td></tr>
+        <tr><td>Loki + Promtail</td><td class="muted">실시간 로그</td></tr>
+        <tr><td>Vector</td><td class="muted">로그 수집·변환</td></tr>
+        <tr><td>MySQL</td><td class="muted">인증 DB</td></tr>
+        <tr><td>Docker Compose</td><td class="muted">컨테이너 오케스트레이션</td></tr>
+        <tr><td>Jekyll</td><td class="muted">정적 사이트 빌드</td></tr>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════
+     마무리
+══════════════════════════════════════════ -->
+<section class="center-slide">
+  <span class="label">Summary</span>
+  <h2 style="text-align:center; border:none; color:#fff; font-size:1.8em; margin-bottom:0.8em;">핵심 요약</h2>
+  <div style="max-width:600px; margin:0 auto; text-align:left;">
+    <div class="box"><strong class="accent2">01</strong> eduroam = 계정은 본교, 접속은 어디서든 — IdP가 인증, 방문 기관은 결과만 받음</div>
+    <div class="box"><strong class="accent2">02</strong> realm 기반 중계 — @뒷부분으로 어느 나라·기관 서버로 보낼지 자동 판단</div>
+    <div class="box"><strong class="accent2">03</strong> 보안 이중 보호 — EAP TLS 터널 + 국제 구간 RadSec 암호화</div>
+    <div class="box"><strong class="accent2">04</strong> Docker 단일 서버 통합 — IdP + NRO + API + 3개 포털 운영</div>
+    <div class="box"><strong class="accent2">05</strong> 실시간 로그 파이프라인 — ClickHouse(통계) + Loki(실시간) 이중화</div>
+  </div>
+</section>
+
+<section class="center-slide title-slide">
+  <h2 style="border:none; color:#fff; font-size:2em;">감사합니다</h2>
+  <p class="subtitle" style="margin-top:0.6em;">Q &amp; A</p>
+  <div class="title-meta" style="justify-content:center; margin-top:2em;">
+    <div>github <span>choiyoungjune</span></div>
+  </div>
+</section>
+
+</div><!-- /slides -->
+</div><!-- /reveal -->
+
+<script src="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/dist/reveal.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/plugin/highlight/highlight.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/plugin/notes/notes.js"></script>
+<script>
+  Reveal.initialize({
+    hash: true,
+    slideNumber: 'c/t',
+    transition: 'slide',
+    transitionSpeed: 'fast',
+    controls: true,
+    progress: true,
+    center: false,
+    width: 1280,
+    height: 720,
+    margin: 0.08,
+    plugins: [RevealHighlight, RevealNotes]
+  });
+</script>
+</body>
+</html>

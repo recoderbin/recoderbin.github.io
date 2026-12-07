@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Arduino DC 모터 제어 — 서점 자동화</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/dist/reset.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/dist/reveal.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/dist/theme/night.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/plugin/highlight/monokai.css">
+<style>
+  :root { --accent: #FBBF24; }
+  .reveal { font-size: 26px; }
+  .reveal h1 { font-size: 1.8em; color: var(--accent); }
+  .reveal h2 { font-size: 1.3em; color: var(--accent); border-bottom: 1px solid rgba(251,191,36,.4); padding-bottom:.3em; }
+  .reveal h3 { font-size: 1.0em; color: #FCD34D; }
+  .reveal pre { font-size: 0.55em; }
+  .reveal table { font-size: 0.8em; }
+  .reveal table th { background: rgba(251,191,36,.2); }
+  .tag { display:inline-block; background:rgba(251,191,36,.15); color:#FCD34D; padding:2px 10px; border-radius:4px; font-size:0.7em; margin:3px; }
+  .box { background:rgba(255,255,255,.05); border-left:3px solid var(--accent); padding:.6em 1em; border-radius:4px; margin:.5em 0; font-size:0.85em; }
+  .pin { background:rgba(251,191,36,.1); border:1px solid rgba(251,191,36,.3); border-radius:6px; padding:.4em .8em; font-size:0.78em; display:inline-block; margin:3px; font-family:monospace; }
+</style>
+</head>
+<body>
+<div class="reveal">
+<div class="slides">
+
+<section>
+  <h1>Arduino DC 모터 제어</h1>
+  <p style="color:#9CA3AF">서점 자동화 프로젝트 · ChoiYoungJune · 2023</p>
+  <div style="margin-top:1.5em">
+    <span class="tag">Arduino Uno</span>
+    <span class="tag">AFMotor</span>
+    <span class="tag">DC Motor × 2</span>
+    <span class="tag">C/C++</span>
+  </div>
+</section>
+
+<section>
+  <h2>목차</h2>
+  <ol style="line-height:2.2em">
+    <li>프로젝트 개요</li>
+    <li>하드웨어 구성</li>
+    <li>AFMotor 라이브러리</li>
+    <li>핵심 코드</li>
+    <li>동작 시연 흐름</li>
+  </ol>
+</section>
+
+<section>
+  <h2>프로젝트 개요</h2>
+  <div class="box">
+    Arduino Uno와 L293D 기반 Motor Shield를 이용해 DC 모터 2개를 독립 제어하는 프로젝트.<br>
+    서점 내 책 운반 컨베이어 벨트를 자동화하는 시나리오로 구현.
+  </div>
+  <table style="margin-top:1em">
+    <tr><th>항목</th><th>내용</th></tr>
+    <tr><td>모터 수</td><td>DC Motor × 2 (M1, M2 채널)</td></tr>
+    <tr><td>제어 방식</td><td>AFMotor 라이브러리, PWM 속도 제어</td></tr>
+    <tr><td>동작 모드</td><td>전진 / 후진 / 정지 / 속도 가변</td></tr>
+    <tr><td>전원</td><td>모터 쉴드 외부 9V 전원 (Arduino 5V 별도)</td></tr>
+  </table>
+</section>
+
+<section>
+  <h2>하드웨어 구성</h2>
+  <div style="display:grid; grid-template-columns:1fr 1fr; gap:1em">
+    <div>
+      <h3>핀 연결 (Motor Shield)</h3>
+      <div class="pin">M1 채널 → DC Motor A</div><br>
+      <div class="pin">M2 채널 → DC Motor B</div><br>
+      <div class="pin">PWM — 속도 0~255</div><br>
+      <div class="pin">DIR — FORWARD / BACKWARD</div>
+    </div>
+    <div>
+      <h3>AFMotor Shield 특징</h3>
+      <div class="box" style="font-size:0.8em">L293D H-브리지 — 모터 방향 제어</div>
+      <div class="box" style="font-size:0.8em">최대 2A/채널, 4채널 지원</div>
+      <div class="box" style="font-size:0.8em">Arduino PWM 핀 자동 활용</div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>AFMotor 라이브러리</h2>
+  <pre><code class="cpp">#include &lt;AFMotor.h&gt;
+
+// 모터 객체 생성 (채널 번호로 초기화)
+AF_DCMotor motorA(1);   // M1 채널
+AF_DCMotor motorB(2);   // M2 채널
+
+void setup() {
+    // 초기 속도 설정 (0~255)
+    motorA.setSpeed(200);
+    motorB.setSpeed(200);
+
+    // 모터 정지 상태로 시작
+    motorA.run(RELEASE);
+    motorB.run(RELEASE);
+}
+
+void loop() {
+    // 전진 3초
+    motorA.run(FORWARD);
+    motorB.run(FORWARD);
+    delay(3000);
+
+    // 정지 1초
+    motorA.run(BRAKE);
+    motorB.run(BRAKE);
+    delay(1000);
+
+    // 후진 3초
+    motorA.run(BACKWARD);
+    motorB.run(BACKWARD);
+    delay(3000);
+
+    // 정지
+    motorA.run(RELEASE);
+    motorB.run(RELEASE);
+    delay(1000);
+}</code></pre>
+</section>
+
+<section>
+  <h2>동작 시연 흐름</h2>
+  <div style="display:flex; flex-direction:column; align-items:center; gap:.5em">
+    <div style="background:rgba(251,191,36,.12); border:1px solid rgba(251,191,36,.4); padding:.5em 2em; border-radius:6px; font-size:0.85em">
+      전원 인가 → setup() 실행 → 모터 초기화
+    </div>
+    <div style="color:var(--accent)">↓</div>
+    <div style="background:rgba(251,191,36,.12); border:1px solid rgba(251,191,36,.4); padding:.5em 2em; border-radius:6px; font-size:0.85em">
+      FORWARD — 컨베이어 전진 (3초)
+    </div>
+    <div style="color:var(--accent)">↓</div>
+    <div style="background:rgba(251,191,36,.12); border:1px solid rgba(251,191,36,.4); padding:.5em 2em; border-radius:6px; font-size:0.85em">
+      BRAKE — 목적지 도착, 정지 (1초)
+    </div>
+    <div style="color:var(--accent)">↓</div>
+    <div style="background:rgba(251,191,36,.12); border:1px solid rgba(251,191,36,.4); padding:.5em 2em; border-radius:6px; font-size:0.85em">
+      BACKWARD — 원위치 복귀 (3초)
+    </div>
+    <div style="color:var(--accent)">↓</div>
+    <div style="background:rgba(251,191,36,.12); border:1px solid rgba(251,191,36,.4); padding:.5em 2em; border-radius:6px; font-size:0.85em">
+      RELEASE — 완전 정지, 반복
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>기술 스택</h2>
+  <table>
+    <tr><th>항목</th><th>내용</th></tr>
+    <tr><td>MCU</td><td>Arduino Uno (ATmega328P)</td></tr>
+    <tr><td>Motor Driver</td><td>AFMotor Shield (L293D 기반)</td></tr>
+    <tr><td>라이브러리</td><td>AFMotor.h</td></tr>
+    <tr><td>언어</td><td>C/C++ (Arduino IDE)</td></tr>
+    <tr><td>제어 신호</td><td>PWM (디지털 핀 3, 5, 6, 9, 10, 11)</td></tr>
+  </table>
+</section>
+
+<section>
+  <h1>Q &amp; A</h1>
+  <p style="color:#9CA3AF">github.com/recoderbin/BookStore_web</p>
+</section>
+
+</div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/dist/reveal.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/plugin/highlight/highlight.js"></script>
+<script>Reveal.initialize({ width:1280, height:720, margin:0.08, hash:true, slideNumber:true, plugins:[RevealHighlight] });</script>
+</body>
+</html>

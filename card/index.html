@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>명함 관리 웹 애플리케이션</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/dist/reset.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/dist/reveal.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/dist/theme/night.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/plugin/highlight/monokai.css">
+<style>
+  :root { --accent: #60A5FA; }
+  .reveal { font-size: 26px; }
+  .reveal h1 { font-size: 1.8em; color: var(--accent); }
+  .reveal h2 { font-size: 1.3em; color: var(--accent); border-bottom: 1px solid rgba(96,165,250,.4); padding-bottom:.3em; }
+  .reveal h3 { font-size: 1.0em; color: #93C5FD; }
+  .reveal pre { font-size: 0.55em; }
+  .reveal table { font-size: 0.8em; }
+  .reveal table th { background: rgba(96,165,250,.2); }
+  .tag { display:inline-block; background:rgba(96,165,250,.15); color:#93C5FD; padding:2px 10px; border-radius:4px; font-size:0.7em; margin:3px; }
+  .box { background:rgba(255,255,255,.05); border-left:3px solid var(--accent); padding:.6em 1em; border-radius:4px; margin:.5em 0; font-size:0.85em; }
+  .flow { display:flex; justify-content:center; align-items:center; gap:.5em; flex-wrap:wrap; }
+  .flow-item { background:rgba(96,165,250,.12); border:1px solid rgba(96,165,250,.4); padding:.4em .9em; border-radius:6px; font-size:0.8em; }
+  .arrow { color: var(--accent); font-size:1.2em; }
+</style>
+</head>
+<body>
+<div class="reveal">
+<div class="slides">
+
+<section>
+  <h1>명함 관리 웹 애플리케이션</h1>
+  <p style="color:#9CA3AF">ChoiYoungJune · 2023</p>
+  <div style="margin-top:1.5em">
+    <span class="tag">Java EE</span>
+    <span class="tag">JSP</span>
+    <span class="tag">Servlet</span>
+    <span class="tag">MySQL</span>
+    <span class="tag">Eclipse</span>
+  </div>
+</section>
+
+<section>
+  <h2>목차</h2>
+  <ol style="line-height:2.2em">
+    <li>프로젝트 개요</li>
+    <li>MVC 아키텍처</li>
+    <li>주요 기능</li>
+    <li>DB 연동 코드</li>
+    <li>기술 스택</li>
+  </ol>
+</section>
+
+<section>
+  <h2>프로젝트 개요</h2>
+  <div class="box">
+    개인 명함을 온라인에서 등록·관리할 수 있는 풀스택 웹 애플리케이션.<br>
+    JSP(View) + Servlet(Controller) + DAO(Model) MVC 패턴으로 구조화.
+  </div>
+  <table style="margin-top:1em">
+    <tr><th>기능</th><th>설명</th></tr>
+    <tr><td>회원 관리</td><td>가입 / 로그인 / 수정 / 탈퇴</td></tr>
+    <tr><td>명함 관리</td><td>등록 / 수정 / 삭제 / 조회</td></tr>
+    <tr><td>게시판</td><td>글쓰기 / 조회 / 수정 / 삭제 / 검색</td></tr>
+    <tr><td>관리자</td><td>사용자 목록 / 수정 / 삭제</td></tr>
+  </table>
+</section>
+
+<section>
+  <h2>MVC 아키텍처</h2>
+  <div class="flow" style="flex-direction:column; gap:.6em; margin-top:.5em">
+    <div class="flow-item" style="width:60%">사용자 요청 (Browser)</div>
+    <div class="arrow">↓</div>
+    <div class="flow-item" style="width:60%">Servlet (Controller) — 요청 처리 및 로직 위임</div>
+    <div class="arrow">↓</div>
+    <div class="flow-item" style="width:60%">DAO (Model) — MySQL CRUD</div>
+    <div class="arrow">↓</div>
+    <div class="flow-item" style="width:60%">JSP (View) — 결과 렌더링</div>
+  </div>
+  <div class="box" style="margin-top:1em; font-size:0.78em">
+    <code>src/mem/</code> → 회원 Bean + DAO &nbsp;|&nbsp;
+    <code>src/bbs/</code> → 게시판 Bean + DAO &nbsp;|&nbsp;
+    <code>WebContent/</code> → JSP 뷰
+  </div>
+</section>
+
+<section>
+  <section>
+    <h2>주요 기능 — 회원 관리</h2>
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:1em">
+      <div class="box">
+        <strong>가입 / 아이디 중복 확인</strong><br>
+        <span style="font-size:0.8em; color:#9CA3AF">JoinForm.jsp → SaveMemberServlet → memDAO</span>
+      </div>
+      <div class="box">
+        <strong>로그인 / 세션 관리</strong><br>
+        <span style="font-size:0.8em; color:#9CA3AF">LoginForm.jsp → session.setAttribute()</span>
+      </div>
+      <div class="box">
+        <strong>정보 수정</strong><br>
+        <span style="font-size:0.8em; color:#9CA3AF">ModifyForm.jsp → memDAO.update()</span>
+      </div>
+      <div class="box">
+        <strong>회원 탈퇴</strong><br>
+        <span style="font-size:0.8em; color:#9CA3AF">DeleteForm.jsp → memDAO.delete()</span>
+      </div>
+    </div>
+  </section>
+  <section>
+    <h2>주요 기능 — 명함 & 게시판</h2>
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:1em">
+      <div>
+        <h3>명함 관리</h3>
+        <div class="box" style="font-size:0.8em">addCard.jsp — 명함 등록</div>
+        <div class="box" style="font-size:0.8em">card/update.jsp — 수정</div>
+        <div class="box" style="font-size:0.8em">card/deleteCard.jsp — 삭제</div>
+      </div>
+      <div>
+        <h3>게시판 (BBS)</h3>
+        <div class="box" style="font-size:0.8em">bbs/write.jsp — 글쓰기</div>
+        <div class="box" style="font-size:0.8em">bbs/view.jsp — 상세조회</div>
+        <div class="box" style="font-size:0.8em">bbs/search.jsp — 검색</div>
+      </div>
+    </div>
+  </section>
+</section>
+
+<section>
+  <h2>DB 연동 코드</h2>
+  <pre><code class="java">// DBConnection.java
+public class DBConnection {
+    public static Connection getConnection() throws Exception {
+        Class.forName("com.mysql.cj.jdbc.Driver");
+        return DriverManager.getConnection(
+            "jdbc:mysql://localhost:3306/card", "root", "1234"
+        );
+    }
+}
+
+// memDAO.java — 회원 조회
+public memBean getMember(String id) throws Exception {
+    Connection conn = DBConnection.getConnection();
+    PreparedStatement ps = conn.prepareStatement(
+        "SELECT * FROM member WHERE id = ?"
+    );
+    ps.setString(1, id);
+    ResultSet rs = ps.executeQuery();
+    if (rs.next()) {
+        memBean m = new memBean();
+        m.setId(rs.getString("id"));
+        m.setName(rs.getString("name"));
+        return m;
+    }
+    return null;
+}</code></pre>
+</section>
+
+<section>
+  <h2>기술 스택</h2>
+  <table>
+    <tr><th>영역</th><th>기술</th></tr>
+    <tr><td>Frontend</td><td>JSP, HTML5, CSS3, jQuery, Bootstrap</td></tr>
+    <tr><td>Backend</td><td>Java Servlet, JDBC</td></tr>
+    <tr><td>Database</td><td>MySQL</td></tr>
+    <tr><td>IDE</td><td>Eclipse (Dynamic Web Project)</td></tr>
+    <tr><td>라이브러리</td><td>cos.jar (파일 업로드), mysql-connector</td></tr>
+  </table>
+</section>
+
+<section>
+  <h1>Q &amp; A</h1>
+  <p style="color:#9CA3AF">github.com/recoderbin/card_web</p>
+</section>
+
+</div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/dist/reveal.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/plugin/highlight/highlight.js"></script>
+<script>Reveal.initialize({ width:1280, height:720, margin:0.08, hash:true, slideNumber:true, plugins:[RevealHighlight] });</script>
+</body>
+</html>

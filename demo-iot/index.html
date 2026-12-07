@@ -1,0 +1,1735 @@
+<!doctype html>
+<html lang="ko" data-appearance-mode="auto" data-appearance="auto"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><script src="/js/appearance.js"></script><meta name="color-scheme" content="light dark"><meta><title>ChoiYoungJune</title><link rel="manifest" href="/manifest.json"><meta name="application-name" content="ChoiYoungJune"><meta name="msapplication-TileImage" content="/img/favicon.svg"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="ChoiYoungJune"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="description" content="IoT 스마트 화분 — 센서 대시보드 :root { --bg: #EEF3EF; --surface: #FFFFFF; --hdr: #1A3A2A; --hdr-text: #D1ECDB; --accent: #2D7A4F; --accent-dim: rgba(45,122,79,0.11); --border: #CDDBD2; --border-mid: #B4CABA; --"><meta property="og:type" content="website"><meta property="og:title" content="ChoiYoungJune"><meta property="og:url" content="https://recoderbin.github.io/demo-iot/"><meta property="og:site_name" content="ChoiYoungJune"><meta property="og:description" content="IoT 스마트 화분 — 센서 대시보드 :root { --bg: #EEF3EF; --surface: #FFFFFF; --hdr: #1A3A2A; --hdr-text: #D1ECDB; --accent: #2D7A4F; --accent-dim: rgba(45,122,79,0.11); --border: #CDDBD2; --border-mid: #B4CABA; --"><meta property="og:locale" content="ko_KR"><meta property="og:image" content="https://recoderbin.github.io/img/og_image.png"><meta property="article:published_time" content="2026-12-07T01:13:56.232Z"><meta property="article:modified_time" content="2026-12-07T01:13:56.227Z"><meta property="article:author" content="ChoiYoungJune"><meta property="article:tag" content="eduroam, FreeRADIUS, syslog, FastAPI, Docker, network"><meta property="twitter:card" content="summary"><meta property="twitter:image:src" content="https://recoderbin.github.io/img/og_image.png"><script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","mainEntityOfPage":{"@type":"WebPage","@id":"https://recoderbin.github.io/demo-iot/"},"headline":"ChoiYoungJune","image":["https://recoderbin.github.io/img/og_image.png"],"datePublished":"2026-12-07T01:13:56.232Z","dateModified":"2026-12-07T01:13:56.227Z","author":{"@type":"Person","name":"ChoiYoungJune"},"publisher":{"@type":"Organization","name":"ChoiYoungJune","logo":{"@type":"ImageObject","url":"https://recoderbin.github.io/img/logo.svg"}},"description":"IoT 스마트 화분 — 센서 대시보드 :root { --bg: #EEF3EF; --surface: #FFFFFF; --hdr: #1A3A2A; --hdr-text: #D1ECDB; --accent: #2D7A4F; --accent-dim: rgba(45,122,79,0.11); --border: #CDDBD2; --border-mid: #B4CABA; --"}</script><link rel="canonical" href="https://recoderbin.github.io/demo-iot/"><link rel="icon" href="/img/favicon.svg"><link rel="preconnect" href="https://use.fontawesome.com" crossorigin="anonymous"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous"><link rel="stylesheet" href="https://use.fontawesome.com/releases/v6.0.0/css/all.css"><link rel="stylesheet" href="/css/github-calendar.css"><link data-pjax rel="stylesheet" href="https://cdn.jsdelivr.net/npm/highlight.js@11.11.1/styles/atom-one-light.css" media="(prefers-color-scheme: light)"><link data-pjax rel="stylesheet" href="https://cdn.jsdelivr.net/npm/highlight.js@11.11.1/styles/atom-one-dark.css" media="(prefers-color-scheme: dark)"><script>window.IcarusAppearance.sync();</script><link data-variant rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Ubuntu:wght@400;600&amp;family=Source+Code+Pro&amp;display=swap"><link data-variant rel="stylesheet" href="/css/default.css"><script>if (!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)) {
+    document.documentElement.classList.add('is-animating');
+}</script><style>html.is-animating body>.footer,html.is-animating body>.navbar,html.is-animating body>.section{opacity:0}</style><!--!--><!--!--><!--!--><!--!--><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/cookieconsent@3.1.1/build/cookieconsent.min.css"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/lightgallery@3.0.0/css/lightgallery-bundle.min.css" data-pjax><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/justified-gallery@4.0.2/dist/assets/justified-gallery.css" data-pjax><!--!--><!--!--><!--!--><!--!--><style>.pace{-webkit-pointer-events:none;pointer-events:none;-webkit-user-select:none;-moz-user-select:none;user-select:none}.pace-inactive{display:none}.pace .pace-progress{background:#3273dc;position:fixed;z-index:2000;top:0;right:100%;width:100%;height:3px}</style><script>window.paceOptions = Object.assign({}, window.paceOptions, {
+      restartOnPushState: false,
+      restartOnRequestAfter: false
+    });
+    document.addEventListener('pjax:send', function () {
+      if (window.Pace) window.Pace.restart();
+    });</script><script src="https://cdn.jsdelivr.net/npm/pace-js@1.2.4/pace.min.js"></script><!--!--><!--!--><!--!--><!-- hexo injector head_end start --><script>
+  (function () {
+      function switchTab() {
+          if (!location.hash) {
+            return;
+          }
+
+          let hash = location.hash.substring(1);
+          try {
+            // Non-ASCII IDs are percent-encoded in the URL
+            hash = decodeURIComponent(hash);
+          } catch (e) {}
+          const id = '#' + CSS.escape(hash);
+          const $tabMenu = document.querySelector(`.tabs a[href="${id}"]`);
+          if (!$tabMenu) {
+            return;
+          }
+
+          const $tabMenuContainer = $tabMenu.parentElement.parentElement;
+          Array.from($tabMenuContainer.children).forEach($menu => $menu.classList.remove('is-active'));
+          Array.from($tabMenuContainer.querySelectorAll('a'))
+              .map($menu => document.getElementById($menu.getAttribute("href").substring(1)))
+              .forEach($content => $content.classList.add('is-hidden'));
+
+          if ($tabMenu) {
+              $tabMenu.parentElement.classList.add('is-active');
+          }
+          const $activeTab = document.querySelector(id);
+          if ($activeTab) {
+              $activeTab.classList.remove('is-hidden');
+          }
+      }
+      // The script is in <head>, so wait for the tabs to switch to the tab in the URL
+      if (document.readyState === 'loading') {
+          document.addEventListener('DOMContentLoaded', switchTab);
+      } else {
+          switchTab();
+      }
+      window.addEventListener('hashchange', switchTab, false);
+  })();
+  </script><!-- hexo injector head_end end --><meta name="generator" content="Hexo 8.1.2"></head><body class="is-2-column"><div id="browser-notice" data-pjax></div><nav class="navbar navbar-main"><div class="container navbar-container"><div class="navbar-brand justify-content-center"><a class="navbar-item navbar-logo" href="/"><picture><source srcset="/img/logo-dark.svg" media="(prefers-color-scheme: dark)"><img src="/img/logo.svg" alt="ChoiYoungJune" height="28"></picture></a></div><div class="navbar-menu"><button class="navbar-item navbar-toggle" type="button" title="메뉴" aria-label="메뉴" aria-expanded="false" aria-controls="navbar-main-menu"><i class="fas fa-bars" aria-hidden="true"></i></button><div class="navbar-start" id="navbar-main-menu"><a class="navbar-item" href="/">Home</a><a class="navbar-item" href="/archives">Archives</a><a class="navbar-item" href="/categories">Categories</a><a class="navbar-item" href="/tags">Tags</a><a class="navbar-item" href="/about">About</a></div><div class="navbar-end"><a class="navbar-item" target="_blank" rel="noopener" title="GitHub" href="https://github.com/recoderbin" aria-label="GitHub"><i class="fab fa-github" aria-hidden="true"></i></a><button class="navbar-item appearance-toggle" type="button" title="다크 모드 전환" aria-label="다크 모드 전환" aria-pressed="false"><i class="fas fa-adjust" aria-hidden="true"></i></button><button class="navbar-item search" type="button" title="검색" aria-label="검색"><i class="fas fa-search" aria-hidden="true"></i></button></div></div></div></nav><section class="section"><div class="container"><div class="columns"><div class="column order-2 column-main is-8-tablet is-8-desktop is-8-widescreen"><div class="card"><article class="card-content article" role="article"><div class="content"><!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IoT 스마트 화분 — 센서 대시보드</title>
+<style>
+  :root {
+    --bg:          #EEF3EF;
+    --surface:     #FFFFFF;
+    --hdr:         #1A3A2A;
+    --hdr-text:    #D1ECDB;
+    --accent:      #2D7A4F;
+    --accent-dim:  rgba(45,122,79,0.11);
+    --border:      #CDDBD2;
+    --border-mid:  #B4CABA;
+    --text:        #1A2820;
+    --text2:       #4B6358;
+    --text3:       #7A9A88;
+    --warn:        #B86000;
+    --warn-bg:     #FFF8EB;
+    --warn-bdr:    #E8A030;
+    --danger:      #B52B1E;
+    --danger-bg:   #FFF1EF;
+    --danger-bdr:  #D95A48;
+    --c-temp:      #C86320;
+    --c-hum:       #1565A8;
+    --c-soil:      #2D7A4F;
+    --c-light:     #6B2A9E;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* ── Header ───────────────────── */
+  header {
+    background: var(--hdr);
+    padding: 0 24px;
+    height: 56px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.25);
+  }
+
+  .h-logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--hdr-text);
+    flex-shrink: 0;
+  }
+
+  .h-title {
+    font-size: 15.5px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    white-space: nowrap;
+  }
+
+  .h-sep { width: 1px; height: 20px; background: rgba(255,255,255,0.14); flex-shrink: 0; }
+
+  .h-bt {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    color: rgba(209,236,219,0.7);
+    font-size: 13px;
+    white-space: nowrap;
+  }
+
+  .bt-pulse {
+    width: 7px; height: 7px;
+    border-radius: 50%;
+    background: #4ADE80;
+    animation: pulse 2.2s ease-in-out infinite;
+  }
+
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.35} }
+
+  .h-right {
+    margin-left: auto;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .h-updated {
+    font-size: 12px;
+    color: rgba(209,236,219,0.45);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .demo-badge {
+    padding: 3px 9px;
+    background: rgba(255,255,255,0.08);
+    border: 1px solid rgba(255,255,255,0.22);
+    border-radius: 4px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    color: rgba(255,255,255,0.75);
+    text-transform: uppercase;
+    flex-shrink: 0;
+  }
+
+  /* ── Main layout ───────────────── */
+  main {
+    max-width: 1140px;
+    margin: 0 auto;
+    padding: 22px 18px 52px;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+
+  .section-eyebrow {
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    color: var(--text3);
+    margin-bottom: 10px;
+  }
+
+  /* ── Sensor grid ───────────────── */
+  .sensor-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 14px;
+  }
+
+  /* ── Sensor card ───────────────── */
+  .s-card {
+    background: var(--surface);
+    border-radius: 12px;
+    border: 1.5px solid var(--border);
+    padding: 18px 18px 15px;
+    box-shadow: 0 1px 3px rgba(26,42,32,0.07);
+    transition: border-color .35s ease, background .35s ease;
+  }
+
+  .s-card.state-warn   { border-color: var(--warn-bdr);   background: var(--warn-bg); }
+  .s-card.state-danger { border-color: var(--danger-bdr); background: var(--danger-bg); }
+
+  .s-icon {
+    width: 34px; height: 34px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 13px;
+  }
+
+  .s-name {
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    color: var(--text2);
+    margin-bottom: 5px;
+  }
+
+  .s-val {
+    font-size: 29px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.02em;
+    line-height: 1;
+    color: var(--text);
+  }
+
+  .s-unit {
+    font-size: 14px;
+    font-weight: 400;
+    color: var(--text2);
+    margin-left: 1px;
+    letter-spacing: 0;
+  }
+
+  .s-track {
+    margin-top: 13px;
+    height: 3px;
+    background: var(--border);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+
+  .s-fill {
+    height: 100%;
+    border-radius: 2px;
+    transition: width .65s cubic-bezier(.4,0,.2,1), background .35s ease;
+  }
+
+  .s-status {
+    margin-top: 9px;
+    font-size: 12px;
+    font-weight: 500;
+  }
+  .s-status.ok     { color: var(--accent); }
+  .s-status.warn   { color: var(--warn); }
+  .s-status.danger { color: var(--danger); }
+
+  @keyframes card-flash { 0%,100%{opacity:1} 40%{opacity:.55} }
+  .flashing { animation: card-flash .45s ease; }
+
+  /* ── Viz row ───────────────────── */
+  .viz-row {
+    display: grid;
+    grid-template-columns: 258px 1fr;
+    gap: 14px;
+    align-items: start;
+  }
+
+  /* ── Panel ─────────────────────── */
+  .panel {
+    background: var(--surface);
+    border-radius: 12px;
+    border: 1.5px solid var(--border);
+    padding: 18px;
+    box-shadow: 0 1px 3px rgba(26,42,32,0.07);
+  }
+
+  .panel-title { font-size: 14px; font-weight: 600; color: var(--text); margin-bottom: 2px; }
+  .panel-sub   { font-size: 12px; color: var(--text3); margin-bottom: 16px; }
+
+  /* ── Compass ───────────────────── */
+  .compass-body { display: flex; flex-direction: column; align-items: center; gap: 13px; }
+
+  #compass-canvas { display: block; width: 180px; height: 180px; }
+
+  .dir-table {
+    width: 100%;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px 8px;
+  }
+
+  .dir-row { display: flex; align-items: center; gap: 7px; font-size: 12px; }
+
+  .dir-pip {
+    width: 7px; height: 7px;
+    border-radius: 50%;
+    background: var(--border);
+    flex-shrink: 0;
+    transition: background .3s;
+  }
+  .dir-pip.active { background: var(--accent); }
+
+  .dir-label { font-weight: 700; color: var(--text2); min-width: 16px; }
+  .dir-lux   { font-variant-numeric: tabular-nums; font-weight: 500; color: var(--text); }
+  .dir-unit  { font-size: 11px; color: var(--text3); }
+
+  .dir-banner {
+    width: 100%;
+    text-align: center;
+    padding: 8px 0;
+    background: var(--accent-dim);
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--accent);
+    letter-spacing: -0.01em;
+  }
+
+  /* ── History chart ─────────────── */
+  #history-canvas { display: block; width: 100%; height: 220px; }
+
+  .chart-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px 18px;
+    margin-top: 11px;
+  }
+
+  .leg-item { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--text2); }
+  .leg-line { width: 20px; height: 2.5px; border-radius: 2px; }
+
+  /* ── Tech stack ─────────────────── */
+  .stack-row {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding-top: 2px;
+  }
+
+  .stack-label {
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text3);
+    margin-right: 4px;
+  }
+
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 13px;
+    border-radius: 20px;
+    border: 1.5px solid var(--border);
+    background: var(--surface);
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text);
+    box-shadow: 0 1px 2px rgba(26,42,32,0.05);
+  }
+
+  /* ── Responsive ─────────────────── */
+  @media (max-width: 860px) {
+    .viz-row { grid-template-columns: 1fr; }
+    .compass-body { flex-direction: row; flex-wrap: wrap; justify-content: center; }
+    #compass-canvas { width: 160px; height: 160px; }
+  }
+
+  @media (max-width: 680px) {
+    .sensor-grid { grid-template-columns: repeat(2, 1fr); }
+    .h-sep, .h-bt { display: none; }
+  }
+
+  @media (max-width: 400px) {
+    .sensor-grid { grid-template-columns: 1fr; }
+    header { padding: 0 14px; }
+    main { padding: 14px 12px 40px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <!-- Logo -->
+  <div class="h-logo">
+    <svg width="28" height="28" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+      <rect width="28" height="28" rx="7" fill="rgba(255,255,255,0.1)"/>
+      <!-- pot body -->
+      <path d="M9 21h10l-1.4-7H10.4L9 21z" fill="#6BBF8C"/>
+      <!-- pot rim -->
+      <rect x="8" y="13.5" width="12" height="1.6" rx="0.8" fill="#4AAD75"/>
+      <!-- stem -->
+      <line x1="14" y1="13.5" x2="14" y2="7.5" stroke="#3DDB82" stroke-width="1.6" stroke-linecap="round"/>
+      <!-- leaf L -->
+      <path d="M14 11.5 C12.5 10.8 10.5 9.2 11.2 7.6 C11.9 6 14 7.5 14 9" fill="#3DDB82"/>
+      <!-- leaf R -->
+      <path d="M14 10 C15.5 9 17.5 7.4 16.8 5.8 C16.1 4.2 14 6 14 8" fill="#5AE896"/>
+    </svg>
+    <span class="h-title">IoT 스마트 화분</span>
+  </div>
+
+  <div class="h-sep"></div>
+
+  <div class="h-bt">
+    <div class="bt-pulse"></div>
+    <span>Bluetooth 연결됨</span>
+  </div>
+
+  <div class="h-right">
+    <span class="h-updated">마지막 갱신: <span id="last-time">--:--:--</span></span>
+    <div class="demo-badge">DEMO</div>
+  </div>
+</header>
+
+<main>
+
+  <!-- ── Sensor cards ── -->
+  <div>
+    <div class="section-eyebrow">실시간 센서 측정값</div>
+    <div class="sensor-grid">
+
+      <!-- Temperature -->
+      <div class="s-card" id="card-temp">
+        <div class="s-icon" style="background:rgba(200,99,32,0.1)">
+          <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true">
+            <rect x="7.5" y="1.5" width="3" height="9" rx="1.5" stroke="#C86320" stroke-width="1.4"/>
+            <circle cx="9" cy="13.5" r="2.5" fill="#C86320"/>
+            <line x1="11" y1="4" x2="13.5" y2="4" stroke="#C86320" stroke-width="1.2" stroke-linecap="round"/>
+            <line x1="11" y1="6.5" x2="14" y2="6.5" stroke="#C86320" stroke-width="1.2" stroke-linecap="round"/>
+            <line x1="11" y1="9" x2="13.5" y2="9" stroke="#C86320" stroke-width="1.2" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div class="s-name">온도</div>
+        <div class="s-val" id="val-temp"><span class="s-num">--</span><span class="s-unit">°C</span></div>
+        <div class="s-track"><div class="s-fill" id="fill-temp" style="background:var(--c-temp)"></div></div>
+        <div class="s-status ok" id="stat-temp">측정 중…</div>
+      </div>
+
+      <!-- Humidity -->
+      <div class="s-card" id="card-hum">
+        <div class="s-icon" style="background:rgba(21,101,168,0.1)">
+          <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true">
+            <path d="M9 2C9 2 4 8.5 4 11.5C4 14.5 6.3 17 9 17C11.7 17 14 14.5 14 11.5C14 8.5 9 2 9 2Z" fill="#1565A8" opacity=".85"/>
+          </svg>
+        </div>
+        <div class="s-name">습도</div>
+        <div class="s-val" id="val-hum"><span class="s-num">--</span><span class="s-unit">%</span></div>
+        <div class="s-track"><div class="s-fill" id="fill-hum" style="background:var(--c-hum)"></div></div>
+        <div class="s-status ok" id="stat-hum">측정 중…</div>
+      </div>
+
+      <!-- Soil Moisture -->
+      <div class="s-card" id="card-soil">
+        <div class="s-icon" style="background:rgba(45,122,79,0.1)">
+          <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true">
+            <path d="M6 17h6l-1-7H7L6 17z" stroke="#2D7A4F" stroke-width="1.4" stroke-linejoin="round" fill="none"/>
+            <rect x="5.5" y="9.5" width="7" height="1.4" rx="0.7" fill="#2D7A4F"/>
+            <line x1="9" y1="9.5" x2="9" y2="4.5" stroke="#2D7A4F" stroke-width="1.4" stroke-linecap="round"/>
+            <ellipse cx="7" cy="6.5" rx="2.1" ry="1.3" fill="#2D7A4F" transform="rotate(-18 7 6.5)"/>
+            <ellipse cx="11.2" cy="5.5" rx="2.1" ry="1.3" fill="#4AAD75" transform="rotate(18 11.2 5.5)"/>
+          </svg>
+        </div>
+        <div class="s-name">토양 수분</div>
+        <div class="s-val" id="val-soil"><span class="s-num">--</span><span class="s-unit">%</span></div>
+        <div class="s-track"><div class="s-fill" id="fill-soil" style="background:var(--c-soil)"></div></div>
+        <div class="s-status ok" id="stat-soil">측정 중…</div>
+      </div>
+
+      <!-- Light -->
+      <div class="s-card" id="card-light">
+        <div class="s-icon" style="background:rgba(107,42,158,0.1)">
+          <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true">
+            <circle cx="9" cy="9" r="2.8" fill="#6B2A9E"/>
+            <line x1="9" y1="1.5" x2="9" y2="3.5" stroke="#6B2A9E" stroke-width="1.4" stroke-linecap="round"/>
+            <line x1="9" y1="14.5" x2="9" y2="16.5" stroke="#6B2A9E" stroke-width="1.4" stroke-linecap="round"/>
+            <line x1="1.5" y1="9" x2="3.5" y2="9" stroke="#6B2A9E" stroke-width="1.4" stroke-linecap="round"/>
+            <line x1="14.5" y1="9" x2="16.5" y2="9" stroke="#6B2A9E" stroke-width="1.4" stroke-linecap="round"/>
+            <line x1="3.75" y1="3.75" x2="5.2" y2="5.2" stroke="#6B2A9E" stroke-width="1.4" stroke-linecap="round"/>
+            <line x1="12.8" y1="12.8" x2="14.25" y2="14.25" stroke="#6B2A9E" stroke-width="1.4" stroke-linecap="round"/>
+            <line x1="14.25" y1="3.75" x2="12.8" y2="5.2" stroke="#6B2A9E" stroke-width="1.4" stroke-linecap="round"/>
+            <line x1="5.2" y1="12.8" x2="3.75" y2="14.25" stroke="#6B2A9E" stroke-width="1.4" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div class="s-name">조도</div>
+        <div class="s-val" id="val-light"><span class="s-num">--</span><span class="s-unit">lux</span></div>
+        <div class="s-track"><div class="s-fill" id="fill-light" style="background:var(--c-light)"></div></div>
+        <div class="s-status ok" id="stat-light">측정 중…</div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ── Compass + Chart row ── -->
+  <div class="viz-row">
+
+    <!-- Compass panel -->
+    <div class="panel">
+      <div class="panel-title">모터 방향 제어</div>
+      <div class="panel-sub">4방향 조도센서 → 태양광 추적</div>
+      <div class="compass-body">
+        <canvas id="compass-canvas" width="360" height="360"></canvas>
+        <div class="dir-table" id="dir-table">
+          <!-- filled by JS -->
+        </div>
+        <div class="dir-banner" id="dir-banner">방향 계산 중…</div>
+      </div>
+    </div>
+
+    <!-- History chart panel -->
+    <div class="panel">
+      <div class="panel-title">최근 10분 센서 이력</div>
+      <div class="panel-sub">3초 주기 갱신 · 정규화 (각 측정 범위 기준 0–100%)</div>
+      <canvas id="history-canvas"></canvas>
+      <div class="chart-legend">
+        <div class="leg-item"><div class="leg-line" style="background:var(--c-temp)"></div>온도 (20–30°C)</div>
+        <div class="leg-item"><div class="leg-line" style="background:var(--c-hum)"></div>습도 (40–70%)</div>
+        <div class="leg-item"><div class="leg-line" style="background:var(--c-soil)"></div>토양수분 (30–80%)</div>
+        <div class="leg-item"><div class="leg-line" style="background:var(--c-light)"></div>조도 (100–1000 lux)</div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ── Tech stack ── -->
+  <div class="stack-row">
+    <span class="stack-label">기술 스택</span>
+
+    <!-- Arduino -->
+    <span class="chip">
+      <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+        <rect width="14" height="14" rx="3" fill="#00979C"/>
+        <text x="7" y="10.5" text-anchor="middle" fill="white" font-size="8" font-weight="bold" font-family="Georgia,serif">∞</text>
+      </svg>
+      Arduino
+    </span>
+
+    <!-- C++ -->
+    <span class="chip">
+      <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+        <rect width="14" height="14" rx="3" fill="#2868A0"/>
+        <text x="7" y="10" text-anchor="middle" fill="white" font-size="7" font-weight="bold" font-family="monospace">C++</text>
+      </svg>
+      C++
+    </span>
+
+    <!-- Bluetooth -->
+    <span class="chip">
+      <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+        <rect width="14" height="14" rx="3" fill="#0082FC"/>
+        <!-- simplified BT symbol -->
+        <polyline points="5,4 9,7 5,10" stroke="white" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+        <polyline points="5,7 9,4" stroke="white" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+        <polyline points="5,7 9,10" stroke="white" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+      </svg>
+      Bluetooth
+    </span>
+
+    <!-- IoT -->
+    <span class="chip">
+      <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+        <rect width="14" height="14" rx="3" fill="#E8882A"/>
+        <circle cx="7" cy="7" r="1.5" fill="white"/>
+        <path d="M4.5 4.5 C3 6 3 8 4.5 9.5" stroke="white" stroke-width="1.2" fill="none" stroke-linecap="round"/>
+        <path d="M9.5 4.5 C11 6 11 8 9.5 9.5" stroke="white" stroke-width="1.2" fill="none" stroke-linecap="round"/>
+        <path d="M3 3 C1 5 1 9 3 11" stroke="white" stroke-width="1" fill="none" stroke-linecap="round" opacity=".6"/>
+        <path d="M11 3 C13 5 13 9 11 11" stroke="white" stroke-width="1" fill="none" stroke-linecap="round" opacity=".6"/>
+      </svg>
+      IoT
+    </span>
+
+  </div>
+
+</main>
+
+<script>
+// ════════════════════════════════════════
+// Constants & State
+// ════════════════════════════════════════
+const HIST_LEN = 60; // 60 points ≈ 10 minutes at 10-sec intervals
+
+const state = {
+  temp:  24.5,
+  hum:   58.0,
+  soil:  65.0,
+  light: 420.0,
+  dirs: { N: 310, E: 580, S: 220, W: 415 },
+  currentDir: 'E',
+  history: { temps: [], hums: [], soils: [], lights: [] }
+};
+
+function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
+
+function walk(v, lo, hi, step) {
+  return clamp(v + (Math.random() - 0.5) * 2 * step, lo, hi);
+}
+
+// ════════════════════════════════════════
+// Seed history with 60 initial readings
+// ════════════════════════════════════════
+(function initHistory() {
+  let t = 24.5, h = 58, s = 65, l = 420;
+  for (let i = 0; i < HIST_LEN; i++) {
+    t = walk(t, 20, 30, 0.35);
+    h = walk(h, 40, 70, 1.4);
+    s = walk(s, 30, 80, 2.2);
+    l = walk(l, 100, 1000, 45);
+    state.history.temps.push(t);
+    state.history.hums.push(h);
+    state.history.soils.push(s);
+    state.history.lights.push(l);
+  }
+})();
+
+// ════════════════════════════════════════
+// Compass Canvas
+// ════════════════════════════════════════
+const compassEl = document.getElementById('compass-canvas');
+
+function drawCompass() {
+  const SIZE = 180;
+  const dpr  = window.devicePixelRatio || 1;
+
+  if (compassEl.width !== SIZE * dpr) {
+    compassEl.width  = SIZE * dpr;
+    compassEl.height = SIZE * dpr;
+    compassEl.style.width  = SIZE + 'px';
+    compassEl.style.height = SIZE + 'px';
+  }
+
+  const ctx = compassEl.getContext('2d');
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, SIZE, SIZE);
+
+  const cx = SIZE / 2, cy = SIZE / 2;
+  const outerR = SIZE / 2 - 7;
+  const innerR = outerR * 0.28;
+
+  // ── Degree ticks ──
+  for (let deg = 0; deg < 360; deg += 15) {
+    const a   = (deg - 90) * Math.PI / 180;
+    const big = deg % 90 === 0;
+    const r1  = outerR - (big ? 7 : 4);
+    const r2  = outerR;
+    ctx.beginPath();
+    ctx.moveTo(cx + Math.cos(a) * r1, cy + Math.sin(a) * r1);
+    ctx.lineTo(cx + Math.cos(a) * r2, cy + Math.sin(a) * r2);
+    ctx.strokeStyle = big ? '#B4CABA' : '#D6E6DA';
+    ctx.lineWidth   = big ? 1.5 : 0.75;
+    ctx.stroke();
+  }
+
+  // ── Outer ring ──
+  ctx.beginPath();
+  ctx.arc(cx, cy, outerR, 0, Math.PI * 2);
+  ctx.strokeStyle = '#CDDBD2';
+  ctx.lineWidth   = 1.5;
+  ctx.stroke();
+
+  // ── Inner ring ──
+  ctx.beginPath();
+  ctx.arc(cx, cy, innerR, 0, Math.PI * 2);
+  ctx.strokeStyle = '#D6E6DA';
+  ctx.lineWidth   = 1;
+  ctx.stroke();
+
+  const dirs   = ['N', 'E', 'S', 'W'];
+  const angles = [-Math.PI / 2, 0, Math.PI / 2, Math.PI];
+  const { dirs: dv, currentDir } = state;
+  const maxLux = Math.max(...Object.values(dv));
+
+  // ── Active sector highlight ──
+  const activeAngle = angles[dirs.indexOf(currentDir)];
+  ctx.beginPath();
+  ctx.moveTo(cx, cy);
+  ctx.arc(cx, cy, outerR - 2, activeAngle - Math.PI / 4, activeAngle + Math.PI / 4);
+  ctx.closePath();
+  ctx.fillStyle = 'rgba(45,122,79,0.09)';
+  ctx.fill();
+
+  // ── Direction bars & labels ──
+  dirs.forEach((dir, i) => {
+    const angle  = angles[i];
+    const val    = dv[dir];
+    const norm   = maxLux > 0 ? val / maxLux : 0;
+    const isMax  = dir === currentDir;
+    const barFrom = innerR + 7;
+    const barRange = outerR - innerR - 22;
+    const barLen  = barRange * norm;
+
+    // Bar
+    if (barLen > 1) {
+      ctx.beginPath();
+      ctx.moveTo(cx + Math.cos(angle) * barFrom,
+                 cy + Math.sin(angle) * barFrom);
+      ctx.lineTo(cx + Math.cos(angle) * (barFrom + barLen),
+                 cy + Math.sin(angle) * (barFrom + barLen));
+      ctx.strokeStyle = isMax ? '#2D7A4F' : '#A8D5BC';
+      ctx.lineWidth   = isMax ? 6 : 3.5;
+      ctx.lineCap     = 'round';
+      ctx.stroke();
+    }
+
+    // Label
+    const labelR = outerR - 10;
+    ctx.font          = isMax ? 'bold 12px system-ui' : '11px system-ui';
+    ctx.fillStyle     = isMax ? '#1A3A2A' : '#7A9A88';
+    ctx.textAlign     = 'center';
+    ctx.textBaseline  = 'middle';
+    ctx.fillText(dir,
+      cx + Math.cos(angle) * labelR,
+      cy + Math.sin(angle) * labelR);
+  });
+
+  // ── Compass needle (pointing to current direction) ──
+  ctx.beginPath();
+  // Tail (opposite, gray)
+  ctx.moveTo(cx + Math.cos(activeAngle + Math.PI) * innerR * 0.7,
+             cy + Math.sin(activeAngle + Math.PI) * innerR * 0.7);
+  ctx.lineTo(cx, cy);
+  ctx.strokeStyle = '#C0D4C8';
+  ctx.lineWidth   = 2.5;
+  ctx.lineCap     = 'round';
+  ctx.stroke();
+
+  // Head (green)
+  ctx.beginPath();
+  ctx.moveTo(cx, cy);
+  ctx.lineTo(cx + Math.cos(activeAngle) * (innerR - 3),
+             cy + Math.sin(activeAngle) * (innerR - 3));
+  ctx.strokeStyle = '#2D7A4F';
+  ctx.lineWidth   = 2.5;
+  ctx.lineCap     = 'round';
+  ctx.stroke();
+
+  // Center pivot
+  ctx.beginPath();
+  ctx.arc(cx, cy, 5, 0, Math.PI * 2);
+  ctx.fillStyle = '#2D7A4F';
+  ctx.fill();
+  ctx.beginPath();
+  ctx.arc(cx, cy, 2.5, 0, Math.PI * 2);
+  ctx.fillStyle = '#FFFFFF';
+  ctx.fill();
+}
+
+// ════════════════════════════════════════
+// Direction table + banner
+// ════════════════════════════════════════
+const dirNames = { N: '북 (North)', E: '동 (East)', S: '남 (South)', W: '서 (West)' };
+
+function updateDirUI() {
+  const tbl = document.getElementById('dir-table');
+  tbl.innerHTML = ['N', 'E', 'S', 'W'].map(d => `
+    <div class="dir-row">
+      <div class="dir-pip${d === state.currentDir ? ' active' : ''}"></div>
+      <span class="dir-label">${d}</span>
+      <span class="dir-lux">${Math.round(state.dirs[d])}</span>
+      <span class="dir-unit">lux</span>
+    </div>`).join('');
+
+  document.getElementById('dir-banner').textContent =
+    `모터 → ${dirNames[state.currentDir]} 방향`;
+}
+
+// ════════════════════════════════════════
+// History Chart Canvas
+// ════════════════════════════════════════
+const histEl = document.getElementById('history-canvas');
+
+function hexRgb(hex) {
+  return [
+    parseInt(hex.slice(1, 3), 16),
+    parseInt(hex.slice(3, 5), 16),
+    parseInt(hex.slice(5, 7), 16)
+  ];
+}
+
+function drawHistory() {
+  const W   = Math.max(histEl.parentElement.clientWidth, 120);
+  const H   = 220;
+  const dpr = window.devicePixelRatio || 1;
+
+  if (histEl.width !== Math.round(W * dpr) || histEl.height !== H * dpr) {
+    histEl.width       = Math.round(W * dpr);
+    histEl.height      = H * dpr;
+    histEl.style.width  = W + 'px';
+    histEl.style.height = H + 'px';
+  }
+
+  const ctx = histEl.getContext('2d');
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, W, H);
+
+  // Background
+  ctx.fillStyle = '#FFFFFF';
+  ctx.fillRect(0, 0, W, H);
+
+  const PAD = { t: 10, r: 14, b: 26, l: 36 };
+  const cW  = W - PAD.l - PAD.r;
+  const cH  = H - PAD.t - PAD.b;
+  const n   = state.history.temps.length;
+  if (n < 2) return;
+
+  // ── Grid + Y axis labels ──
+  ctx.font      = '10px system-ui';
+  ctx.textAlign = 'right';
+  for (let i = 0; i <= 4; i++) {
+    const pct = i / 4;
+    const y   = PAD.t + pct * cH;
+    ctx.strokeStyle = '#E8F0EA';
+    ctx.lineWidth   = i === 0 ? 1 : 0.65;
+    ctx.beginPath();
+    ctx.moveTo(PAD.l, y);
+    ctx.lineTo(PAD.l + cW, y);
+    ctx.stroke();
+    ctx.fillStyle = '#7A9A88';
+    ctx.fillText(`${100 - i * 25}%`, PAD.l - 4, y + 3.5);
+  }
+
+  // Baseline
+  ctx.strokeStyle = '#CDDBD2';
+  ctx.lineWidth   = 1;
+  ctx.beginPath();
+  ctx.moveTo(PAD.l, PAD.t + cH + 0.5);
+  ctx.lineTo(PAD.l + cW, PAD.t + cH + 0.5);
+  ctx.stroke();
+
+  // ── X axis labels (time) ──
+  ctx.textAlign = 'center';
+  ctx.fillStyle = '#7A9A88';
+  for (let i = 0; i <= 5; i++) {
+    const pct  = i / 5;
+    const x    = PAD.l + pct * cW;
+    const mins = Math.round((1 - pct) * 10);
+    ctx.fillText(i === 5 ? '지금' : `-${mins}분`, x, H - 6);
+  }
+
+  // ── Normalize ranges ──
+  const norms = {
+    temp:  v => (v - 20) / 10 * 100,
+    hum:   v => (v - 40) / 30 * 100,
+    soil:  v => (v - 30) / 50 * 100,
+    light: v => (v - 100) / 900 * 100
+  };
+
+  // ── Draw series (area + line + endpoint) ──
+  function drawSeries(values, norm, hexColor) {
+    if (values.length < 2) return;
+    const pts = values.map((v, i) => ({
+      x: PAD.l + (i / (values.length - 1)) * cW,
+      y: PAD.t + (1 - clamp(norm(v), 0, 100) / 100) * cH
+    }));
+
+    // Area fill with gradient
+    const [r, g, b] = hexRgb(hexColor);
+    const grad = ctx.createLinearGradient(0, PAD.t, 0, PAD.t + cH);
+    grad.addColorStop(0, `rgba(${r},${g},${b},0.14)`);
+    grad.addColorStop(1, `rgba(${r},${g},${b},0.01)`);
+
+    ctx.beginPath();
+    ctx.moveTo(pts[0].x, PAD.t + cH);
+    pts.forEach(p => ctx.lineTo(p.x, p.y));
+    ctx.lineTo(pts[pts.length - 1].x, PAD.t + cH);
+    ctx.closePath();
+    ctx.fillStyle = grad;
+    ctx.fill();
+
+    // Line
+    ctx.beginPath();
+    pts.forEach((p, i) => i === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y));
+    ctx.strokeStyle = hexColor;
+    ctx.lineWidth   = 1.75;
+    ctx.lineJoin    = 'round';
+    ctx.lineCap     = 'round';
+    ctx.stroke();
+
+    // Endpoint dot
+    const last = pts[pts.length - 1];
+    ctx.beginPath();
+    ctx.arc(last.x, last.y, 3.5, 0, Math.PI * 2);
+    ctx.fillStyle   = hexColor;
+    ctx.strokeStyle = '#FFFFFF';
+    ctx.lineWidth   = 1.5;
+    ctx.fill();
+    ctx.stroke();
+  }
+
+  // Draw in reverse Z-order (temp on top)
+  drawSeries(state.history.lights, norms.light, '#6B2A9E');
+  drawSeries(state.history.soils,  norms.soil,  '#2D7A4F');
+  drawSeries(state.history.hums,   norms.hum,   '#1565A8');
+  drawSeries(state.history.temps,  norms.temp,  '#C86320');
+}
+
+// ════════════════════════════════════════
+// Sensor card DOM updates
+// ════════════════════════════════════════
+function setCard(cardId, numId, fillId, statId, numTxt, pct, state_, statMsg, fillColor) {
+  const card = document.getElementById(cardId);
+  const num  = document.getElementById(numId);
+  const fill = document.getElementById(fillId);
+  const stat = document.getElementById(statId);
+
+  // Flash
+  card.classList.remove('flashing');
+  void card.offsetWidth;
+  card.classList.add('flashing');
+  setTimeout(() => card.classList.remove('flashing'), 460);
+
+  // Alert state
+  card.classList.remove('state-warn', 'state-danger');
+  if (state_ === 'warn')   card.classList.add('state-warn');
+  if (state_ === 'danger') card.classList.add('state-danger');
+
+  // Value
+  num.querySelector('.s-num').textContent = numTxt;
+
+  // Bar
+  fill.style.width      = clamp(pct, 2, 100) + '%';
+  fill.style.background = state_ === 'danger' ? 'var(--danger)' :
+                          state_ === 'warn'   ? 'var(--warn)'   : fillColor;
+
+  // Status text
+  stat.className     = `s-status ${state_}`;
+  stat.textContent   = statMsg;
+}
+
+function updateCards() {
+  const { temp, hum, soil, light } = state;
+
+  // Temperature: 20–30°C
+  const tempPct  = (temp - 20) / 10 * 100;
+  const tempStat = temp < 22 ? 'warn' : temp > 28 ? 'warn' : 'ok';
+  const tempMsg  = temp < 22 ? '낮음 — 보온 고려' : temp > 28 ? '높음 — 그늘 필요' : '적정 범위';
+  setCard('card-temp', 'val-temp', 'fill-temp', 'stat-temp',
+    temp.toFixed(1), tempPct, tempStat, tempMsg, 'var(--c-temp)');
+
+  // Humidity: 40–70%
+  const humPct  = (hum - 40) / 30 * 100;
+  const humStat = hum < 45 ? 'warn' : 'ok';
+  const humMsg  = hum < 45 ? '건조 — 가습 고려' : '적정 범위';
+  setCard('card-hum', 'val-hum', 'fill-hum', 'stat-hum',
+    hum.toFixed(0), humPct, humStat, humMsg, 'var(--c-hum)');
+
+  // Soil: 30–80%; < 40 warn, < 35 danger
+  const soilPct  = (soil - 30) / 50 * 100;
+  const soilStat = soil < 35 ? 'danger' : soil < 40 ? 'warn' : 'ok';
+  const soilMsg  = soil < 35 ? '심각 건조 — 즉시 급수 필요' :
+                   soil < 40 ? '건조 주의 — 급수 필요' : '적정 수분';
+  setCard('card-soil', 'val-soil', 'fill-soil', 'stat-soil',
+    soil.toFixed(0), soilPct, soilStat, soilMsg, 'var(--c-soil)');
+
+  // Light: 100–1000 lux
+  const lightPct  = (light - 100) / 900 * 100;
+  const lightStat = 'ok';
+  const lightMsg  = light < 300 ? '약한 광량' : light > 800 ? '강한 직사광' : '적정 광량';
+  setCard('card-light', 'val-light', 'fill-light', 'stat-light',
+    Math.round(light).toString(), lightPct, lightStat, lightMsg, 'var(--c-light)');
+}
+
+// ════════════════════════════════════════
+// Main update tick (every 3 seconds)
+// ════════════════════════════════════════
+function tick() {
+  // Random-walk all sensors
+  state.temp  = walk(state.temp,  20, 30,   0.4);
+  state.hum   = walk(state.hum,   40, 70,   1.6);
+  state.soil  = walk(state.soil,  30, 80,   2.2);
+  state.light = walk(state.light, 100, 1000, 48);
+
+  // Random-walk directional light sensors
+  for (const d of ['N', 'E', 'S', 'W']) {
+    state.dirs[d] = walk(state.dirs[d], 60, 1000, 55);
+  }
+
+  // Determine motor direction (highest lux wins)
+  let maxDir = 'N', maxVal = 0;
+  for (const [d, v] of Object.entries(state.dirs)) {
+    if (v > maxVal) { maxVal = v; maxDir = d; }
+  }
+  state.currentDir = maxDir;
+
+  // Push to sliding history window
+  const h = state.history;
+  h.temps.push(state.temp);
+  h.hums.push(state.hum);
+  h.soils.push(state.soil);
+  h.lights.push(state.light);
+  if (h.temps.length > HIST_LEN) {
+    h.temps.shift(); h.hums.shift(); h.soils.shift(); h.lights.shift();
+  }
+
+  // Update all UI
+  updateCards();
+  drawCompass();
+  updateDirUI();
+  drawHistory();
+
+  // Timestamp
+  document.getElementById('last-time').textContent =
+    new Date().toLocaleTimeString('ko-KR');
+}
+
+// ════════════════════════════════════════
+// Boot
+// ════════════════════════════════════════
+requestAnimationFrame(() => {
+  tick();
+  setInterval(tick, 3000);
+});
+
+// Redraw chart on resize
+let rzTimer;
+window.addEventListener('resize', () => {
+  clearTimeout(rzTimer);
+  rzTimer = setTimeout(drawHistory, 90);
+});
+</script>
+</body>
+</html>
+</div><div class="article-licensing box"><div class="licensing-title"><p><a href="https://recoderbin.github.io/demo-iot/">https://recoderbin.github.io/demo-iot/</a></p></div><div class="licensing-meta level is-mobile"><div class="level-left"><div class="level-item is-narrow"><div><h6>Author</h6><p>ChoiYoungJune</p></div></div><div class="level-item is-narrow"><div><h6>Posted on</h6><p>2026-12-07</p></div></div><div class="level-item is-narrow"><div><h6>Updated on</h6><p>2026-12-07</p></div></div><div class="level-item is-narrow"><div><h6>Licensed under</h6><p><a class="icons" rel="noopener" target="_blank" title="Creative Commons" href="https://creativecommons.org/"><i class="icon fab fa-creative-commons"></i></a><a class="icons" rel="noopener" target="_blank" title="Attribution" href="https://creativecommons.org/licenses/by/4.0/"><i class="icon fab fa-creative-commons-by"></i></a><a class="icons" rel="noopener" target="_blank" title="Noncommercial" href="https://creativecommons.org/licenses/by-nc/4.0/"><i class="icon fab fa-creative-commons-nc"></i></a></p></div></div></div></div></div><!--!--></article></div><!--!--><!--!--></div><div class="column column-left is-4-tablet is-4-desktop is-4-widescreen  order-1"><div class="card widget" data-type="profile"><div class="card-content"><nav class="level"><div class="level-item has-text-centered flex-shrink-1"><div><p class="title is-size-4 is-block" style="line-height:inherit;">ChoiYoungJune</p><p class="is-size-6 is-block">Network Infrastructure Engineer</p><p class="is-size-6 is-flex justify-content-center"><i class="fas fa-map-marker-alt mr-1"></i><span>Daejeon, Korea</span></p></div></div></nav><nav class="level is-mobile"><div class="level-item has-text-centered is-marginless"><div><p class="heading">포스트</p><a href="/archives/"><p class="title">14</p></a></div></div><div class="level-item has-text-centered is-marginless"><div><p class="heading">카테고리</p><a href="/categories/"><p class="title">2</p></a></div></div><div class="level-item has-text-centered is-marginless"><div><p class="heading">태그</p><a href="/tags/"><p class="title">49</p></a></div></div></nav><div class="level"><a class="level-item button is-primary is-rounded" href="https://github.com/recoderbin" target="_blank" rel="me noopener">팔로우</a></div><div class="level is-mobile is-multiline"><a class="level-item button is-transparent is-marginless" target="_blank" rel="me noopener" title="Github" href="https://github.com/recoderbin" aria-label="Github"><i class="fab fa-github" aria-hidden="true"></i></a></div></div></div><div class="card widget" data-type="links"><div class="card-content"><div class="menu"><h3 class="menu-label">링크</h3><ul class="menu-list"><li><a class="level is-mobile" href="/eduroam/" target="_blank" rel="noopener"><span class="level-left"><span class="level-item">eduroam 슬라이드</span></span></a></li><li><a class="level is-mobile" href="/syslog/" target="_blank" rel="noopener"><span class="level-left"><span class="level-item">Syslog 슬라이드</span></span></a></li><li><a class="level is-mobile" href="/ml/" target="_blank" rel="noopener"><span class="level-left"><span class="level-item">ML 슬라이드 (통합)</span></span></a></li><li><a class="level is-mobile" href="/card/" target="_blank" rel="noopener"><span class="level-left"><span class="level-item">명함 관리 슬라이드</span></span></a></li><li><a class="level is-mobile" href="/trash/" target="_blank" rel="noopener"><span class="level-left"><span class="level-item">쓰레기 신고 슬라이드</span></span></a></li><li><a class="level is-mobile" href="/bookstore/" target="_blank" rel="noopener"><span class="level-left"><span class="level-item">Arduino 슬라이드</span></span></a></li><li><a class="level is-mobile" href="/algorithm/" target="_blank" rel="noopener"><span class="level-left"><span class="level-item">알고리즘 슬라이드</span></span></a></li><li><a class="level is-mobile" href="/bgp/" target="_blank" rel="noopener"><span class="level-left"><span class="level-item">BGP Visualizer 슬라이드</span></span></a></li><li><a class="level is-mobile" href="/cardgen/" target="_blank" rel="noopener"><span class="level-left"><span class="level-item">명함 생성기 슬라이드</span></span></a></li><li><a class="level is-mobile" href="/restaurant/" target="_blank" rel="noopener"><span class="level-left"><span class="level-item">식당 관리 슬라이드</span></span></a></li><li><a class="level is-mobile" href="/kiosk/" target="_blank" rel="noopener"><span class="level-left"><span class="level-item">Oracle Cafe 슬라이드</span></span></a></li><li><a class="level is-mobile" href="/bookshop/" target="_blank" rel="noopener"><span class="level-left"><span class="level-item">온라인 서점 슬라이드</span></span></a></li></ul></div></div></div><div class="card widget" data-type="categories"><div class="card-content"><div class="menu"><h3 class="menu-label">카테고리</h3><ul class="menu-list"><li><a class="level is-mobile" href="/categories/projects/"><span class="level-start"><span class="level-item">projects</span></span><span class="level-end"><span class="level-item tag">13</span></span></a></li><li><a class="level is-mobile" href="/categories/study/"><span class="level-start"><span class="level-item">study</span></span><span class="level-end"><span class="level-item tag">1</span></span></a></li></ul></div></div></div><div class="card widget" data-type="recent-posts"><div class="card-content"><h3 class="menu-label">최근 글</h3><article class="media"><div class="media-content"><p class="date"><time datetime="2026-12-02T15:00:00.000Z">2026-12-03</time></p><p class="title"><a href="/projects/eduroam-nro-portal/">eduroam Korea NRO Portal 구축</a></p><p class="categories"><a href="/categories/projects/">projects</a></p></div></article><article class="media"><div class="media-content"><p class="date"><time datetime="2026-12-02T15:00:00.000Z">2026-12-03</time></p><p class="title"><a href="/projects/syslog-viewer/">Syslog Viewer — AI 자동 분석 로그 플랫폼</a></p><p class="categories"><a href="/categories/projects/">projects</a></p></div></article><article class="media"><div class="media-content"><p class="date"><time datetime="2026-11-15T15:00:00.000Z">2026-11-16</time></p><p class="title"><a href="/projects/bgp-route-visualizer/">BGP Route Visualizer — 실시간 인터넷 경로 시각화 대시보드</a></p><p class="categories"><a href="/categories/projects/">projects</a></p></div></article><article class="media"><div class="media-content"><p class="date"><time datetime="2026-06-01T15:00:00.000Z">2026-06-02</time></p><p class="title"><a href="/projects/card-generator/">Business Card Generator — 실시간 명함 이미지 생성기</a></p><p class="categories"><a href="/categories/projects/">projects</a></p></div></article><article class="media"><div class="media-content"><p class="date"><time datetime="2025-11-30T15:00:00.000Z">2025-12-01</time></p><p class="title"><a href="/projects/oracle-cafe-kiosk/">Oracle Cafe — 웹 기반 카페 키오스크 (팀 프로젝트)</a></p><p class="categories"><a href="/categories/projects/">projects</a></p></div></article></div></div><div class="card widget" data-type="archives"><div class="card-content"><div class="menu"><h3 class="menu-label">아카이브</h3><ul class="menu-list"><li><a class="level is-mobile" href="/archives/2026/12/"><span class="level-start"><span class="level-item">12월 2026</span></span><span class="level-end"><span class="level-item tag">2</span></span></a></li><li><a class="level is-mobile" href="/archives/2026/11/"><span class="level-start"><span class="level-item">11월 2026</span></span><span class="level-end"><span class="level-item tag">1</span></span></a></li><li><a class="level is-mobile" href="/archives/2026/06/"><span class="level-start"><span class="level-item">6월 2026</span></span><span class="level-end"><span class="level-item tag">1</span></span></a></li><li><a class="level is-mobile" href="/archives/2025/12/"><span class="level-start"><span class="level-item">12월 2025</span></span><span class="level-end"><span class="level-item tag">1</span></span></a></li><li><a class="level is-mobile" href="/archives/2025/07/"><span class="level-start"><span class="level-item">7월 2025</span></span><span class="level-end"><span class="level-item tag">1</span></span></a></li><li><a class="level is-mobile" href="/archives/2025/06/"><span class="level-start"><span class="level-item">6월 2025</span></span><span class="level-end"><span class="level-item tag">3</span></span></a></li><li><a class="level is-mobile" href="/archives/2025/01/"><span class="level-start"><span class="level-item">1월 2025</span></span><span class="level-end"><span class="level-item tag">1</span></span></a></li><li><a class="level is-mobile" href="/archives/2023/12/"><span class="level-start"><span class="level-item">12월 2023</span></span><span class="level-end"><span class="level-item tag">1</span></span></a></li><li><a class="level is-mobile" href="/archives/2023/06/"><span class="level-start"><span class="level-item">6월 2023</span></span><span class="level-end"><span class="level-item tag">2</span></span></a></li><li><a class="level is-mobile" href="/archives/2023/01/"><span class="level-start"><span class="level-item">1월 2023</span></span><span class="level-end"><span class="level-item tag">1</span></span></a></li></ul></div></div></div><div class="card widget" data-type="tags"><div class="card-content"><div class="menu"><h3 class="menu-label">태그</h3><div class="field is-grouped is-grouped-multiline"><div class="control"><a class="tags has-addons" href="/tags/AJAX/"><span class="tag">AJAX</span><span class="tag">1</span></a></div><div class="control"><a class="tags has-addons" href="/tags/Arduino/"><span class="tag">Arduino</span><span class="tag">1</span></a></div><div class="control"><a class="tags has-addons" href="/tags/C/"><span class="tag">C++</span><span class="tag">2</span></a></div><div class="control"><a class="tags has-addons" href="/tags/CSharp/"><span class="tag">CSharp</span><span class="tag">1</span></a></div><div class="control"><a class="tags has-addons" href="/tags/Canvas/"><span class="tag">Canvas</span><span class="tag">1</span></a></div><div class="control"><a class="tags has-addons" href="/tags/ClickHouse/"><span class="tag">ClickHouse</span><span class="tag">1</span></a></div><div class="control"><a class="tags has-addons" href="/tags/D3-js/"><span class="tag">D3.js</span><span class="tag">1</span></a></div><div class="control"><a class="tags has-addons" href="/tags/Django/"><span class="tag">Django</span><span class="tag">1</span></a></div><div class="control"><a class="tags has-addons" href="/tags/Docker/"><span class="tag">Docker</span><span class="tag">3</span></a></div><div class="control"><a class="tags has-addons" href="/tags/FastAPI/"><span class="tag">FastAPI</span><span class="tag">1</span></a></div><div class="control"><a class="tags has-addons" href="/tags/Flask/"><span class="tag">Flask</span><span class="tag">2</span></a></div><div class="control"><a class="tags has-addons" href="/tags/FreeRADIUS/"><span class="tag">FreeRADIUS</span><span class="tag">1</span></a></div><div class="control"><a class="tags has-addons" href="/tags/Gemini/"><span class="tag">Gemini</span><span class="tag">1</span></a></div><div class="control"><a class="tags has-addons" href="/tags/JSP/"><span class="tag">JSP</span><span class="tag">3</span></a></div><div class="control"><a class="tags has-addons" href="/tags/Java/"><span class="tag">Java</span><span class="tag">4</span></a></div><div class="control"><a class="tags has-addons" href="/tags/JavaScript/"><span class="tag">JavaScript</span><span class="tag">1</span></a></div><div class="control"><a class="tags has-addons" href="/tags/LSTM/"><span class="tag">LSTM</span><span class="tag">1</span></a></div><div class="control"><a class="tags has-addons" href="/tags/Loki/"><span class="tag">Loki</span><span class="tag">1</span></a></div><div class="control"><a class="tags has-addons" href="/tags/MySQL/"><span class="tag">MySQL</span><span class="tag">4</span></a></div><div class="control"><a class="tags has-addons" href="/tags/OpenCV/"><span class="tag">OpenCV</span><span class="tag">1</span></a></div><div class="control"><a class="tags has-addons" href="/tags/PIL/"><span class="tag">PIL</span><span class="tag">1</span></a></div><div class="control"><a class="tags has-addons" href="/tags/PostgreSQL/"><span class="tag">PostgreSQL</span><span class="tag">1</span></a></div><div class="control"><a class="tags has-addons" href="/tags/PyQt5/"><span class="tag">PyQt5</span><span class="tag">1</span></a></div><div class="control"><a class="tags has-addons" href="/tags/Python/"><span class="tag">Python</span><span class="tag">7</span></a></div><div class="control"><a class="tags has-addons" href="/tags/RNN/"><span class="tag">RNN</span><span class="tag">1</span></a></div><div class="control"><a class="tags has-addons" href="/tags/RadSec/"><span class="tag">RadSec</span><span class="tag">1</span></a></div><div class="control"><a class="tags has-addons" href="/tags/SIFT/"><span class="tag">SIFT</span><span class="tag">1</span></a></div><div class="control"><a class="tags has-addons" href="/tags/SQLite/"><span class="tag">SQLite</span><span class="tag">2</span></a></div><div class="control"><a class="tags has-addons" href="/tags/Servlet/"><span class="tag">Servlet</span><span class="tag">3</span></a></div><div class="control"><a class="tags has-addons" href="/tags/TensorFlow/"><span class="tag">TensorFlow</span><span class="tag">2</span></a></div><div class="control"><a class="tags has-addons" href="/tags/asyncio/"><span class="tag">asyncio</span><span class="tag">1</span></a></div><div class="control"><a class="tags has-addons" href="/tags/eduroam/"><span class="tag">eduroam</span><span class="tag">1</span></a></div><div class="control"><a class="tags has-addons" href="/tags/syslog/"><span class="tag">syslog</span><span class="tag">1</span></a></div><div class="control"><a class="tags has-addons" href="/tags/%EB%84%A4%ED%8A%B8%EC%9B%8C%ED%81%AC/"><span class="tag">네트워크</span><span class="tag">1</span></a></div><div class="control"><a class="tags has-addons" href="/tags/%EB%8D%B0%EC%8A%A4%ED%81%AC%ED%86%B1%EC%95%B1/"><span class="tag">데스크톱앱</span><span class="tag">1</span></a></div><div class="control"><a class="tags has-addons" href="/tags/%EB%8D%B0%EC%9D%B4%ED%84%B0%EB%B6%84%EC%84%9D/"><span class="tag">데이터분석</span><span class="tag">1</span></a></div><div class="control"><a class="tags has-addons" href="/tags/%EB%A8%B8%EC%8B%A0%EB%9F%AC%EB%8B%9D/"><span class="tag">머신러닝</span><span class="tag">1</span></a></div><div class="control"><a class="tags has-addons" href="/tags/%EB%AA%A8%ED%84%B0%EC%A0%9C%EC%96%B4/"><span class="tag">모터제어</span><span class="tag">1</span></a></div><div class="control"><a class="tags has-addons" href="/tags/%EB%B6%84%EB%A5%98/"><span class="tag">분류</span><span class="tag">1</span></a></div><div class="control"><a class="tags has-addons" href="/tags/%EC%8B%9C%EA%B0%81%ED%99%94/"><span class="tag">시각화</span><span class="tag">1</span></a></div><div class="control"><a class="tags has-addons" href="/tags/%EC%8B%9C%EA%B3%84%EC%97%B4/"><span class="tag">시계열</span><span class="tag">1</span></a></div><div class="control"><a class="tags has-addons" href="/tags/%EC%95%8C%EA%B3%A0%EB%A6%AC%EC%A6%98/"><span class="tag">알고리즘</span><span class="tag">1</span></a></div><div class="control"><a class="tags has-addons" href="/tags/%EC%9B%B9%EA%B0%9C%EB%B0%9C/"><span class="tag">웹개발</span><span class="tag">5</span></a></div><div class="control"><a class="tags has-addons" href="/tags/%EC%9E%84%EB%B2%A0%EB%94%94%EB%93%9C/"><span class="tag">임베디드</span><span class="tag">1</span></a></div><div class="control"><a class="tags has-addons" href="/tags/%EC%9E%AC%EA%B3%A0%EA%B4%80%EB%A6%AC/"><span class="tag">재고관리</span><span class="tag">1</span></a></div><div class="control"><a class="tags has-addons" href="/tags/%EC%B0%A8%ED%8A%B8/"><span class="tag">차트</span><span class="tag">1</span></a></div><div class="control"><a class="tags has-addons" href="/tags/%EC%BB%B4%ED%93%A8%ED%84%B0%EB%B9%84%EC%A0%84/"><span class="tag">컴퓨터비전</span><span class="tag">1</span></a></div><div class="control"><a class="tags has-addons" href="/tags/%EC%BD%94%EB%94%A9%ED%85%8C%EC%8A%A4%ED%8A%B8/"><span class="tag">코딩테스트</span><span class="tag">1</span></a></div><div class="control"><a class="tags has-addons" href="/tags/%ED%97%AC%EC%8A%A4%EC%BC%80%EC%96%B4/"><span class="tag">헬스케어</span><span class="tag">1</span></a></div></div></div></div></div><!--!--><div class="card widget" data-type="subscribe-email"><div class="card-content"><div class="menu"><h3 class="menu-label">follow.it</h3><form action="" method="post" target="_blank"><div class="field has-addons"><div class="control has-icons-left is-expanded"><input class="input" name="email" type="email" placeholder="Email"><span class="icon is-small is-left"><i class="fas fa-envelope"></i></span></div><div class="control"><input class="button" type="submit" value="구독"></div></div></form></div></div></div></div><!--!--></div></div></section><footer class="footer"><div class="container"><div class="level"><div class="level-start"><a class="footer-logo is-block mb-2" href="/"><picture><source srcset="/img/logo-dark.svg" media="(prefers-color-scheme: dark)"><img src="/img/logo.svg" alt="ChoiYoungJune" height="28"></picture></a><p class="is-size-7"><span>&copy; 2026 ChoiYoungJune</span>  Powered by <a href="https://hexo.io/" target="_blank" rel="noopener">Hexo</a> &amp; <a href="https://github.com/ppoffice/hexo-theme-icarus" target="_blank" rel="noopener">Icarus</a></p><p class="is-size-7">© 2025 ChoiYoungJune</p></div><div class="level-end"><div class="field has-addons"><p class="control"><a class="button is-transparent is-large" target="_blank" rel="noopener" title="GitHub" href="https://github.com/recoderbin" aria-label="GitHub"><i class="fab fa-github" aria-hidden="true"></i></a></p></div></div></div></div></footer><script src="https://cdn.jsdelivr.net/npm/jquery@3.7.1/dist/jquery.min.js"></script><script src="https://cdn.jsdelivr.net/npm/clipboard@2.0.11/dist/clipboard.min.js" defer></script><script>(function installGallery(window) {
+  if (window.HexoGallery) return;
+  const document = window.document;
+  const requests = new Map();
+  const layouts = new Map();
+  const lightboxes = new Map();
+  function destroyLightbox(container) {
+    const state = lightboxes.get(container);
+    if (!state) return;
+    container.removeEventListener('click', state.click);
+    // The SDK removes its container through parentNode, even after a host replaced the body.
+    const dialog = state.instance.$container && state.instance.$container.get();
+    if (dialog && !dialog.parentNode) {
+      dialog.style.display = 'none';
+      document.body.appendChild(dialog);
+    }
+    if (state.instance.lgOpened) {
+      state.instance.settings.startAnimationDuration = 0;
+      state.instance.settings.backdropDuration = 0;
+    }
+    state.instance.destroy();
+    lightboxes.delete(container);
+  }
+  function lightbox(container, enabled) {
+    if (!enabled) {
+      destroyLightbox(container);
+      return;
+    }
+    if (typeof window.lightGallery !== 'function') return;
+    const plugins = (window.HexoGallery.lightGalleryPlugins || []).map(name => window[name]);
+    if (plugins.some(plugin => typeof plugin !== 'function')) return;
+    const items = Array.from(container.querySelectorAll('a.gallery-item[href]'));
+    if (!items.length) {
+      destroyLightbox(container);
+      return;
+    }
+    const elements = items.map(link => {
+      const image = link.querySelector('img');
+      const caption = document.createElement('span');
+      caption.textContent = image ? image.alt : '';
+      return {
+        src: link.href,
+        thumb: image ? image.currentSrc || image.src : link.href,
+        subHtml: caption.innerHTML,
+        alt: caption.innerHTML.replace(/"/g, '&quot;')
+      };
+    });
+    const signature = JSON.stringify(elements);
+    let state = lightboxes.get(container);
+    if (state) {
+      if (!sameItems(state.items, items) || state.signature !== signature) {
+        if (state.instance.lgOpened) {
+          state.instance.updateSlides(elements, Math.min(state.instance.index, elements.length - 1));
+        } else {
+          state.instance.refresh(elements);
+        }
+        state.items = items;
+        state.signature = signature;
+      }
+      return;
+    }
+    const instance = window.lightGallery(container, {
+      dynamic: true,
+      dynamicEl: elements,
+      plugins
+    });
+    state = {
+      instance,
+      items,
+      signature,
+      click: null
+    };
+    state.click = event => {
+      if (event.defaultPrevented || event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+      const link = event.target.closest('a.gallery-item');
+      const index = state.items.indexOf(link);
+      if (index < 0) return;
+      event.preventDefault();
+      instance.openGallery(index, link);
+    };
+    container.addEventListener('click', state.click);
+    lightboxes.set(container, state);
+  }
+  function sameItems(items, current) {
+    return items.length === current.length && Array.from(items).every((item, i) => item === current[i]);
+  }
+  function enhance(container) {
+    container.querySelectorAll('img:not(.not-gallery-item)').forEach(image => {
+      // Third-party SDK icons are controls, not article images. Script-load retries also
+      // scan icons inserted after the article's initial enhancement.
+      if (image.closest('a, .sharethis-inline-share-buttons, .a2a_kit, [data-share-provider]')) return;
+      const link = document.createElement('a');
+      link.className = 'gallery-item';
+      const src = image.getAttribute('src');
+      if (src !== null) link.setAttribute('href', src);
+      image.parentNode.insertBefore(link, image);
+      link.appendChild(image);
+      if (image.alt) {
+        const caption = document.createElement('p');
+        caption.className = 'has-text-centered is-size-6 caption';
+        caption.textContent = image.alt;
+        link.appendChild(caption);
+      }
+    });
+  }
+  function apply(root, options) {
+    const containers = root === document ? root.querySelectorAll('.article') : [root];
+    containers.forEach(enhance);
+    // Do not capture an incomplete article while HTML is still being parsed.
+    if (document.readyState === 'loading') return;
+    containers.forEach(container => lightbox(container, options.lightGallery));
+    if (options.justifiedGallery && typeof window.JustifiedGallery === 'function') {
+      const galleries = Array.from(root.querySelectorAll('.justified-gallery'));
+      if (root !== document && root.matches('.justified-gallery')) galleries.unshift(root);
+      galleries.forEach(gallery => {
+        const paragraphs = new Set(Array.from(gallery.querySelectorAll(':scope > p > .gallery-item'), link => link.parentNode));
+        paragraphs.forEach(paragraph => {
+          paragraph.replaceWith(...paragraph.childNodes);
+        });
+        gallery.querySelectorAll(':scope > .gallery-item > .caption').forEach(caption => {
+          caption.classList.add('jg-caption');
+        });
+        let state = layouts.get(gallery);
+        const items = () => Array.from(gallery.children).filter(item => !item.classList.contains('jg-spinner') && (item.matches(state.instance.settings.selector) || item.matches('div')));
+        if (state) {
+          if (sameItems(state.items, items())) return;
+          // init refreshes entries but starts another width watcher; stop and rewind first.
+          state.instance.widthWatcher.stop();
+          state.instance.stopImgAnalyzerStarter();
+          state.instance.rewind();
+        } else {
+          // The SDK reuses .jg-caption and safely creates captions for pre-existing links.
+          state = {
+            instance: new window.JustifiedGallery(gallery)
+          };
+          layouts.set(gallery, state);
+        }
+        state.instance.init();
+        state.items = items();
+      });
+    }
+  }
+  function prune() {
+    layouts.forEach((state, gallery) => {
+      if (!gallery.isConnected) destroyLayout(gallery);
+    });
+    lightboxes.forEach((state, container) => {
+      if (!container.isConnected) destroyLightbox(container);
+    });
+    requests.forEach((options, root) => {
+      if (root !== document && !root.isConnected) requests.delete(root);
+    });
+  }
+  function destroyLayout(gallery) {
+    const {
+      instance
+    } = layouts.get(gallery);
+    // The SDK's destroy does not stop an active loading spinner.
+    instance.stopLoadingSpinnerAnimation();
+    instance.destroy();
+    layouts.delete(gallery);
+  }
+  function retry() {
+    prune();
+    requests.forEach((options, root) => apply(root, options));
+  }
+  window.HexoGallery = {
+    /**
+     * Enhance images in a content container, optionally initializing the two Gallery SDKs.
+     * Repeated calls reuse existing wrappers, captions and plugin instances. Missing SDKs can be
+     * retried by calling init again; DOM ready, window load and subsequent script loads also retry
+     * connected containers with their latest options. SDK initialization waits for DOM readiness.
+     * Changed item collections refresh their existing SDK instance. Disabling the lightbox destroys
+     * it; the independently managed layout plugin is unchanged.
+     * @param {Document|Element} [root=document] Content container; document targets .article images
+     *     and lightboxes, and all .justified-gallery elements.
+     * @param {Object} [options={}] SDK opt-ins; omitted flags disable plugin initialization.
+     * @param {boolean} [options.lightGallery=false] Initialize lightGallery when available.
+     * @param {boolean} [options.justifiedGallery=false] Initialize justifiedGallery when available.
+     */
+    init: function (root, options) {
+      root = root || document;
+      options = options || {};
+      const enabled = {
+        lightGallery: options.lightGallery === true,
+        justifiedGallery: options.justifiedGallery === true
+      };
+      prune();
+      requests.set(root, enabled);
+      apply(root, enabled);
+    },
+    /** Destroy lightboxes, layouts and pending retries before content is replaced (e.g. PJAX). */
+    destroy: function (root) {
+      root = root || document;
+      lightboxes.forEach((state, container) => {
+        if (root === document || root === container || root.contains(container)) destroyLightbox(container);
+      });
+      layouts.forEach((state, gallery) => {
+        if (root === document || root === gallery || root.contains(gallery)) destroyLayout(gallery);
+      });
+      requests.forEach((options, target) => {
+        if (root === document || root === target || root.contains(target)) requests.delete(target);
+      });
+    }
+  };
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', retry, {
+      once: true
+    });
+  }
+  if (document.readyState !== 'complete') window.addEventListener('load', retry, {
+    once: true
+  });
+  document.addEventListener('hexo:gallery:ready', retry);
+  // Deferred scripts may arrive after init, including on the first enabled page reached by PJAX.
+  // Retry the latest requests, rather than capturing a previous page's enabled configuration.
+  document.addEventListener('load', event => {
+    if (event.target.tagName === 'SCRIPT') retry();
+  }, true);
+})(window);</script><script data-pjax>var IcarusThemeSettings = {"gallery":true,"article":{"highlight":{"clipboard":true,"fold":"unfolded","fold_preview":0}},"i18n":{"copy":"복사","copied":"복사됨!"}};
+if (document.readyState !== 'loading') {
+    window.HexoGallery.init(document, {
+        lightGallery: IcarusThemeSettings.gallery,
+        justifiedGallery: IcarusThemeSettings.gallery
+    });
+}</script><script data-pjax src="/js/column.js"></script><script src="/js/navbar.js" defer></script><script src="/js/github-calendar.js" defer></script><script src="/js/pjax-page.js"></script><script src="/js/pjax-prefetch.js"></script><script src="/js/animation.js" onerror="document.documentElement.classList.remove(&#039;is-animating&#039;)"></script><button type="button" id="back-to-top" title="맨 위로" aria-label="맨 위로"><i class="fas fa-chevron-up" aria-hidden="true"></i></button><script data-pjax src="/js/back_to_top.js" defer></script><!--!--><!--!--><!--!--><script>(function () {
+    var urls = ["https://cdn.jsdelivr.net/npm/cookieconsent@3.1.1/build/cookieconsent.min.js"];
+    var attrs = {};
+    function run() {
+      
+      if (!window.hexoComponentCookieConsentPopup) {
+      window.hexoComponentCookieConsentPopup = true;
+      window.cookieconsent.initialise({
+        type: "info",
+        theme: "edgeless",
+        static: false,
+        position: "bottom-left",
+        
+        content: {
+          message: "이 웹 사이트는 귀하의 경험을 향상시키기 위해 Cookie를 사용합니다.",
+          dismiss: "무시",
+          allow: "허용",
+          deny: "거부",
+          link: "더 알아보기",
+          policy: "Cookie 정책",
+          href: "https://www.cookiesandyou.com/",
+        },
+        palette: {
+          popup: {
+            background: "#edeff5",
+            text: "#838391"
+          },
+          button: {
+            background: "#4b81e8"
+          },
+        },
+      }, function (popup) {
+        window.hexoComponentCookieConsentPopup = popup;
+        
+      });
+      }
+    }
+    function load(i) {
+      if (i >= urls.length) {
+        run();
+        return;
+      }
+      var script = null;
+      for (var j = 0; j < document.scripts.length; j++) {
+        if (document.scripts[j].getAttribute('src') === urls[i]) {
+          script = document.scripts[j];
+          break;
+        }
+      }
+      if (script && script.getAttribute('data-loaded') !== 'false') {
+        load(i + 1);
+        return;
+      }
+      if (!script) {
+        script = document.createElement('script');
+        script.src = urls[i];
+        script.async = true;
+        script.setAttribute('data-loaded', 'false');
+        for (var name in attrs) {
+          script.setAttribute(name, attrs[name]);
+        }
+        script.addEventListener('load', function () {
+          this.setAttribute('data-loaded', 'true');
+        });
+        // Remove a script that fails to load, so that the next run, e.g., after a PJAX page switch,
+        // adds it again instead of waiting for it
+        script.addEventListener('error', function () {
+          this.remove();
+        });
+        document.head.appendChild(script);
+      }
+      script.addEventListener('load', function () {
+        load(i + 1);
+      });
+    }
+    load(0);
+  })();</script><script src="https://cdn.jsdelivr.net/npm/lightgallery@3.0.0/lightgallery.min.js" defer></script><script src="https://cdn.jsdelivr.net/npm/lightgallery@3.0.0/plugins/zoom/lg-zoom.min.js" defer></script><script src="https://cdn.jsdelivr.net/npm/lightgallery@3.0.0/plugins/thumbnail/lg-thumbnail.min.js" defer></script><script src="https://cdn.jsdelivr.net/npm/lightgallery@3.0.0/plugins/fullscreen/lg-fullscreen.min.js" defer></script><script>(function installGallery(window) {
+  if (window.HexoGallery) return;
+  const document = window.document;
+  const requests = new Map();
+  const layouts = new Map();
+  const lightboxes = new Map();
+  function destroyLightbox(container) {
+    const state = lightboxes.get(container);
+    if (!state) return;
+    container.removeEventListener('click', state.click);
+    // The SDK removes its container through parentNode, even after a host replaced the body.
+    const dialog = state.instance.$container && state.instance.$container.get();
+    if (dialog && !dialog.parentNode) {
+      dialog.style.display = 'none';
+      document.body.appendChild(dialog);
+    }
+    if (state.instance.lgOpened) {
+      state.instance.settings.startAnimationDuration = 0;
+      state.instance.settings.backdropDuration = 0;
+    }
+    state.instance.destroy();
+    lightboxes.delete(container);
+  }
+  function lightbox(container, enabled) {
+    if (!enabled) {
+      destroyLightbox(container);
+      return;
+    }
+    if (typeof window.lightGallery !== 'function') return;
+    const plugins = (window.HexoGallery.lightGalleryPlugins || []).map(name => window[name]);
+    if (plugins.some(plugin => typeof plugin !== 'function')) return;
+    const items = Array.from(container.querySelectorAll('a.gallery-item[href]'));
+    if (!items.length) {
+      destroyLightbox(container);
+      return;
+    }
+    const elements = items.map(link => {
+      const image = link.querySelector('img');
+      const caption = document.createElement('span');
+      caption.textContent = image ? image.alt : '';
+      return {
+        src: link.href,
+        thumb: image ? image.currentSrc || image.src : link.href,
+        subHtml: caption.innerHTML,
+        alt: caption.innerHTML.replace(/"/g, '&quot;')
+      };
+    });
+    const signature = JSON.stringify(elements);
+    let state = lightboxes.get(container);
+    if (state) {
+      if (!sameItems(state.items, items) || state.signature !== signature) {
+        if (state.instance.lgOpened) {
+          state.instance.updateSlides(elements, Math.min(state.instance.index, elements.length - 1));
+        } else {
+          state.instance.refresh(elements);
+        }
+        state.items = items;
+        state.signature = signature;
+      }
+      return;
+    }
+    const instance = window.lightGallery(container, {
+      dynamic: true,
+      dynamicEl: elements,
+      plugins
+    });
+    state = {
+      instance,
+      items,
+      signature,
+      click: null
+    };
+    state.click = event => {
+      if (event.defaultPrevented || event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+      const link = event.target.closest('a.gallery-item');
+      const index = state.items.indexOf(link);
+      if (index < 0) return;
+      event.preventDefault();
+      instance.openGallery(index, link);
+    };
+    container.addEventListener('click', state.click);
+    lightboxes.set(container, state);
+  }
+  function sameItems(items, current) {
+    return items.length === current.length && Array.from(items).every((item, i) => item === current[i]);
+  }
+  function enhance(container) {
+    container.querySelectorAll('img:not(.not-gallery-item)').forEach(image => {
+      // Third-party SDK icons are controls, not article images. Script-load retries also
+      // scan icons inserted after the article's initial enhancement.
+      if (image.closest('a, .sharethis-inline-share-buttons, .a2a_kit, [data-share-provider]')) return;
+      const link = document.createElement('a');
+      link.className = 'gallery-item';
+      const src = image.getAttribute('src');
+      if (src !== null) link.setAttribute('href', src);
+      image.parentNode.insertBefore(link, image);
+      link.appendChild(image);
+      if (image.alt) {
+        const caption = document.createElement('p');
+        caption.className = 'has-text-centered is-size-6 caption';
+        caption.textContent = image.alt;
+        link.appendChild(caption);
+      }
+    });
+  }
+  function apply(root, options) {
+    const containers = root === document ? root.querySelectorAll('.article') : [root];
+    containers.forEach(enhance);
+    // Do not capture an incomplete article while HTML is still being parsed.
+    if (document.readyState === 'loading') return;
+    containers.forEach(container => lightbox(container, options.lightGallery));
+    if (options.justifiedGallery && typeof window.JustifiedGallery === 'function') {
+      const galleries = Array.from(root.querySelectorAll('.justified-gallery'));
+      if (root !== document && root.matches('.justified-gallery')) galleries.unshift(root);
+      galleries.forEach(gallery => {
+        const paragraphs = new Set(Array.from(gallery.querySelectorAll(':scope > p > .gallery-item'), link => link.parentNode));
+        paragraphs.forEach(paragraph => {
+          paragraph.replaceWith(...paragraph.childNodes);
+        });
+        gallery.querySelectorAll(':scope > .gallery-item > .caption').forEach(caption => {
+          caption.classList.add('jg-caption');
+        });
+        let state = layouts.get(gallery);
+        const items = () => Array.from(gallery.children).filter(item => !item.classList.contains('jg-spinner') && (item.matches(state.instance.settings.selector) || item.matches('div')));
+        if (state) {
+          if (sameItems(state.items, items())) return;
+          // init refreshes entries but starts another width watcher; stop and rewind first.
+          state.instance.widthWatcher.stop();
+          state.instance.stopImgAnalyzerStarter();
+          state.instance.rewind();
+        } else {
+          // The SDK reuses .jg-caption and safely creates captions for pre-existing links.
+          state = {
+            instance: new window.JustifiedGallery(gallery)
+          };
+          layouts.set(gallery, state);
+        }
+        state.instance.init();
+        state.items = items();
+      });
+    }
+  }
+  function prune() {
+    layouts.forEach((state, gallery) => {
+      if (!gallery.isConnected) destroyLayout(gallery);
+    });
+    lightboxes.forEach((state, container) => {
+      if (!container.isConnected) destroyLightbox(container);
+    });
+    requests.forEach((options, root) => {
+      if (root !== document && !root.isConnected) requests.delete(root);
+    });
+  }
+  function destroyLayout(gallery) {
+    const {
+      instance
+    } = layouts.get(gallery);
+    // The SDK's destroy does not stop an active loading spinner.
+    instance.stopLoadingSpinnerAnimation();
+    instance.destroy();
+    layouts.delete(gallery);
+  }
+  function retry() {
+    prune();
+    requests.forEach((options, root) => apply(root, options));
+  }
+  window.HexoGallery = {
+    /**
+     * Enhance images in a content container, optionally initializing the two Gallery SDKs.
+     * Repeated calls reuse existing wrappers, captions and plugin instances. Missing SDKs can be
+     * retried by calling init again; DOM ready, window load and subsequent script loads also retry
+     * connected containers with their latest options. SDK initialization waits for DOM readiness.
+     * Changed item collections refresh their existing SDK instance. Disabling the lightbox destroys
+     * it; the independently managed layout plugin is unchanged.
+     * @param {Document|Element} [root=document] Content container; document targets .article images
+     *     and lightboxes, and all .justified-gallery elements.
+     * @param {Object} [options={}] SDK opt-ins; omitted flags disable plugin initialization.
+     * @param {boolean} [options.lightGallery=false] Initialize lightGallery when available.
+     * @param {boolean} [options.justifiedGallery=false] Initialize justifiedGallery when available.
+     */
+    init: function (root, options) {
+      root = root || document;
+      options = options || {};
+      const enabled = {
+        lightGallery: options.lightGallery === true,
+        justifiedGallery: options.justifiedGallery === true
+      };
+      prune();
+      requests.set(root, enabled);
+      apply(root, enabled);
+    },
+    /** Destroy lightboxes, layouts and pending retries before content is replaced (e.g. PJAX). */
+    destroy: function (root) {
+      root = root || document;
+      lightboxes.forEach((state, container) => {
+        if (root === document || root === container || root.contains(container)) destroyLightbox(container);
+      });
+      layouts.forEach((state, gallery) => {
+        if (root === document || root === gallery || root.contains(gallery)) destroyLayout(gallery);
+      });
+      requests.forEach((options, target) => {
+        if (root === document || root === target || root.contains(target)) requests.delete(target);
+      });
+    }
+  };
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', retry, {
+      once: true
+    });
+  }
+  if (document.readyState !== 'complete') window.addEventListener('load', retry, {
+    once: true
+  });
+  document.addEventListener('hexo:gallery:ready', retry);
+  // Deferred scripts may arrive after init, including on the first enabled page reached by PJAX.
+  // Retry the latest requests, rather than capturing a previous page's enabled configuration.
+  document.addEventListener('load', event => {
+    if (event.target.tagName === 'SCRIPT') retry();
+  }, true);
+})(window);
+window.HexoGallery.lightGalleryPlugins = ["lgZoom","lgThumbnail","lgFullscreen"];
+window.HexoGallery.init(document, {
+        lightGallery: true,
+        justifiedGallery: true
+    });</script><script type="module">import { JustifiedGallery } from "https://cdn.jsdelivr.net/npm/justified-gallery@4.0.2/dist/justified-gallery.js";
+window.JustifiedGallery = JustifiedGallery;
+document.dispatchEvent(new Event('hexo:gallery:ready'));</script><!--!--><!--!--><!--!--><script src="/js/pjax-core.js"></script><script src="/js/pjax.js"></script><!--!--><!--!--><!--!--><!--!--><script data-pjax src="/js/main.js" defer></script><div class="searchbox"><div class="searchbox-container"><div class="searchbox-header"><div class="searchbox-input-container"><input class="searchbox-input" type="text" placeholder="입력 하세요..."></div><a class="searchbox-close" href="javascript:;">×</a></div><div class="searchbox-body"></div></div></div><script data-pjax>(function installSearchbox(window) {
+  if (window.loadSearchbox) return;
+  const document = window.document;
+  let current;
+  window.loadSearchbox = function ($main, options) {
+    const $ = window.jQuery;
+    options = options || {};
+    // Preserve focus state only when replacing the controller for the same open DOM element.
+    let opener = current ? current.destroy($main[0]) : null;
+    let touch = false;
+    const $document = $(document);
+    const namespace = '.hexoSearchbox';
+    const controller = {
+      isCurrent: function () {
+        return current === controller && document.contains($main[0]);
+      },
+      destroy: function (nextMain) {
+        if (current !== controller) return null;
+        const nextOpener = nextMain === $main[0] && $main.hasClass('show') ? opener : null;
+        $document.off(namespace);
+        opener = null;
+        current = null;
+        if (options.onDestroy) options.onDestroy();
+        return nextOpener;
+      }
+    };
+    current = controller;
+    function open() {
+      if (!controller.isCurrent()) return;
+      if (!$main.hasClass('show')) {
+        opener = document.activeElement;
+        $main.addClass('show');
+      }
+      $main.find('.searchbox-input').focus();
+    }
+    function close(restoreFocus) {
+      $main.removeClass('show');
+      if (restoreFocus !== false && opener && document.contains(opener)) opener.focus();
+      opener = null;
+    }
+    function isSearchShortcut(e) {
+      if (e.altKey) return false;
+      if (e.ctrlKey || e.metaKey) {
+        return !e.shiftKey && typeof e.key === 'string' && e.key.toLowerCase() === 'k';
+      }
+      // e.key already accounts for the keyboard layout (including Shift).
+      const target = e.target;
+      const typing = target.isContentEditable || /^(input|textarea|select)$/i.test(target.tagName);
+      return e.key === '/' && !typing;
+    }
+    $document.on('click' + namespace, '.navbar-main .search', open).on('click' + namespace + (options.touch ? ' touchend' + namespace : ''), '.searchbox-close, .searchbox .searchbox-mask', e => {
+      if (!controller.isCurrent()) return;
+      if (e.type !== 'click' && !touch) return;
+      if (options.touch) {
+        $('.navbar-main').css('pointer-events', 'none');
+        setTimeout(() => {
+          $('.navbar-main').css('pointer-events', 'auto');
+        }, 400);
+      }
+      close();
+      touch = false;
+    }).on('focusin' + namespace, e => {
+      if (controller.isCurrent() && $main.hasClass('show') && !$main[0].contains(e.target)) {
+        close(false);
+      }
+    }).on('keydown' + namespace, e => {
+      if (!controller.isCurrent()) return;
+      if (isSearchShortcut(e)) {
+        e.preventDefault();
+        open();
+        return;
+      }
+      if (!$main.hasClass('show')) return;
+      if (e.keyCode === 27) close();else if (options.onKeyDown) options.onKeyDown(e);
+    }).on('touchstart' + namespace, () => {
+      touch = true;
+    }).on('touchmove' + namespace, () => {
+      touch = false;
+    });
+    return controller;
+  };
+})(window);
+window.searchInsight = (function createInsightSearch() {
+  const content = {
+    fields: ['title', 'text'],
+    weights: [3, 1]
+  };
+  const taxonomy = {
+    fields: ['name', 'slug'],
+    weights: [1, 1]
+  };
+  const sections = {
+    posts: content,
+    pages: content,
+    categories: taxonomy,
+    tags: taxonomy
+  };
+  function parseKeywords(query) {
+    return query.split(' ').filter(keyword => {
+      return !!keyword;
+    }).map(keyword => {
+      return keyword.toLowerCase();
+    });
+  }
+
+  // Every keyword must occur in at least one own field; keywords may span different fields.
+  function filter(keywords, obj, fields) {
+    const containKeywords = keywords.filter(keyword => {
+      const containFields = fields.filter(field => {
+        if (!Object.prototype.hasOwnProperty.call(obj, field)) {
+          return false;
+        }
+        if (obj[field].toLowerCase().indexOf(keyword) > -1) {
+          return true;
+        }
+        return false;
+      });
+      if (containFields.length > 0) {
+        return true;
+      }
+      return false;
+    });
+    return containKeywords.length === keywords.length;
+  }
+
+  // Count non-overlapping occurrences of a literal lowercase keyword, not a regular expression.
+  function countMatches(text, keyword) {
+    let count = 0;
+    for (let i = text.indexOf(keyword); i !== -1; i = text.indexOf(keyword, i + keyword.length)) {
+      count++;
+    }
+    return count;
+  }
+  function weight(keywords, obj, fields, weights) {
+    let value = 0;
+    keywords.forEach(keyword => {
+      fields.forEach((field, index) => {
+        if (Object.prototype.hasOwnProperty.call(obj, field)) {
+          value += countMatches(obj[field].toLowerCase(), keyword) * weights[index];
+        }
+      });
+    });
+    return value;
+  }
+
+  // Weigh each matching item once. Equal weights retain the input order, including an empty query.
+  function topItems(items, keywords, config) {
+    return items.filter(item => {
+      return filter(keywords, item, config.fields);
+    }).map(item => {
+      return {
+        item,
+        weight: weight(keywords, item, config.fields, config.weights)
+      };
+    }).sort((a, b) => {
+      return b.weight - a.weight;
+    }).slice(0, 5).map(result => {
+      return result.item;
+    });
+  }
+  return function search(json, query) {
+    const keywords = parseKeywords(query);
+    const results = {};
+    Object.keys(sections).forEach(section => {
+      results[section] = topItems(json[section], keywords, sections[section]);
+    });
+    return {
+      keywords,
+      results
+    };
+  };
+})();</script><script data-pjax src="/js/insight.js" defer></script><script data-pjax>function initInsight() {
+            loadInsight({"contentUrl":"/content.json"}, {"hint":"입력 하세요...","untitled":"(제목 없음)","posts":"포스트","pages":"페이지","categories":"카테고리","tags":"태그"});
+        }
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', initInsight, { once: true });
+        } else {
+            initInsight();
+        }</script></body></html>

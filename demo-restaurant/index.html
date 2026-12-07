@@ -1,0 +1,1924 @@
+<!doctype html>
+<html lang="ko" data-appearance-mode="auto" data-appearance="auto"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><script src="/js/appearance.js"></script><meta name="color-scheme" content="light dark"><meta><title>ChoiYoungJune</title><link rel="manifest" href="/manifest.json"><meta name="application-name" content="ChoiYoungJune"><meta name="msapplication-TileImage" content="/img/favicon.svg"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="ChoiYoungJune"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="description" content="레스토랑 관리 시스템 · DEMO /* ========================================================= DESIGN TOKENS bg #eef1f6 cool blue-gray ground sidebar #1b2538 deep slate navy accent #4a7c59 sage green (fresh/kitchen)"><meta property="og:type" content="website"><meta property="og:title" content="ChoiYoungJune"><meta property="og:url" content="https://recoderbin.github.io/demo-restaurant/"><meta property="og:site_name" content="ChoiYoungJune"><meta property="og:description" content="레스토랑 관리 시스템 · DEMO /* ========================================================= DESIGN TOKENS bg #eef1f6 cool blue-gray ground sidebar #1b2538 deep slate navy accent #4a7c59 sage green (fresh/kitchen)"><meta property="og:locale" content="ko_KR"><meta property="og:image" content="https://recoderbin.github.io/img/og_image.png"><meta property="article:published_time" content="2026-12-07T01:26:50.061Z"><meta property="article:modified_time" content="2026-12-07T01:26:50.052Z"><meta property="article:author" content="ChoiYoungJune"><meta property="article:tag" content="eduroam, FreeRADIUS, syslog, FastAPI, Docker, network"><meta property="twitter:card" content="summary"><meta property="twitter:image:src" content="https://recoderbin.github.io/img/og_image.png"><script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","mainEntityOfPage":{"@type":"WebPage","@id":"https://recoderbin.github.io/demo-restaurant/"},"headline":"ChoiYoungJune","image":["https://recoderbin.github.io/img/og_image.png"],"datePublished":"2026-12-07T01:26:50.061Z","dateModified":"2026-12-07T01:26:50.052Z","author":{"@type":"Person","name":"ChoiYoungJune"},"publisher":{"@type":"Organization","name":"ChoiYoungJune","logo":{"@type":"ImageObject","url":"https://recoderbin.github.io/img/logo.svg"}},"description":"레스토랑 관리 시스템 · DEMO /* ========================================================= DESIGN TOKENS bg #eef1f6 cool blue-gray ground sidebar #1b2538 deep slate navy accent #4a7c59 sage green (fresh/kitchen)"}</script><link rel="canonical" href="https://recoderbin.github.io/demo-restaurant/"><link rel="icon" href="/img/favicon.svg"><link rel="preconnect" href="https://use.fontawesome.com" crossorigin="anonymous"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous"><link rel="stylesheet" href="https://use.fontawesome.com/releases/v6.0.0/css/all.css"><link rel="stylesheet" href="/css/github-calendar.css"><link data-pjax rel="stylesheet" href="https://cdn.jsdelivr.net/npm/highlight.js@11.11.1/styles/atom-one-light.css" media="(prefers-color-scheme: light)"><link data-pjax rel="stylesheet" href="https://cdn.jsdelivr.net/npm/highlight.js@11.11.1/styles/atom-one-dark.css" media="(prefers-color-scheme: dark)"><script>window.IcarusAppearance.sync();</script><link data-variant rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Ubuntu:wght@400;600&amp;family=Source+Code+Pro&amp;display=swap"><link data-variant rel="stylesheet" href="/css/default.css"><script>if (!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)) {
+    document.documentElement.classList.add('is-animating');
+}</script><style>html.is-animating body>.footer,html.is-animating body>.navbar,html.is-animating body>.section{opacity:0}</style><!--!--><!--!--><!--!--><!--!--><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/cookieconsent@3.1.1/build/cookieconsent.min.css"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/lightgallery@3.0.0/css/lightgallery-bundle.min.css" data-pjax><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/justified-gallery@4.0.2/dist/assets/justified-gallery.css" data-pjax><!--!--><!--!--><!--!--><!--!--><style>.pace{-webkit-pointer-events:none;pointer-events:none;-webkit-user-select:none;-moz-user-select:none;user-select:none}.pace-inactive{display:none}.pace .pace-progress{background:#3273dc;position:fixed;z-index:2000;top:0;right:100%;width:100%;height:3px}</style><script>window.paceOptions = Object.assign({}, window.paceOptions, {
+      restartOnPushState: false,
+      restartOnRequestAfter: false
+    });
+    document.addEventListener('pjax:send', function () {
+      if (window.Pace) window.Pace.restart();
+    });</script><script src="https://cdn.jsdelivr.net/npm/pace-js@1.2.4/pace.min.js"></script><!--!--><!--!--><!--!--><!-- hexo injector head_end start --><script>
+  (function () {
+      function switchTab() {
+          if (!location.hash) {
+            return;
+          }
+
+          let hash = location.hash.substring(1);
+          try {
+            // Non-ASCII IDs are percent-encoded in the URL
+            hash = decodeURIComponent(hash);
+          } catch (e) {}
+          const id = '#' + CSS.escape(hash);
+          const $tabMenu = document.querySelector(`.tabs a[href="${id}"]`);
+          if (!$tabMenu) {
+            return;
+          }
+
+          const $tabMenuContainer = $tabMenu.parentElement.parentElement;
+          Array.from($tabMenuContainer.children).forEach($menu => $menu.classList.remove('is-active'));
+          Array.from($tabMenuContainer.querySelectorAll('a'))
+              .map($menu => document.getElementById($menu.getAttribute("href").substring(1)))
+              .forEach($content => $content.classList.add('is-hidden'));
+
+          if ($tabMenu) {
+              $tabMenu.parentElement.classList.add('is-active');
+          }
+          const $activeTab = document.querySelector(id);
+          if ($activeTab) {
+              $activeTab.classList.remove('is-hidden');
+          }
+      }
+      // The script is in <head>, so wait for the tabs to switch to the tab in the URL
+      if (document.readyState === 'loading') {
+          document.addEventListener('DOMContentLoaded', switchTab);
+      } else {
+          switchTab();
+      }
+      window.addEventListener('hashchange', switchTab, false);
+  })();
+  </script><!-- hexo injector head_end end --><meta name="generator" content="Hexo 8.1.2"></head><body class="is-2-column"><div id="browser-notice" data-pjax></div><nav class="navbar navbar-main"><div class="container navbar-container"><div class="navbar-brand justify-content-center"><a class="navbar-item navbar-logo" href="/"><picture><source srcset="/img/logo-dark.svg" media="(prefers-color-scheme: dark)"><img src="/img/logo.svg" alt="ChoiYoungJune" height="28"></picture></a></div><div class="navbar-menu"><button class="navbar-item navbar-toggle" type="button" title="메뉴" aria-label="메뉴" aria-expanded="false" aria-controls="navbar-main-menu"><i class="fas fa-bars" aria-hidden="true"></i></button><div class="navbar-start" id="navbar-main-menu"><a class="navbar-item" href="/">Home</a><a class="navbar-item" href="/archives">Archives</a><a class="navbar-item" href="/categories">Categories</a><a class="navbar-item" href="/tags">Tags</a><a class="navbar-item" href="/about">About</a></div><div class="navbar-end"><a class="navbar-item" target="_blank" rel="noopener" title="GitHub" href="https://github.com/recoderbin" aria-label="GitHub"><i class="fab fa-github" aria-hidden="true"></i></a><button class="navbar-item appearance-toggle" type="button" title="다크 모드 전환" aria-label="다크 모드 전환" aria-pressed="false"><i class="fas fa-adjust" aria-hidden="true"></i></button><button class="navbar-item search" type="button" title="검색" aria-label="검색"><i class="fas fa-search" aria-hidden="true"></i></button></div></div></div></nav><section class="section"><div class="container"><div class="columns"><div class="column order-2 column-main is-8-tablet is-8-desktop is-8-widescreen"><div class="card"><article class="card-content article" role="article"><div class="content"><!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>레스토랑 관리 시스템 · DEMO</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <style>
+    /* =========================================================
+       DESIGN TOKENS
+       bg         #eef1f6  cool blue-gray ground
+       sidebar    #1b2538  deep slate navy
+       accent     #4a7c59  sage green (fresh/kitchen)
+       warn       #e8963c  amber
+       danger     #c94040  alert red
+       surface    #ffffff  card white
+       text       #1a2332  near-black, navy tilt
+    ========================================================= */
+    :root {
+      --bg:            #eef1f6;
+      --sidebar:       #1b2538;
+      --sidebar-h:     #243049;
+      --accent:        #4a7c59;
+      --accent-lt:     #e5f0e9;
+      --accent-mid:    #74aa85;
+      --warn:          #e8963c;
+      --warn-lt:       #fdf0e3;
+      --danger:        #c94040;
+      --danger-lt:     #faeaea;
+      --ok:            #3d9e6b;
+      --ok-lt:         #e4f5ec;
+      --surface:       #ffffff;
+      --border:        #dde3ec;
+      --text:          #1a2332;
+      --muted:         #5a6a7e;
+      --light:         #8fa0b5;
+      --sw:            240px;   /* sidebar width */
+      --hh:            58px;    /* header height */
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      font-size: 14px;
+      color: var(--text);
+      background: var(--bg);
+      line-height: 1.55;
+      min-height: 100vh;
+    }
+    button { font-family: inherit; cursor: pointer; }
+    a { text-decoration: none; color: inherit; }
+    table { border-collapse: collapse; }
+
+    /* =========================================================
+       DEMO BADGE
+    ========================================================= */
+    .demo-badge {
+      position: fixed;
+      top: 14px; right: 16px;
+      z-index: 9999;
+      background: var(--danger);
+      color: #fff;
+      font-size: 10px; font-weight: 700;
+      letter-spacing: 1.8px; text-transform: uppercase;
+      padding: 3px 9px; border-radius: 20px;
+      box-shadow: 0 2px 10px rgba(201,64,64,.4);
+      pointer-events: none;
+    }
+
+    /* =========================================================
+       SHELL
+    ========================================================= */
+    .shell { display: flex; min-height: 100vh; }
+
+    /* =========================================================
+       SIDEBAR
+    ========================================================= */
+    .sidebar {
+      width: var(--sw);
+      background: var(--sidebar);
+      display: flex; flex-direction: column;
+      position: fixed; inset: 0 auto 0 0;
+      z-index: 200;
+      overflow-y: auto;
+      transition: transform .25s ease;
+    }
+
+    .sb-logo {
+      display: flex; align-items: center; gap: 11px;
+      padding: 20px 18px 18px;
+      border-bottom: 1px solid rgba(255,255,255,.08);
+    }
+    .sb-mark {
+      width: 34px; height: 34px;
+      background: var(--accent); border-radius: 7px;
+      display: grid; place-items: center;
+      font-size: 17px; flex-shrink: 0;
+    }
+    .sb-name { font-size: 13px; font-weight: 700; color: #e8ecf2; line-height: 1.3; }
+    .sb-sub  { font-size: 10px; font-weight: 400; color: rgba(232,236,242,.4); letter-spacing: .3px; }
+
+    .sb-label {
+      padding: 18px 18px 6px;
+      font-size: 10px; font-weight: 700;
+      letter-spacing: 1.3px; color: rgba(143,160,181,.5);
+      text-transform: uppercase;
+    }
+
+    .nav-list { list-style: none; padding: 0 10px; }
+    .nav-list a {
+      display: flex; align-items: center; gap: 9px;
+      padding: 9px 10px;
+      color: rgba(232,236,242,.6);
+      font-size: 13.5px; font-weight: 500;
+      border-left: 2px solid transparent;
+      border-radius: 0 5px 5px 0;
+      transition: background .18s, color .18s;
+    }
+    .nav-list a:hover  { background: var(--sidebar-h); color: #e8ecf2; }
+    .nav-list a.active { background: rgba(74,124,89,.18); color: #74aa85; border-left-color: var(--accent); }
+    .nav-list a i { font-size: 15px; width: 18px; text-align: center; flex-shrink: 0; }
+
+    .sb-footer {
+      margin-top: auto; padding: 14px 18px;
+      border-top: 1px solid rgba(255,255,255,.08);
+      display: flex; flex-wrap: wrap; gap: 4px;
+    }
+    .tech-pill {
+      font-size: 10px; font-weight: 600;
+      padding: 2px 7px; border-radius: 3px;
+      background: rgba(255,255,255,.08);
+      color: rgba(232,236,242,.5); letter-spacing: .3px;
+    }
+
+    /* =========================================================
+       MOBILE OVERLAY
+    ========================================================= */
+    .sb-overlay {
+      display: none; position: fixed; inset: 0;
+      background: rgba(0,0,0,.55); z-index: 199;
+    }
+
+    /* =========================================================
+       MAIN
+    ========================================================= */
+    .main {
+      margin-left: var(--sw);
+      flex: 1; display: flex; flex-direction: column;
+      min-height: 100vh;
+    }
+
+    .top-bar {
+      position: sticky; top: 0; z-index: 100;
+      height: var(--hh);
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 24px;
+    }
+    .top-left { display: flex; align-items: center; gap: 12px; }
+    .hamburger {
+      display: none; background: none; border: none;
+      font-size: 20px; color: var(--text); padding: 4px;
+    }
+    .page-title { font-size: 15px; font-weight: 700; }
+    .top-meta { font-size: 12px; color: var(--light); }
+    .top-meta strong { color: var(--muted); }
+
+    /* =========================================================
+       CONTENT
+    ========================================================= */
+    .content { padding: 24px; flex: 1; }
+    .section { display: none; }
+    .section.active { display: block; }
+
+    /* =========================================================
+       SECTION HEADING
+    ========================================================= */
+    .sh {
+      font-size: 17px; font-weight: 700;
+      display: flex; align-items: center; gap: 8px;
+      margin-bottom: 18px;
+      text-wrap: balance;
+    }
+    .sh i { color: var(--accent); font-size: 16px; }
+
+    /* =========================================================
+       STAT CARDS
+    ========================================================= */
+    .stat-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px; margin-bottom: 20px;
+    }
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px; padding: 18px 20px;
+      display: flex; align-items: center; gap: 14px;
+    }
+    .stat-icon {
+      width: 44px; height: 44px; border-radius: 9px;
+      display: grid; place-items: center;
+      font-size: 20px; flex-shrink: 0;
+    }
+    .stat-val {
+      font-size: 26px; font-weight: 700; line-height: 1;
+      font-variant-numeric: tabular-nums;
+    }
+    .stat-lbl { font-size: 12px; color: var(--muted); margin-top: 4px; }
+
+    /* =========================================================
+       PANEL
+    ========================================================= */
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px; padding: 20px;
+    }
+    .panel-title {
+      font-size: 11px; font-weight: 700;
+      text-transform: uppercase; letter-spacing: 1px;
+      color: var(--light); margin-bottom: 14px;
+    }
+
+    /* =========================================================
+       GRID HELPERS
+    ========================================================= */
+    .g2 { display: grid; grid-template-columns: 1fr 2fr; gap: 14px; }
+    .g11 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+
+    /* =========================================================
+       MINI CALENDAR
+    ========================================================= */
+    .cal-nav {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 10px;
+    }
+    .cal-mo { font-size: 13px; font-weight: 700; }
+    .cal-btn {
+      background: none; border: 1px solid var(--border); border-radius: 5px;
+      width: 26px; height: 26px; display: grid; place-items: center;
+      font-size: 12px; color: var(--muted); transition: background .15s;
+    }
+    .cal-btn:hover { background: var(--bg); }
+
+    .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 1px; }
+    .cal-dow {
+      text-align: center; font-size: 10px; font-weight: 700;
+      color: var(--light); padding: 4px 0;
+      text-transform: uppercase; letter-spacing: .5px;
+    }
+    .cal-cell {
+      text-align: center; font-size: 12px;
+      font-variant-numeric: tabular-nums;
+      padding: 5px 2px; border-radius: 5px;
+      cursor: default; transition: background .12s;
+      color: var(--text);
+    }
+    .cal-cell.other  { color: var(--light); }
+    .cal-cell.today  { background: var(--accent); color: #fff; font-weight: 700; }
+
+    /* =========================================================
+       NOTICE ROWS (dashboard)
+    ========================================================= */
+    .n-row {
+      display: flex; align-items: flex-start; gap: 10px;
+      padding: 10px 0; border-bottom: 1px solid var(--border);
+    }
+    .n-row:last-child { border-bottom: none; }
+    .n-tag {
+      flex-shrink: 0; font-size: 10px; font-weight: 700;
+      letter-spacing: .4px; padding: 2px 7px; border-radius: 3px;
+      margin-top: 2px; white-space: nowrap;
+    }
+    .n-name { font-size: 13px; font-weight: 500; }
+    .n-date { font-size: 11px; color: var(--light); margin-top: 2px; }
+
+    /* =========================================================
+       LOW STOCK ALERT
+    ========================================================= */
+    .alert-block {
+      background: var(--danger-lt);
+      border: 1px solid #f0c0c0;
+      border-left: 4px solid var(--danger);
+      border-radius: 10px; padding: 18px 20px; margin-top: 14px;
+    }
+    .alert-h {
+      font-size: 11px; font-weight: 700; text-transform: uppercase;
+      letter-spacing: .9px; color: var(--danger);
+      display: flex; align-items: center; gap: 7px; margin-bottom: 12px;
+    }
+    .alert-cards { display: flex; gap: 10px; flex-wrap: wrap; }
+    .a-card {
+      background: #fff; border: 1px solid #f0c0c0;
+      border-radius: 7px; padding: 11px 14px;
+      flex: 1; min-width: 140px;
+    }
+    .a-name { font-size: 13px; font-weight: 700; color: var(--danger); }
+    .a-qty  { font-size: 12px; color: var(--muted); margin-top: 3px;
+               font-variant-numeric: tabular-nums; }
+    .bar-sm { height: 5px; background: #f0c0c0; border-radius: 3px; margin-top: 7px; overflow: hidden; }
+    .bar-sm-f { height: 100%; border-radius: 3px; }
+
+    /* =========================================================
+       INVENTORY TABLE
+    ========================================================= */
+    .filter-row { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 14px; }
+    .flt-btn {
+      font-size: 12px; font-weight: 600;
+      padding: 5px 13px; border-radius: 20px;
+      border: 1.5px solid var(--border);
+      background: var(--surface); color: var(--muted);
+      transition: border-color .15s, background .15s, color .15s;
+    }
+    .flt-btn:hover { border-color: var(--accent); color: var(--accent); }
+    .flt-btn.on    { border-color: var(--accent); background: var(--accent); color: #fff; }
+
+    .dtbl { width: 100%; }
+    .dtbl th {
+      font-size: 11px; font-weight: 700; text-transform: uppercase;
+      letter-spacing: .7px; color: var(--light);
+      padding: 9px 12px; border-bottom: 2px solid var(--border);
+      text-align: left; white-space: nowrap;
+    }
+    .dtbl td {
+      padding: 10px 12px; border-bottom: 1px solid var(--border);
+      font-size: 13.5px;
+    }
+    .dtbl tr:last-child td { border-bottom: none; }
+    .dtbl tbody tr:hover td { background: #fafbfd; }
+
+    .cat-chip {
+      display: inline-block; padding: 2px 8px;
+      border-radius: 3px; font-size: 11px; font-weight: 700;
+    }
+    .ok-b   { color: var(--ok); font-weight: 600; }
+    .low-b  { color: var(--danger); font-weight: 700; }
+
+    /* =========================================================
+       CHART
+    ========================================================= */
+    .chart-wrap { overflow-x: auto; }
+
+    /* =========================================================
+       FRIDGE
+    ========================================================= */
+    .ftabs { display: flex; gap: 2px; margin-bottom: 16px; border-bottom: 2px solid var(--border); }
+    .ftab  {
+      padding: 8px 14px; font-size: 13px; font-weight: 600;
+      background: none; border: none; color: var(--muted);
+      border-bottom: 2px solid transparent; margin-bottom: -2px;
+      transition: color .15s, border-color .15s;
+    }
+    .ftab.on { color: var(--accent); border-bottom-color: var(--accent); }
+
+    .fi-row {
+      display: flex; align-items: center; gap: 10px;
+      padding: 9px 0; border-bottom: 1px solid var(--border);
+    }
+    .fi-row:last-child { border-bottom: none; }
+    .fi-name { font-size: 13px; width: 130px; flex-shrink: 0; font-weight: 500; }
+    .fi-bar  { flex: 1; height: 8px; background: var(--border); border-radius: 4px; overflow: hidden; }
+    .fi-fill { height: 100%; border-radius: 4px; transition: width .4s; }
+    .fi-qty  {
+      font-size: 12px; color: var(--muted);
+      width: 90px; text-align: right; flex-shrink: 0;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* =========================================================
+       SCHEDULE
+    ========================================================= */
+    .leg-row { display: flex; gap: 14px; flex-wrap: wrap; margin-bottom: 14px; }
+    .leg-item { display: flex; align-items: center; gap: 5px; font-size: 12px; color: var(--muted); }
+    .leg-sw { width: 10px; height: 10px; border-radius: 2px; flex-shrink: 0; }
+
+    .sched-wrap { overflow-x: auto; }
+    .sched-tbl { width: 100%; min-width: 640px; }
+    .sched-tbl th {
+      background: var(--bg); font-size: 12px; font-weight: 700;
+      padding: 10px 8px; text-align: center;
+      border: 1px solid var(--border); color: var(--muted);
+    }
+    .sched-tbl th.td-h { background: var(--accent-lt); color: var(--accent); }
+    .sched-tbl td      { border: 1px solid var(--border); padding: 6px; vertical-align: top; }
+    .sched-tbl td.pos-c {
+      font-size: 12px; font-weight: 700; color: var(--muted);
+      white-space: nowrap; background: var(--bg);
+      text-align: center; vertical-align: middle;
+    }
+    .sched-tbl td.td-c { background: rgba(74,124,89,.04); }
+
+    .sc-chip {
+      display: block; font-size: 11px; font-weight: 500;
+      padding: 2px 6px; border-radius: 3px;
+      margin: 2px 0; white-space: nowrap; line-height: 1.4;
+    }
+    .sc-k { background: #fef3c7; color: #78350f; }
+    .sc-h { background: #dbeafe; color: #1e40af; }
+    .sc-m { background: #ede9fe; color: #5b21b6; }
+    .sc-t { font-size: 10px; opacity: .65; }
+
+    /* =========================================================
+       FULL NOTICES
+    ========================================================= */
+    .nc {
+      background: var(--surface); border: 1px solid var(--border);
+      border-left: 3px solid var(--accent);
+      border-radius: 0 8px 8px 0;
+      padding: 14px 18px; margin-bottom: 10px;
+      cursor: pointer; transition: box-shadow .15s;
+    }
+    .nc:hover { box-shadow: 0 2px 10px rgba(26,35,50,.08); }
+    .nc-top {
+      display: flex; align-items: center;
+      justify-content: space-between; gap: 10px;
+    }
+    .nc-left { display: flex; align-items: center; gap: 9px; }
+    .nc-title { font-size: 14px; font-weight: 600; }
+    .nc-date  { font-size: 11px; color: var(--light); margin-top: 3px; }
+    .nc-toggle { font-size: 18px; color: var(--light); flex-shrink: 0; }
+    .nc-body {
+      display: none; margin-top: 10px;
+      font-size: 13px; color: var(--muted); line-height: 1.65;
+      border-top: 1px solid var(--border); padding-top: 10px;
+    }
+
+    /* =========================================================
+       RESPONSIVE
+    ========================================================= */
+    @media (max-width: 1024px) {
+      .stat-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 860px) {
+      .g2  { grid-template-columns: 1fr; }
+      .g11 { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 768px) {
+      .sidebar { transform: translateX(-100%); }
+      .sidebar.open { transform: none; }
+      .sb-overlay.open { display: block; }
+      .main { margin-left: 0; }
+      .hamburger { display: grid; }
+      .content { padding: 16px; }
+      .stat-grid { grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
+      .alert-cards { flex-direction: column; }
+      .fi-name { width: 100px; }
+    }
+    @media (max-width: 480px) {
+      .top-meta { display: none; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      * { transition: none !important; animation: none !important; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="demo-badge">DEMO</div>
+<div class="sb-overlay" id="overlay" onclick="closeSb()"></div>
+
+<div class="shell">
+
+  <!-- ========================================================
+       SIDEBAR
+  ======================================================== -->
+  <nav class="sidebar" id="sidebar">
+    <div class="sb-logo">
+      <div class="sb-mark">🍽</div>
+      <div>
+        <div class="sb-name">레스토랑 관리</div>
+        <div class="sb-sub">Restaurant Manager</div>
+      </div>
+    </div>
+
+    <div class="sb-label">메뉴</div>
+    <ul class="nav-list" id="nav-list">
+      <li><a href="#" class="active" data-sec="dashboard">
+        <i class="bi bi-speedometer2"></i>대시보드
+      </a></li>
+      <li><a href="#" data-sec="inventory">
+        <i class="bi bi-box-seam"></i>재고 목록
+      </a></li>
+      <li><a href="#" data-sec="inv-chart">
+        <i class="bi bi-bar-chart-horizontal-fill"></i>재고 차트
+      </a></li>
+      <li><a href="#" data-sec="fridge">
+        <i class="bi bi-thermometer-snow"></i>냉장고 현황
+      </a></li>
+      <li><a href="#" data-sec="schedule">
+        <i class="bi bi-calendar-week"></i>주간 근무표
+      </a></li>
+      <li><a href="#" data-sec="notices">
+        <i class="bi bi-megaphone"></i>공지사항
+      </a></li>
+    </ul>
+
+    <div class="sb-footer">
+      <span class="tech-pill">Python</span>
+      <span class="tech-pill">Django</span>
+      <span class="tech-pill">MySQL</span>
+      <span class="tech-pill">Chart.js</span>
+      <span class="tech-pill">Bootstrap</span>
+    </div>
+  </nav>
+
+  <!-- ========================================================
+       MAIN
+  ======================================================== -->
+  <div class="main">
+    <header class="top-bar">
+      <div class="top-left">
+        <button class="hamburger" onclick="toggleSb()"><i class="bi bi-list"></i></button>
+        <span class="page-title" id="page-title">대시보드</span>
+      </div>
+      <div class="top-meta">목 데이터 &nbsp;<strong>2026-12-07 (월)</strong></div>
+    </header>
+
+    <div class="content">
+
+      <!-- ============================================
+           SECTION: DASHBOARD
+      ============================================ -->
+      <div class="section active" id="sec-dashboard">
+
+        <!-- Stat cards -->
+        <div class="stat-grid">
+          <div class="stat-card">
+            <div class="stat-icon" style="background:#eff6ff;color:#2563eb;">
+              <i class="bi bi-box-seam-fill"></i>
+            </div>
+            <div>
+              <div class="stat-val">20</div>
+              <div class="stat-lbl">총 재고 품목</div>
+            </div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon" style="background:var(--danger-lt);color:var(--danger);">
+              <i class="bi bi-exclamation-triangle-fill"></i>
+            </div>
+            <div>
+              <div class="stat-val" style="color:var(--danger);">3</div>
+              <div class="stat-lbl">재고 부족 품목</div>
+            </div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon" style="background:var(--ok-lt);color:var(--ok);">
+              <i class="bi bi-people-fill"></i>
+            </div>
+            <div>
+              <div class="stat-val">5</div>
+              <div class="stat-lbl">오늘 근무 인원</div>
+            </div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon" style="background:var(--warn-lt);color:var(--warn);">
+              <i class="bi bi-bell-fill"></i>
+            </div>
+            <div>
+              <div class="stat-val">5</div>
+              <div class="stat-lbl">미확인 공지</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Calendar + Notices -->
+        <div class="g2">
+          <div class="panel">
+            <div class="panel-title">이번 달</div>
+            <div class="cal-nav">
+              <button class="cal-btn" onclick="calPrev()"><i class="bi bi-chevron-left"></i></button>
+              <span class="cal-mo" id="cal-title"></span>
+              <button class="cal-btn" onclick="calNext()"><i class="bi bi-chevron-right"></i></button>
+            </div>
+            <div class="cal-grid" id="cal-grid"></div>
+          </div>
+          <div class="panel">
+            <div class="panel-title">최근 공지사항</div>
+            <div id="dash-notices"></div>
+            <div style="margin-top:12px;text-align:right;">
+              <a href="#" onclick="go('notices');return false;"
+                 style="font-size:12px;color:var(--accent);font-weight:600;">
+                전체 보기 <i class="bi bi-arrow-right"></i>
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <!-- Low stock -->
+        <div class="alert-block">
+          <div class="alert-h">
+            <i class="bi bi-exclamation-triangle-fill"></i>재고 부족 경고
+          </div>
+          <div class="alert-cards" id="dash-alerts"></div>
+        </div>
+
+      </div><!-- /dashboard -->
+
+      <!-- ============================================
+           SECTION: INVENTORY LIST
+      ============================================ -->
+      <div class="section" id="sec-inventory">
+        <div class="sh"><i class="bi bi-box-seam"></i>재고 목록</div>
+        <div class="filter-row" id="cat-filters"></div>
+        <div class="panel" style="overflow-x:auto;">
+          <table class="dtbl">
+            <thead>
+              <tr>
+                <th style="width:36px;">#</th>
+                <th>품목명</th>
+                <th>카테고리</th>
+                <th style="text-align:right;">현재 수량</th>
+                <th style="text-align:right;">최소 수량</th>
+                <th>단위</th>
+                <th>상태</th>
+              </tr>
+            </thead>
+            <tbody id="inv-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ============================================
+           SECTION: INVENTORY CHART
+      ============================================ -->
+      <div class="section" id="sec-inv-chart">
+        <div class="sh"><i class="bi bi-bar-chart-horizontal-fill"></i>재고 현황 차트</div>
+        <div class="panel">
+          <p style="font-size:12px;color:var(--muted);margin-bottom:16px;">
+            <span style="display:inline-block;width:11px;height:11px;background:rgba(74,124,89,.75);border-radius:2px;vertical-align:middle;"></span>
+            정상 품목 &nbsp;
+            <span style="display:inline-block;width:11px;height:11px;background:rgba(201,64,64,.75);border-radius:2px;vertical-align:middle;"></span>
+            부족 품목 &nbsp;
+            <span style="display:inline-block;width:11px;height:11px;background:rgba(143,160,181,.25);border:1.5px solid rgba(143,160,181,.6);border-radius:2px;vertical-align:middle;"></span>
+            최소 수량 기준
+          </p>
+          <div class="chart-wrap">
+            <canvas id="inv-chart"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- ============================================
+           SECTION: FRIDGE
+      ============================================ -->
+      <div class="section" id="sec-fridge">
+        <div class="sh"><i class="bi bi-thermometer-snow"></i>냉장고 현황</div>
+        <div class="g11">
+          <div class="panel">
+            <div class="ftabs" id="fridge-tabs">
+              <button class="ftab on" data-ft="ingredients" onclick="switchFt('ingredients')">냉장식재 (10)</button>
+              <button class="ftab"    data-ft="drinks"      onclick="switchFt('drinks')">냉장주류 (5)</button>
+            </div>
+            <div id="fridge-list"></div>
+          </div>
+          <div class="panel">
+            <div class="panel-title">전체 재고율</div>
+            <canvas id="fridge-chart" style="max-height:300px;"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- ============================================
+           SECTION: SCHEDULE
+      ============================================ -->
+      <div class="section" id="sec-schedule">
+        <div class="sh"><i class="bi bi-calendar-week"></i>주간 근무표</div>
+        <div class="leg-row">
+          <div class="leg-item"><span class="leg-sw" style="background:#fef3c7;"></span>주방</div>
+          <div class="leg-item"><span class="leg-sw" style="background:#dbeafe;"></span>홀</div>
+          <div class="leg-item"><span class="leg-sw" style="background:#ede9fe;"></span>매니저</div>
+          <div class="leg-item" style="margin-left:8px;">
+            <b>주간</b>&nbsp;09:00–18:00&nbsp;/&nbsp;<b>야간</b>&nbsp;14:00–23:00
+          </div>
+        </div>
+        <div class="panel sched-wrap">
+          <table class="sched-tbl" id="sched-tbl"></table>
+        </div>
+      </div>
+
+      <!-- ============================================
+           SECTION: NOTICES
+      ============================================ -->
+      <div class="section" id="sec-notices">
+        <div class="sh"><i class="bi bi-megaphone"></i>공지사항</div>
+        <div id="notices-full"></div>
+      </div>
+
+    </div><!-- /content -->
+  </div><!-- /main -->
+</div><!-- /shell -->
+
+<script>
+/* ==================================================
+   MOCK DATA
+================================================== */
+const inventory = [
+  {id:1,  name:'양파',         cat:'채소',  unit:'kg', cur:50,  min:20},
+  {id:2,  name:'감자',         cat:'채소',  unit:'kg', cur:30,  min:15},
+  {id:3,  name:'당근',         cat:'채소',  unit:'kg', cur:25,  min:10},
+  {id:4,  name:'대파',         cat:'채소',  unit:'kg', cur:40,  min:20},
+  {id:5,  name:'마늘',         cat:'채소',  unit:'kg', cur:15,  min:10},
+  {id:6,  name:'삼겹살',       cat:'육류',  unit:'kg', cur:10,  min:5},
+  {id:7,  name:'소고기(등심)', cat:'육류',  unit:'kg', cur:8,   min:5},
+  {id:8,  name:'닭가슴살',     cat:'육류',  unit:'kg', cur:12,  min:8},
+  {id:9,  name:'돼지목살',     cat:'육류',  unit:'kg', cur:6,   min:5},
+  {id:10, name:'오리고기',     cat:'육류',  unit:'kg', cur:4,   min:8},
+  {id:11, name:'우유',         cat:'유제품', unit:'L',  cur:20,  min:10},
+  {id:12, name:'치즈',         cat:'유제품', unit:'kg', cur:15,  min:8},
+  {id:13, name:'버터',         cat:'유제품', unit:'kg', cur:10,  min:5},
+  {id:14, name:'생크림',       cat:'유제품', unit:'L',  cur:8,   min:5},
+  {id:15, name:'탄산음료',     cat:'음료',  unit:'병', cur:100, min:50},
+  {id:16, name:'오렌지주스',   cat:'음료',  unit:'병', cur:60,  min:30},
+  {id:17, name:'간장',         cat:'소스',  unit:'L',  cur:5,   min:10},
+  {id:18, name:'고추장',       cat:'소스',  unit:'kg', cur:8,   min:5},
+  {id:19, name:'마요네즈',     cat:'소스',  unit:'kg', cur:3,   min:8},
+  {id:20, name:'케첩',         cat:'소스',  unit:'kg', cur:12,  min:5},
+];
+
+const notices = [
+  {id:1, title:'식자재 발주 마감일 안내',    date:'2026-12-05', cat:'발주',
+   body:'이번 주 식자재 발주 마감일은 12월 7일(월)까지입니다. 각 파트별 필요 수량을 취합하여 주방 담당자에게 제출해주세요. 마감 이후 추가 발주는 긴급 발주로 처리됩니다.'},
+  {id:2, title:'12월 위생 점검 일정 공지',  date:'2026-12-04', cat:'위생',
+   body:'보건소 위생 점검이 12월 15일(화) 오전 10시에 예정되어 있습니다. 주방·냉장고·창고 청결 상태를 사전에 점검해주시고, 위생 교육 이수 여부도 확인해주세요.'},
+  {id:3, title:'연말 운영 시간 변경 안내',  date:'2026-12-03', cat:'운영',
+   body:'12월 31일(목)은 23:00까지 연장 운영하며, 1월 1일(금)은 15:00 오픈으로 단축 운영합니다. 추가 근무 신청은 12월 10일까지 매니저에게 문의해주세요.'},
+  {id:4, title:'신입 직원 위생 교육 안내',  date:'2026-12-02', cat:'교육',
+   body:'12월 신규 채용 직원 대상 위생 교육이 12월 10일(목) 오전 10시에 2층 교육실에서 진행됩니다. 대상자는 사전 출석 확인서를 제출해주세요.'},
+  {id:5, title:'겨울 메뉴 개편 안내',        date:'2026-11-30', cat:'메뉴',
+   body:'12월 1일부터 겨울 시즌 메뉴로 개편됩니다. 새 메뉴판이 각 테이블에 배치되었으니 홀 직원은 주요 변경 사항을 숙지해주세요. 메뉴 설명회는 12월 1일 09:30에 진행됩니다.'},
+];
+
+const fridge = {
+  ingredients: [
+    {name:'양파',         cur:50, max:80,  unit:'kg'},
+    {name:'감자',         cur:30, max:50,  unit:'kg'},
+    {name:'당근',         cur:25, max:40,  unit:'kg'},
+    {name:'대파',         cur:40, max:60,  unit:'kg'},
+    {name:'삼겹살',       cur:10, max:20,  unit:'kg'},
+    {name:'소고기(등심)', cur:8,  max:20,  unit:'kg'},
+    {name:'닭가슴살',     cur:12, max:20,  unit:'kg'},
+    {name:'우유',         cur:20, max:30,  unit:'L'},
+    {name:'치즈',         cur:15, max:25,  unit:'kg'},
+    {name:'생크림',       cur:8,  max:15,  unit:'L'},
+  ],
+  drinks: [
+    {name:'맥주(국산)',     cur:48, max:80,  unit:'캔'},
+    {name:'맥주(수입)',     cur:24, max:60,  unit:'병'},
+    {name:'소주(참이슬)',   cur:36, max:60,  unit:'병'},
+    {name:'소주(처음처럼)', cur:30, max:60,  unit:'병'},
+    {name:'와인',           cur:15, max:30,  unit:'병'},
+  ]
+};
+
+const schedule = [
+  {day:'월', date:'12/7',  today:true, staff:[
+    {name:'김민준', pos:'주방',   sh:'주간'},
+    {name:'이서연', pos:'주방',   sh:'야간'},
+    {name:'정우진', pos:'홀',     sh:'주간'},
+    {name:'한소희', pos:'홀',     sh:'야간'},
+    {name:'강현우', pos:'매니저', sh:'주간'},
+  ]},
+  {day:'화', date:'12/8',  today:false, staff:[
+    {name:'박도현', pos:'주방',   sh:'주간'},
+    {name:'최지아', pos:'주방',   sh:'야간'},
+    {name:'오태양', pos:'홀',     sh:'주간'},
+    {name:'임나은', pos:'홀',     sh:'야간'},
+    {name:'강현우', pos:'매니저', sh:'주간'},
+  ]},
+  {day:'수', date:'12/9',  today:false, staff:[
+    {name:'이서연', pos:'주방',   sh:'주간'},
+    {name:'김민준', pos:'주방',   sh:'야간'},
+    {name:'한소희', pos:'홀',     sh:'주간'},
+    {name:'정우진', pos:'홀',     sh:'야간'},
+    {name:'윤성민', pos:'매니저', sh:'주간'},
+  ]},
+  {day:'목', date:'12/10', today:false, staff:[
+    {name:'박도현', pos:'주방',   sh:'주간'},
+    {name:'김민준', pos:'주방',   sh:'야간'},
+    {name:'오태양', pos:'홀',     sh:'주간'},
+    {name:'임나은', pos:'홀',     sh:'야간'},
+    {name:'강현우', pos:'매니저', sh:'주간'},
+  ]},
+  {day:'금', date:'12/11', today:false, staff:[
+    {name:'이서연', pos:'주방',   sh:'주간'},
+    {name:'최지아', pos:'주방',   sh:'야간'},
+    {name:'정우진', pos:'홀',     sh:'주간'},
+    {name:'한소희', pos:'홀',     sh:'야간'},
+    {name:'윤성민', pos:'매니저', sh:'야간'},
+  ]},
+  {day:'토', date:'12/12', today:false, staff:[
+    {name:'김민준', pos:'주방',   sh:'주간'},
+    {name:'박도현', pos:'주방',   sh:'야간'},
+    {name:'최지아', pos:'주방',   sh:'주간'},
+    {name:'오태양', pos:'홀',     sh:'주간'},
+    {name:'임나은', pos:'홀',     sh:'주간'},
+    {name:'한소희', pos:'홀',     sh:'야간'},
+    {name:'강현우', pos:'매니저', sh:'주간'},
+  ]},
+  {day:'일', date:'12/13', today:false, staff:[
+    {name:'이서연', pos:'주방',   sh:'주간'},
+    {name:'김민준', pos:'주방',   sh:'야간'},
+    {name:'정우진', pos:'홀',     sh:'주간'},
+    {name:'오태양', pos:'홀',     sh:'야간'},
+    {name:'윤성민', pos:'매니저', sh:'주간'},
+  ]},
+];
+
+/* ==================================================
+   NAV
+================================================== */
+const SEC_TITLES = {
+  dashboard:'대시보드', inventory:'재고 목록',
+  'inv-chart':'재고 차트', fridge:'냉장고 현황',
+  schedule:'주간 근무표', notices:'공지사항'
+};
+
+function go(id) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.getElementById('sec-' + id).classList.add('active');
+  document.querySelectorAll('#nav-list a').forEach(a =>
+    a.classList.toggle('active', a.dataset.sec === id)
+  );
+  document.getElementById('page-title').textContent = SEC_TITLES[id] || '';
+  if (id === 'inv-chart') renderInvChart();
+  if (id === 'fridge')    renderFridgeChart();
+  closeSb();
+}
+
+document.querySelectorAll('#nav-list a').forEach(a => {
+  a.addEventListener('click', e => { e.preventDefault(); go(a.dataset.sec); });
+});
+
+function toggleSb() {
+  document.getElementById('sidebar').classList.toggle('open');
+  document.getElementById('overlay').classList.toggle('open');
+}
+function closeSb() {
+  document.getElementById('sidebar').classList.remove('open');
+  document.getElementById('overlay').classList.remove('open');
+}
+
+/* ==================================================
+   CALENDAR
+================================================== */
+let calY = 2026, calM = 11; // December 2026
+const MONTHS = ['1월','2월','3월','4월','5월','6월','7월','8월','9월','10월','11월','12월'];
+const DOWS   = ['일','월','화','수','목','금','토'];
+
+function renderCal() {
+  document.getElementById('cal-title').textContent = calY + '년 ' + MONTHS[calM];
+  const grid = document.getElementById('cal-grid');
+  grid.innerHTML = '';
+  DOWS.forEach(d => {
+    const el = document.createElement('div');
+    el.className = 'cal-dow'; el.textContent = d; grid.appendChild(el);
+  });
+  const firstDow  = new Date(calY, calM, 1).getDay();
+  const lastDate  = new Date(calY, calM + 1, 0).getDate();
+  const prevLast  = new Date(calY, calM, 0).getDate();
+  for (let i = 0; i < firstDow; i++) {
+    const el = document.createElement('div');
+    el.className = 'cal-cell other';
+    el.textContent = prevLast - firstDow + i + 1;
+    grid.appendChild(el);
+  }
+  for (let d = 1; d <= lastDate; d++) {
+    const el = document.createElement('div');
+    el.className = 'cal-cell' + (d === 7 && calM === 11 && calY === 2026 ? ' today' : '');
+    el.textContent = d;
+    grid.appendChild(el);
+  }
+}
+function calPrev() { if (--calM < 0) { calM = 11; calY--; } renderCal(); }
+function calNext() { if (++calM > 11){ calM = 0;  calY++; } renderCal(); }
+
+/* ==================================================
+   DASHBOARD NOTICES
+================================================== */
+const NC = {발주:'#2563eb', 위생:'#059669', 운영:'#7c3aed', 교육:'#d97706', 메뉴:'#c94040'};
+
+function renderDashNotices() {
+  document.getElementById('dash-notices').innerHTML = notices.slice(0,4).map(n => `
+    <div class="n-row">
+      <span class="n-tag" style="background:${NC[n.cat]}18;color:${NC[n.cat]};">${n.cat}</span>
+      <div>
+        <div class="n-name">${n.title}</div>
+        <div class="n-date">${n.date}</div>
+      </div>
+    </div>
+  `).join('');
+}
+
+/* ==================================================
+   DASHBOARD ALERTS
+================================================== */
+function renderDashAlerts() {
+  const low = inventory.filter(i => i.cur < i.min);
+  document.getElementById('dash-alerts').innerHTML = low.map(i => `
+    <div class="a-card">
+      <div class="a-name">${i.name}</div>
+      <div class="a-qty">현재 ${i.cur}${i.unit} &nbsp;/&nbsp; 최소 ${i.min}${i.unit}</div>
+      <div class="bar-sm">
+        <div class="bar-sm-f" style="width:${Math.round(i.cur/i.min*100)}%;background:var(--danger);"></div>
+      </div>
+    </div>
+  `).join('');
+}
+
+/* ==================================================
+   INVENTORY TABLE
+================================================== */
+let activecat = '전체';
+const CC = {
+  채소:  {bg:'#dcfce7', fg:'#15803d'},
+  육류:  {bg:'#fce7f3', fg:'#9d174d'},
+  유제품:{bg:'#fff7ed', fg:'#9a3412'},
+  음료:  {bg:'#eff6ff', fg:'#1d4ed8'},
+  소스:  {bg:'#fef3c7', fg:'#78350f'},
+};
+
+function renderCatFilters() {
+  const cats = ['전체', ...new Set(inventory.map(i => i.cat))];
+  document.getElementById('cat-filters').innerHTML = cats.map(c =>
+    `<button class="flt-btn${c === activecat ? ' on' : ''}" onclick="setcat('${c}')">${c}</button>`
+  ).join('');
+}
+function setcat(c) { activecat = c; renderCatFilters(); renderInvTable(); }
+
+function renderInvTable() {
+  const rows = activecat === '전체' ? inventory : inventory.filter(i => i.cat === activecat);
+  document.getElementById('inv-tbody').innerHTML = rows.map(i => {
+    const low = i.cur < i.min;
+    const c = CC[i.cat] || {bg:'#f1f5f9', fg:'#475569'};
+    return `<tr>
+      <td style="color:var(--light);font-size:12px;font-variant-numeric:tabular-nums;">${i.id}</td>
+      <td style="font-weight:600;">${i.name}</td>
+      <td><span class="cat-chip" style="background:${c.bg};color:${c.fg};">${i.cat}</span></td>
+      <td style="text-align:right;font-weight:700;color:${low ? 'var(--danger)' : 'var(--text)'};font-variant-numeric:tabular-nums;">${i.cur} ${i.unit}</td>
+      <td style="text-align:right;color:var(--muted);font-variant-numeric:tabular-nums;">${i.min} ${i.unit}</td>
+      <td style="color:var(--light);">${i.unit}</td>
+      <td>${low
+        ? '<span class="low-b"><i class="bi bi-exclamation-circle-fill"></i> 부족</span>'
+        : '<span class="ok-b"><i class="bi bi-check-circle-fill"></i> 정상</span>'
+      }</td>
+    </tr>`;
+  }).join('');
+}
+
+/* ==================================================
+   INVENTORY CHART
+================================================== */
+let invChart = null;
+
+function renderInvChart() {
+  const cv = document.getElementById('inv-chart');
+  if (invChart) { invChart.destroy(); invChart = null; }
+  cv.height = Math.max(420, inventory.length * 32);
+
+  const bgColors = inventory.map(i =>
+    i.cur < i.min ? 'rgba(201,64,64,.75)' : 'rgba(74,124,89,.75)'
+  );
+  const bdColors = inventory.map(i =>
+    i.cur < i.min ? '#c94040' : '#4a7c59'
+  );
+
+  invChart = new Chart(cv, {
+    type: 'bar',
+    data: {
+      labels: inventory.map(i => i.name),
+      datasets: [
+        {
+          label: '현재 수량',
+          data: inventory.map(i => i.cur),
+          backgroundColor: bgColors,
+          borderColor: bdColors,
+          borderWidth: 1,
+          borderRadius: 3,
+          order: 1,
+        },
+        {
+          label: '최소 수량 기준',
+          data: inventory.map(i => i.min),
+          backgroundColor: 'rgba(143,160,181,.18)',
+          borderColor: 'rgba(143,160,181,.6)',
+          borderWidth: 1.5,
+          borderRadius: 2,
+          order: 2,
+        }
+      ]
+    },
+    options: {
+      indexAxis: 'y',
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: {
+          position: 'top',
+          labels: {font:{size:12}, boxWidth:13, padding:16}
+        },
+        tooltip: {
+          callbacks: {
+            label: ctx => ' ' + ctx.dataset.label + ': ' + ctx.raw
+          }
+        }
+      },
+      scales: {
+        x: {
+          beginAtZero: true,
+          grid: {color:'#eef1f6'},
+          ticks: {font:{size:11}, color:'#8fa0b5'}
+        },
+        y: {
+          grid: {display:false},
+          ticks: {font:{size:12}, color:'#5a6a7e'}
+        }
+      }
+    }
+  });
+}
+
+/* ==================================================
+   FRIDGE
+================================================== */
+let fridgeTab = 'ingredients';
+let fridgeChart = null;
+
+function renderFridgeList() {
+  const items = fridge[fridgeTab];
+  document.getElementById('fridge-list').innerHTML = items.map(it => {
+    const pct = Math.round(it.cur / it.max * 100);
+    const col = pct >= 60 ? '#3d9e6b' : pct >= 30 ? '#e8963c' : '#c94040';
+    return `<div class="fi-row">
+      <div class="fi-name">${it.name}</div>
+      <div class="fi-bar"><div class="fi-fill" style="width:${pct}%;background:${col};"></div></div>
+      <div class="fi-qty">${it.cur}/${it.max} ${it.unit}</div>
+    </div>`;
+  }).join('');
+}
+
+function switchFt(t) {
+  fridgeTab = t;
+  document.querySelectorAll('.ftab').forEach(b =>
+    b.classList.toggle('on', b.dataset.ft === t)
+  );
+  renderFridgeList();
+}
+
+function renderFridgeChart() {
+  const cv = document.getElementById('fridge-chart');
+  if (fridgeChart) { fridgeChart.destroy(); fridgeChart = null; }
+
+  const all = [...fridge.ingredients, ...fridge.drinks];
+  const palette = [
+    '#4a7c59','#74aa85','#a4c5b0','#c8dece','#e5f0e9',
+    '#3b6e9e','#5a90b8','#88b4d0','#b2d0e4','#d4e8f2',
+    '#e8963c','#f0b975','#c94040','#d97070','#f0a0a0',
+  ];
+
+  fridgeChart = new Chart(cv, {
+    type: 'doughnut',
+    data: {
+      labels: all.map(i => i.name),
+      datasets: [{
+        data: all.map(i => i.cur),
+        backgroundColor: palette.slice(0, all.length),
+        borderWidth: 2,
+        borderColor: '#fff',
+      }]
+    },
+    options: {
+      responsive: true,
+      plugins: {
+        legend: {
+          position: 'bottom',
+          labels: {font:{size:11}, boxWidth:11, padding:9}
+        },
+        tooltip: {
+          callbacks: {
+            label: ctx => {
+              const it = all[ctx.dataIndex];
+              return ' ' + it.cur + '/' + it.max + it.unit +
+                     ' (' + Math.round(it.cur / it.max * 100) + '%)';
+            }
+          }
+        }
+      }
+    }
+  });
+}
+
+/* ==================================================
+   SCHEDULE
+================================================== */
+function renderSchedule() {
+  const positions = ['주방', '홀', '매니저'];
+  let html = '<thead><tr><th style="width:56px;">구분</th>';
+  schedule.forEach(d => {
+    html += `<th class="${d.today ? 'td-h' : ''}">
+      ${d.day}<br><span style="font-size:10px;font-weight:400;">${d.date}</span>
+    </th>`;
+  });
+  html += '</tr></thead><tbody>';
+
+  positions.forEach(pos => {
+    const cls = pos === '주방' ? 'sc-k' : pos === '홀' ? 'sc-h' : 'sc-m';
+    html += '<tr><td class="pos-c">' + pos + '</td>';
+    schedule.forEach(d => {
+      const staff = d.staff.filter(s => s.pos === pos);
+      html += '<td class="' + (d.today ? 'td-c' : '') + '">';
+      staff.forEach(s => {
+        const t = s.sh === '주간' ? '09–18' : '14–23';
+        html += `<span class="sc-chip ${cls}">${s.name} <span class="sc-t">${t}</span></span>`;
+      });
+      html += '</td>';
+    });
+    html += '</tr>';
+  });
+  html += '</tbody>';
+  document.getElementById('sched-tbl').innerHTML = html;
+}
+
+/* ==================================================
+   FULL NOTICES
+================================================== */
+function renderNotices() {
+  document.getElementById('notices-full').innerHTML = notices.map(n => `
+    <div class="nc" id="nc${n.id}" onclick="toggleNotice(${n.id})">
+      <div class="nc-top">
+        <div class="nc-left">
+          <span class="n-tag" style="background:${NC[n.cat]}18;color:${NC[n.cat]};">${n.cat}</span>
+          <span class="nc-title">${n.title}</span>
+        </div>
+        <span class="nc-toggle" id="nci${n.id}">+</span>
+      </div>
+      <div class="nc-date">${n.date}</div>
+      <div class="nc-body" id="ncb${n.id}">${n.body}</div>
+    </div>
+  `).join('');
+}
+
+function toggleNotice(id) {
+  const body = document.getElementById('ncb' + id);
+  const icon = document.getElementById('nci' + id);
+  const open = body.style.display === 'block';
+  body.style.display = open ? 'none' : 'block';
+  icon.textContent  = open ? '+' : '−';
+}
+
+/* ==================================================
+   INIT
+================================================== */
+renderCal();
+renderDashNotices();
+renderDashAlerts();
+renderCatFilters();
+renderInvTable();
+renderFridgeList();
+renderSchedule();
+renderNotices();
+</script>
+</body>
+</html>
+</div><div class="article-licensing box"><div class="licensing-title"><p><a href="https://recoderbin.github.io/demo-restaurant/">https://recoderbin.github.io/demo-restaurant/</a></p></div><div class="licensing-meta level is-mobile"><div class="level-left"><div class="level-item is-narrow"><div><h6>Author</h6><p>ChoiYoungJune</p></div></div><div class="level-item is-narrow"><div><h6>Posted on</h6><p>2026-12-07</p></div></div><div class="level-item is-narrow"><div><h6>Updated on</h6><p>2026-12-07</p></div></div><div class="level-item is-narrow"><div><h6>Licensed under</h6><p><a class="icons" rel="noopener" target="_blank" title="Creative Commons" href="https://creativecommons.org/"><i class="icon fab fa-creative-commons"></i></a><a class="icons" rel="noopener" target="_blank" title="Attribution" href="https://creativecommons.org/licenses/by/4.0/"><i class="icon fab fa-creative-commons-by"></i></a><a class="icons" rel="noopener" target="_blank" title="Noncommercial" href="https://creativecommons.org/licenses/by-nc/4.0/"><i class="icon fab fa-creative-commons-nc"></i></a></p></div></div></div></div></div><!--!--></article></div><!--!--><!--!--></div><div class="column column-left is-4-tablet is-4-desktop is-4-widescreen  order-1"><div class="card widget" data-type="profile"><div class="card-content"><nav class="level"><div class="level-item has-text-centered flex-shrink-1"><div><p class="title is-size-4 is-block" style="line-height:inherit;">ChoiYoungJune</p><p class="is-size-6 is-block">Network Infrastructure Engineer</p><p class="is-size-6 is-flex justify-content-center"><i class="fas fa-map-marker-alt mr-1"></i><span>Daejeon, Korea</span></p></div></div></nav><nav class="level is-mobile"><div class="level-item has-text-centered is-marginless"><div><p class="heading">포스트</p><a href="/archives/"><p class="title">14</p></a></div></div><div class="level-item has-text-centered is-marginless"><div><p class="heading">카테고리</p><a href="/categories/"><p class="title">2</p></a></div></div><div class="level-item has-text-centered is-marginless"><div><p class="heading">태그</p><a href="/tags/"><p class="title">49</p></a></div></div></nav><div class="level"><a class="level-item button is-primary is-rounded" href="https://github.com/recoderbin" target="_blank" rel="me noopener">팔로우</a></div><div class="level is-mobile is-multiline"><a class="level-item button is-transparent is-marginless" target="_blank" rel="me noopener" title="Github" href="https://github.com/recoderbin" aria-label="Github"><i class="fab fa-github" aria-hidden="true"></i></a></div></div></div><div class="card widget" data-type="links"><div class="card-content"><div class="menu"><h3 class="menu-label">링크</h3><ul class="menu-list"><li><a class="level is-mobile" href="/eduroam/" target="_blank" rel="noopener"><span class="level-left"><span class="level-item">eduroam 슬라이드</span></span></a></li><li><a class="level is-mobile" href="/syslog/" target="_blank" rel="noopener"><span class="level-left"><span class="level-item">Syslog 슬라이드</span></span></a></li><li><a class="level is-mobile" href="/ml/" target="_blank" rel="noopener"><span class="level-left"><span class="level-item">ML 슬라이드 (통합)</span></span></a></li><li><a class="level is-mobile" href="/card/" target="_blank" rel="noopener"><span class="level-left"><span class="level-item">명함 관리 슬라이드</span></span></a></li><li><a class="level is-mobile" href="/trash/" target="_blank" rel="noopener"><span class="level-left"><span class="level-item">쓰레기 신고 슬라이드</span></span></a></li><li><a class="level is-mobile" href="/bookstore/" target="_blank" rel="noopener"><span class="level-left"><span class="level-item">Arduino 슬라이드</span></span></a></li><li><a class="level is-mobile" href="/algorithm/" target="_blank" rel="noopener"><span class="level-left"><span class="level-item">알고리즘 슬라이드</span></span></a></li><li><a class="level is-mobile" href="/bgp/" target="_blank" rel="noopener"><span class="level-left"><span class="level-item">BGP Visualizer 슬라이드</span></span></a></li><li><a class="level is-mobile" href="/cardgen/" target="_blank" rel="noopener"><span class="level-left"><span class="level-item">명함 생성기 슬라이드</span></span></a></li><li><a class="level is-mobile" href="/restaurant/" target="_blank" rel="noopener"><span class="level-left"><span class="level-item">식당 관리 슬라이드</span></span></a></li><li><a class="level is-mobile" href="/kiosk/" target="_blank" rel="noopener"><span class="level-left"><span class="level-item">Oracle Cafe 슬라이드</span></span></a></li><li><a class="level is-mobile" href="/bookshop/" target="_blank" rel="noopener"><span class="level-left"><span class="level-item">온라인 서점 슬라이드</span></span></a></li></ul></div></div></div><div class="card widget" data-type="categories"><div class="card-content"><div class="menu"><h3 class="menu-label">카테고리</h3><ul class="menu-list"><li><a class="level is-mobile" href="/categories/projects/"><span class="level-start"><span class="level-item">projects</span></span><span class="level-end"><span class="level-item tag">13</span></span></a></li><li><a class="level is-mobile" href="/categories/study/"><span class="level-start"><span class="level-item">study</span></span><span class="level-end"><span class="level-item tag">1</span></span></a></li></ul></div></div></div><div class="card widget" data-type="recent-posts"><div class="card-content"><h3 class="menu-label">최근 글</h3><article class="media"><div class="media-content"><p class="date"><time datetime="2026-12-02T15:00:00.000Z">2026-12-03</time></p><p class="title"><a href="/projects/eduroam-nro-portal/">eduroam Korea NRO Portal 구축</a></p><p class="categories"><a href="/categories/projects/">projects</a></p></div></article><article class="media"><div class="media-content"><p class="date"><time datetime="2026-12-02T15:00:00.000Z">2026-12-03</time></p><p class="title"><a href="/projects/syslog-viewer/">Syslog Viewer — AI 자동 분석 로그 플랫폼</a></p><p class="categories"><a href="/categories/projects/">projects</a></p></div></article><article class="media"><div class="media-content"><p class="date"><time datetime="2026-11-15T15:00:00.000Z">2026-11-16</time></p><p class="title"><a href="/projects/bgp-route-visualizer/">BGP Route Visualizer — 실시간 인터넷 경로 시각화 대시보드</a></p><p class="categories"><a href="/categories/projects/">projects</a></p></div></article><article class="media"><div class="media-content"><p class="date"><time datetime="2026-06-01T15:00:00.000Z">2026-06-02</time></p><p class="title"><a href="/projects/card-generator/">Business Card Generator — 실시간 명함 이미지 생성기</a></p><p class="categories"><a href="/categories/projects/">projects</a></p></div></article><article class="media"><div class="media-content"><p class="date"><time datetime="2025-11-30T15:00:00.000Z">2025-12-01</time></p><p class="title"><a href="/projects/oracle-cafe-kiosk/">Oracle Cafe — 웹 기반 카페 키오스크 (팀 프로젝트)</a></p><p class="categories"><a href="/categories/projects/">projects</a></p></div></article></div></div><div class="card widget" data-type="archives"><div class="card-content"><div class="menu"><h3 class="menu-label">아카이브</h3><ul class="menu-list"><li><a class="level is-mobile" href="/archives/2026/12/"><span class="level-start"><span class="level-item">12월 2026</span></span><span class="level-end"><span class="level-item tag">2</span></span></a></li><li><a class="level is-mobile" href="/archives/2026/11/"><span class="level-start"><span class="level-item">11월 2026</span></span><span class="level-end"><span class="level-item tag">1</span></span></a></li><li><a class="level is-mobile" href="/archives/2026/06/"><span class="level-start"><span class="level-item">6월 2026</span></span><span class="level-end"><span class="level-item tag">1</span></span></a></li><li><a class="level is-mobile" href="/archives/2025/12/"><span class="level-start"><span class="level-item">12월 2025</span></span><span class="level-end"><span class="level-item tag">1</span></span></a></li><li><a class="level is-mobile" href="/archives/2025/07/"><span class="level-start"><span class="level-item">7월 2025</span></span><span class="level-end"><span class="level-item tag">1</span></span></a></li><li><a class="level is-mobile" href="/archives/2025/06/"><span class="level-start"><span class="level-item">6월 2025</span></span><span class="level-end"><span class="level-item tag">3</span></span></a></li><li><a class="level is-mobile" href="/archives/2025/01/"><span class="level-start"><span class="level-item">1월 2025</span></span><span class="level-end"><span class="level-item tag">1</span></span></a></li><li><a class="level is-mobile" href="/archives/2023/12/"><span class="level-start"><span class="level-item">12월 2023</span></span><span class="level-end"><span class="level-item tag">1</span></span></a></li><li><a class="level is-mobile" href="/archives/2023/06/"><span class="level-start"><span class="level-item">6월 2023</span></span><span class="level-end"><span class="level-item tag">2</span></span></a></li><li><a class="level is-mobile" href="/archives/2023/01/"><span class="level-start"><span class="level-item">1월 2023</span></span><span class="level-end"><span class="level-item tag">1</span></span></a></li></ul></div></div></div><div class="card widget" data-type="tags"><div class="card-content"><div class="menu"><h3 class="menu-label">태그</h3><div class="field is-grouped is-grouped-multiline"><div class="control"><a class="tags has-addons" href="/tags/AJAX/"><span class="tag">AJAX</span><span class="tag">1</span></a></div><div class="control"><a class="tags has-addons" href="/tags/Arduino/"><span class="tag">Arduino</span><span class="tag">1</span></a></div><div class="control"><a class="tags has-addons" href="/tags/C/"><span class="tag">C++</span><span class="tag">2</span></a></div><div class="control"><a class="tags has-addons" href="/tags/CSharp/"><span class="tag">CSharp</span><span class="tag">1</span></a></div><div class="control"><a class="tags has-addons" href="/tags/Canvas/"><span class="tag">Canvas</span><span class="tag">1</span></a></div><div class="control"><a class="tags has-addons" href="/tags/ClickHouse/"><span class="tag">ClickHouse</span><span class="tag">1</span></a></div><div class="control"><a class="tags has-addons" href="/tags/D3-js/"><span class="tag">D3.js</span><span class="tag">1</span></a></div><div class="control"><a class="tags has-addons" href="/tags/Django/"><span class="tag">Django</span><span class="tag">1</span></a></div><div class="control"><a class="tags has-addons" href="/tags/Docker/"><span class="tag">Docker</span><span class="tag">3</span></a></div><div class="control"><a class="tags has-addons" href="/tags/FastAPI/"><span class="tag">FastAPI</span><span class="tag">1</span></a></div><div class="control"><a class="tags has-addons" href="/tags/Flask/"><span class="tag">Flask</span><span class="tag">2</span></a></div><div class="control"><a class="tags has-addons" href="/tags/FreeRADIUS/"><span class="tag">FreeRADIUS</span><span class="tag">1</span></a></div><div class="control"><a class="tags has-addons" href="/tags/Gemini/"><span class="tag">Gemini</span><span class="tag">1</span></a></div><div class="control"><a class="tags has-addons" href="/tags/JSP/"><span class="tag">JSP</span><span class="tag">3</span></a></div><div class="control"><a class="tags has-addons" href="/tags/Java/"><span class="tag">Java</span><span class="tag">4</span></a></div><div class="control"><a class="tags has-addons" href="/tags/JavaScript/"><span class="tag">JavaScript</span><span class="tag">1</span></a></div><div class="control"><a class="tags has-addons" href="/tags/LSTM/"><span class="tag">LSTM</span><span class="tag">1</span></a></div><div class="control"><a class="tags has-addons" href="/tags/Loki/"><span class="tag">Loki</span><span class="tag">1</span></a></div><div class="control"><a class="tags has-addons" href="/tags/MySQL/"><span class="tag">MySQL</span><span class="tag">4</span></a></div><div class="control"><a class="tags has-addons" href="/tags/OpenCV/"><span class="tag">OpenCV</span><span class="tag">1</span></a></div><div class="control"><a class="tags has-addons" href="/tags/PIL/"><span class="tag">PIL</span><span class="tag">1</span></a></div><div class="control"><a class="tags has-addons" href="/tags/PostgreSQL/"><span class="tag">PostgreSQL</span><span class="tag">1</span></a></div><div class="control"><a class="tags has-addons" href="/tags/PyQt5/"><span class="tag">PyQt5</span><span class="tag">1</span></a></div><div class="control"><a class="tags has-addons" href="/tags/Python/"><span class="tag">Python</span><span class="tag">7</span></a></div><div class="control"><a class="tags has-addons" href="/tags/RNN/"><span class="tag">RNN</span><span class="tag">1</span></a></div><div class="control"><a class="tags has-addons" href="/tags/RadSec/"><span class="tag">RadSec</span><span class="tag">1</span></a></div><div class="control"><a class="tags has-addons" href="/tags/SIFT/"><span class="tag">SIFT</span><span class="tag">1</span></a></div><div class="control"><a class="tags has-addons" href="/tags/SQLite/"><span class="tag">SQLite</span><span class="tag">2</span></a></div><div class="control"><a class="tags has-addons" href="/tags/Servlet/"><span class="tag">Servlet</span><span class="tag">3</span></a></div><div class="control"><a class="tags has-addons" href="/tags/TensorFlow/"><span class="tag">TensorFlow</span><span class="tag">2</span></a></div><div class="control"><a class="tags has-addons" href="/tags/asyncio/"><span class="tag">asyncio</span><span class="tag">1</span></a></div><div class="control"><a class="tags has-addons" href="/tags/eduroam/"><span class="tag">eduroam</span><span class="tag">1</span></a></div><div class="control"><a class="tags has-addons" href="/tags/syslog/"><span class="tag">syslog</span><span class="tag">1</span></a></div><div class="control"><a class="tags has-addons" href="/tags/%EB%84%A4%ED%8A%B8%EC%9B%8C%ED%81%AC/"><span class="tag">네트워크</span><span class="tag">1</span></a></div><div class="control"><a class="tags has-addons" href="/tags/%EB%8D%B0%EC%8A%A4%ED%81%AC%ED%86%B1%EC%95%B1/"><span class="tag">데스크톱앱</span><span class="tag">1</span></a></div><div class="control"><a class="tags has-addons" href="/tags/%EB%8D%B0%EC%9D%B4%ED%84%B0%EB%B6%84%EC%84%9D/"><span class="tag">데이터분석</span><span class="tag">1</span></a></div><div class="control"><a class="tags has-addons" href="/tags/%EB%A8%B8%EC%8B%A0%EB%9F%AC%EB%8B%9D/"><span class="tag">머신러닝</span><span class="tag">1</span></a></div><div class="control"><a class="tags has-addons" href="/tags/%EB%AA%A8%ED%84%B0%EC%A0%9C%EC%96%B4/"><span class="tag">모터제어</span><span class="tag">1</span></a></div><div class="control"><a class="tags has-addons" href="/tags/%EB%B6%84%EB%A5%98/"><span class="tag">분류</span><span class="tag">1</span></a></div><div class="control"><a class="tags has-addons" href="/tags/%EC%8B%9C%EA%B0%81%ED%99%94/"><span class="tag">시각화</span><span class="tag">1</span></a></div><div class="control"><a class="tags has-addons" href="/tags/%EC%8B%9C%EA%B3%84%EC%97%B4/"><span class="tag">시계열</span><span class="tag">1</span></a></div><div class="control"><a class="tags has-addons" href="/tags/%EC%95%8C%EA%B3%A0%EB%A6%AC%EC%A6%98/"><span class="tag">알고리즘</span><span class="tag">1</span></a></div><div class="control"><a class="tags has-addons" href="/tags/%EC%9B%B9%EA%B0%9C%EB%B0%9C/"><span class="tag">웹개발</span><span class="tag">5</span></a></div><div class="control"><a class="tags has-addons" href="/tags/%EC%9E%84%EB%B2%A0%EB%94%94%EB%93%9C/"><span class="tag">임베디드</span><span class="tag">1</span></a></div><div class="control"><a class="tags has-addons" href="/tags/%EC%9E%AC%EA%B3%A0%EA%B4%80%EB%A6%AC/"><span class="tag">재고관리</span><span class="tag">1</span></a></div><div class="control"><a class="tags has-addons" href="/tags/%EC%B0%A8%ED%8A%B8/"><span class="tag">차트</span><span class="tag">1</span></a></div><div class="control"><a class="tags has-addons" href="/tags/%EC%BB%B4%ED%93%A8%ED%84%B0%EB%B9%84%EC%A0%84/"><span class="tag">컴퓨터비전</span><span class="tag">1</span></a></div><div class="control"><a class="tags has-addons" href="/tags/%EC%BD%94%EB%94%A9%ED%85%8C%EC%8A%A4%ED%8A%B8/"><span class="tag">코딩테스트</span><span class="tag">1</span></a></div><div class="control"><a class="tags has-addons" href="/tags/%ED%97%AC%EC%8A%A4%EC%BC%80%EC%96%B4/"><span class="tag">헬스케어</span><span class="tag">1</span></a></div></div></div></div></div><!--!--><div class="card widget" data-type="subscribe-email"><div class="card-content"><div class="menu"><h3 class="menu-label">follow.it</h3><form action="" method="post" target="_blank"><div class="field has-addons"><div class="control has-icons-left is-expanded"><input class="input" name="email" type="email" placeholder="Email"><span class="icon is-small is-left"><i class="fas fa-envelope"></i></span></div><div class="control"><input class="button" type="submit" value="구독"></div></div></form></div></div></div></div><!--!--></div></div></section><footer class="footer"><div class="container"><div class="level"><div class="level-start"><a class="footer-logo is-block mb-2" href="/"><picture><source srcset="/img/logo-dark.svg" media="(prefers-color-scheme: dark)"><img src="/img/logo.svg" alt="ChoiYoungJune" height="28"></picture></a><p class="is-size-7"><span>&copy; 2026 ChoiYoungJune</span>  Powered by <a href="https://hexo.io/" target="_blank" rel="noopener">Hexo</a> &amp; <a href="https://github.com/ppoffice/hexo-theme-icarus" target="_blank" rel="noopener">Icarus</a></p><p class="is-size-7">© 2025 ChoiYoungJune</p></div><div class="level-end"><div class="field has-addons"><p class="control"><a class="button is-transparent is-large" target="_blank" rel="noopener" title="GitHub" href="https://github.com/recoderbin" aria-label="GitHub"><i class="fab fa-github" aria-hidden="true"></i></a></p></div></div></div></div></footer><script src="https://cdn.jsdelivr.net/npm/jquery@3.7.1/dist/jquery.min.js"></script><script src="https://cdn.jsdelivr.net/npm/clipboard@2.0.11/dist/clipboard.min.js" defer></script><script>(function installGallery(window) {
+  if (window.HexoGallery) return;
+  const document = window.document;
+  const requests = new Map();
+  const layouts = new Map();
+  const lightboxes = new Map();
+  function destroyLightbox(container) {
+    const state = lightboxes.get(container);
+    if (!state) return;
+    container.removeEventListener('click', state.click);
+    // The SDK removes its container through parentNode, even after a host replaced the body.
+    const dialog = state.instance.$container && state.instance.$container.get();
+    if (dialog && !dialog.parentNode) {
+      dialog.style.display = 'none';
+      document.body.appendChild(dialog);
+    }
+    if (state.instance.lgOpened) {
+      state.instance.settings.startAnimationDuration = 0;
+      state.instance.settings.backdropDuration = 0;
+    }
+    state.instance.destroy();
+    lightboxes.delete(container);
+  }
+  function lightbox(container, enabled) {
+    if (!enabled) {
+      destroyLightbox(container);
+      return;
+    }
+    if (typeof window.lightGallery !== 'function') return;
+    const plugins = (window.HexoGallery.lightGalleryPlugins || []).map(name => window[name]);
+    if (plugins.some(plugin => typeof plugin !== 'function')) return;
+    const items = Array.from(container.querySelectorAll('a.gallery-item[href]'));
+    if (!items.length) {
+      destroyLightbox(container);
+      return;
+    }
+    const elements = items.map(link => {
+      const image = link.querySelector('img');
+      const caption = document.createElement('span');
+      caption.textContent = image ? image.alt : '';
+      return {
+        src: link.href,
+        thumb: image ? image.currentSrc || image.src : link.href,
+        subHtml: caption.innerHTML,
+        alt: caption.innerHTML.replace(/"/g, '&quot;')
+      };
+    });
+    const signature = JSON.stringify(elements);
+    let state = lightboxes.get(container);
+    if (state) {
+      if (!sameItems(state.items, items) || state.signature !== signature) {
+        if (state.instance.lgOpened) {
+          state.instance.updateSlides(elements, Math.min(state.instance.index, elements.length - 1));
+        } else {
+          state.instance.refresh(elements);
+        }
+        state.items = items;
+        state.signature = signature;
+      }
+      return;
+    }
+    const instance = window.lightGallery(container, {
+      dynamic: true,
+      dynamicEl: elements,
+      plugins
+    });
+    state = {
+      instance,
+      items,
+      signature,
+      click: null
+    };
+    state.click = event => {
+      if (event.defaultPrevented || event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+      const link = event.target.closest('a.gallery-item');
+      const index = state.items.indexOf(link);
+      if (index < 0) return;
+      event.preventDefault();
+      instance.openGallery(index, link);
+    };
+    container.addEventListener('click', state.click);
+    lightboxes.set(container, state);
+  }
+  function sameItems(items, current) {
+    return items.length === current.length && Array.from(items).every((item, i) => item === current[i]);
+  }
+  function enhance(container) {
+    container.querySelectorAll('img:not(.not-gallery-item)').forEach(image => {
+      // Third-party SDK icons are controls, not article images. Script-load retries also
+      // scan icons inserted after the article's initial enhancement.
+      if (image.closest('a, .sharethis-inline-share-buttons, .a2a_kit, [data-share-provider]')) return;
+      const link = document.createElement('a');
+      link.className = 'gallery-item';
+      const src = image.getAttribute('src');
+      if (src !== null) link.setAttribute('href', src);
+      image.parentNode.insertBefore(link, image);
+      link.appendChild(image);
+      if (image.alt) {
+        const caption = document.createElement('p');
+        caption.className = 'has-text-centered is-size-6 caption';
+        caption.textContent = image.alt;
+        link.appendChild(caption);
+      }
+    });
+  }
+  function apply(root, options) {
+    const containers = root === document ? root.querySelectorAll('.article') : [root];
+    containers.forEach(enhance);
+    // Do not capture an incomplete article while HTML is still being parsed.
+    if (document.readyState === 'loading') return;
+    containers.forEach(container => lightbox(container, options.lightGallery));
+    if (options.justifiedGallery && typeof window.JustifiedGallery === 'function') {
+      const galleries = Array.from(root.querySelectorAll('.justified-gallery'));
+      if (root !== document && root.matches('.justified-gallery')) galleries.unshift(root);
+      galleries.forEach(gallery => {
+        const paragraphs = new Set(Array.from(gallery.querySelectorAll(':scope > p > .gallery-item'), link => link.parentNode));
+        paragraphs.forEach(paragraph => {
+          paragraph.replaceWith(...paragraph.childNodes);
+        });
+        gallery.querySelectorAll(':scope > .gallery-item > .caption').forEach(caption => {
+          caption.classList.add('jg-caption');
+        });
+        let state = layouts.get(gallery);
+        const items = () => Array.from(gallery.children).filter(item => !item.classList.contains('jg-spinner') && (item.matches(state.instance.settings.selector) || item.matches('div')));
+        if (state) {
+          if (sameItems(state.items, items())) return;
+          // init refreshes entries but starts another width watcher; stop and rewind first.
+          state.instance.widthWatcher.stop();
+          state.instance.stopImgAnalyzerStarter();
+          state.instance.rewind();
+        } else {
+          // The SDK reuses .jg-caption and safely creates captions for pre-existing links.
+          state = {
+            instance: new window.JustifiedGallery(gallery)
+          };
+          layouts.set(gallery, state);
+        }
+        state.instance.init();
+        state.items = items();
+      });
+    }
+  }
+  function prune() {
+    layouts.forEach((state, gallery) => {
+      if (!gallery.isConnected) destroyLayout(gallery);
+    });
+    lightboxes.forEach((state, container) => {
+      if (!container.isConnected) destroyLightbox(container);
+    });
+    requests.forEach((options, root) => {
+      if (root !== document && !root.isConnected) requests.delete(root);
+    });
+  }
+  function destroyLayout(gallery) {
+    const {
+      instance
+    } = layouts.get(gallery);
+    // The SDK's destroy does not stop an active loading spinner.
+    instance.stopLoadingSpinnerAnimation();
+    instance.destroy();
+    layouts.delete(gallery);
+  }
+  function retry() {
+    prune();
+    requests.forEach((options, root) => apply(root, options));
+  }
+  window.HexoGallery = {
+    /**
+     * Enhance images in a content container, optionally initializing the two Gallery SDKs.
+     * Repeated calls reuse existing wrappers, captions and plugin instances. Missing SDKs can be
+     * retried by calling init again; DOM ready, window load and subsequent script loads also retry
+     * connected containers with their latest options. SDK initialization waits for DOM readiness.
+     * Changed item collections refresh their existing SDK instance. Disabling the lightbox destroys
+     * it; the independently managed layout plugin is unchanged.
+     * @param {Document|Element} [root=document] Content container; document targets .article images
+     *     and lightboxes, and all .justified-gallery elements.
+     * @param {Object} [options={}] SDK opt-ins; omitted flags disable plugin initialization.
+     * @param {boolean} [options.lightGallery=false] Initialize lightGallery when available.
+     * @param {boolean} [options.justifiedGallery=false] Initialize justifiedGallery when available.
+     */
+    init: function (root, options) {
+      root = root || document;
+      options = options || {};
+      const enabled = {
+        lightGallery: options.lightGallery === true,
+        justifiedGallery: options.justifiedGallery === true
+      };
+      prune();
+      requests.set(root, enabled);
+      apply(root, enabled);
+    },
+    /** Destroy lightboxes, layouts and pending retries before content is replaced (e.g. PJAX). */
+    destroy: function (root) {
+      root = root || document;
+      lightboxes.forEach((state, container) => {
+        if (root === document || root === container || root.contains(container)) destroyLightbox(container);
+      });
+      layouts.forEach((state, gallery) => {
+        if (root === document || root === gallery || root.contains(gallery)) destroyLayout(gallery);
+      });
+      requests.forEach((options, target) => {
+        if (root === document || root === target || root.contains(target)) requests.delete(target);
+      });
+    }
+  };
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', retry, {
+      once: true
+    });
+  }
+  if (document.readyState !== 'complete') window.addEventListener('load', retry, {
+    once: true
+  });
+  document.addEventListener('hexo:gallery:ready', retry);
+  // Deferred scripts may arrive after init, including on the first enabled page reached by PJAX.
+  // Retry the latest requests, rather than capturing a previous page's enabled configuration.
+  document.addEventListener('load', event => {
+    if (event.target.tagName === 'SCRIPT') retry();
+  }, true);
+})(window);</script><script data-pjax>var IcarusThemeSettings = {"gallery":true,"article":{"highlight":{"clipboard":true,"fold":"unfolded","fold_preview":0}},"i18n":{"copy":"복사","copied":"복사됨!"}};
+if (document.readyState !== 'loading') {
+    window.HexoGallery.init(document, {
+        lightGallery: IcarusThemeSettings.gallery,
+        justifiedGallery: IcarusThemeSettings.gallery
+    });
+}</script><script data-pjax src="/js/column.js"></script><script src="/js/navbar.js" defer></script><script src="/js/github-calendar.js" defer></script><script src="/js/pjax-page.js"></script><script src="/js/pjax-prefetch.js"></script><script src="/js/animation.js" onerror="document.documentElement.classList.remove(&#039;is-animating&#039;)"></script><button type="button" id="back-to-top" title="맨 위로" aria-label="맨 위로"><i class="fas fa-chevron-up" aria-hidden="true"></i></button><script data-pjax src="/js/back_to_top.js" defer></script><!--!--><!--!--><!--!--><script>(function () {
+    var urls = ["https://cdn.jsdelivr.net/npm/cookieconsent@3.1.1/build/cookieconsent.min.js"];
+    var attrs = {};
+    function run() {
+      
+      if (!window.hexoComponentCookieConsentPopup) {
+      window.hexoComponentCookieConsentPopup = true;
+      window.cookieconsent.initialise({
+        type: "info",
+        theme: "edgeless",
+        static: false,
+        position: "bottom-left",
+        
+        content: {
+          message: "이 웹 사이트는 귀하의 경험을 향상시키기 위해 Cookie를 사용합니다.",
+          dismiss: "무시",
+          allow: "허용",
+          deny: "거부",
+          link: "더 알아보기",
+          policy: "Cookie 정책",
+          href: "https://www.cookiesandyou.com/",
+        },
+        palette: {
+          popup: {
+            background: "#edeff5",
+            text: "#838391"
+          },
+          button: {
+            background: "#4b81e8"
+          },
+        },
+      }, function (popup) {
+        window.hexoComponentCookieConsentPopup = popup;
+        
+      });
+      }
+    }
+    function load(i) {
+      if (i >= urls.length) {
+        run();
+        return;
+      }
+      var script = null;
+      for (var j = 0; j < document.scripts.length; j++) {
+        if (document.scripts[j].getAttribute('src') === urls[i]) {
+          script = document.scripts[j];
+          break;
+        }
+      }
+      if (script && script.getAttribute('data-loaded') !== 'false') {
+        load(i + 1);
+        return;
+      }
+      if (!script) {
+        script = document.createElement('script');
+        script.src = urls[i];
+        script.async = true;
+        script.setAttribute('data-loaded', 'false');
+        for (var name in attrs) {
+          script.setAttribute(name, attrs[name]);
+        }
+        script.addEventListener('load', function () {
+          this.setAttribute('data-loaded', 'true');
+        });
+        // Remove a script that fails to load, so that the next run, e.g., after a PJAX page switch,
+        // adds it again instead of waiting for it
+        script.addEventListener('error', function () {
+          this.remove();
+        });
+        document.head.appendChild(script);
+      }
+      script.addEventListener('load', function () {
+        load(i + 1);
+      });
+    }
+    load(0);
+  })();</script><script src="https://cdn.jsdelivr.net/npm/lightgallery@3.0.0/lightgallery.min.js" defer></script><script src="https://cdn.jsdelivr.net/npm/lightgallery@3.0.0/plugins/zoom/lg-zoom.min.js" defer></script><script src="https://cdn.jsdelivr.net/npm/lightgallery@3.0.0/plugins/thumbnail/lg-thumbnail.min.js" defer></script><script src="https://cdn.jsdelivr.net/npm/lightgallery@3.0.0/plugins/fullscreen/lg-fullscreen.min.js" defer></script><script>(function installGallery(window) {
+  if (window.HexoGallery) return;
+  const document = window.document;
+  const requests = new Map();
+  const layouts = new Map();
+  const lightboxes = new Map();
+  function destroyLightbox(container) {
+    const state = lightboxes.get(container);
+    if (!state) return;
+    container.removeEventListener('click', state.click);
+    // The SDK removes its container through parentNode, even after a host replaced the body.
+    const dialog = state.instance.$container && state.instance.$container.get();
+    if (dialog && !dialog.parentNode) {
+      dialog.style.display = 'none';
+      document.body.appendChild(dialog);
+    }
+    if (state.instance.lgOpened) {
+      state.instance.settings.startAnimationDuration = 0;
+      state.instance.settings.backdropDuration = 0;
+    }
+    state.instance.destroy();
+    lightboxes.delete(container);
+  }
+  function lightbox(container, enabled) {
+    if (!enabled) {
+      destroyLightbox(container);
+      return;
+    }
+    if (typeof window.lightGallery !== 'function') return;
+    const plugins = (window.HexoGallery.lightGalleryPlugins || []).map(name => window[name]);
+    if (plugins.some(plugin => typeof plugin !== 'function')) return;
+    const items = Array.from(container.querySelectorAll('a.gallery-item[href]'));
+    if (!items.length) {
+      destroyLightbox(container);
+      return;
+    }
+    const elements = items.map(link => {
+      const image = link.querySelector('img');
+      const caption = document.createElement('span');
+      caption.textContent = image ? image.alt : '';
+      return {
+        src: link.href,
+        thumb: image ? image.currentSrc || image.src : link.href,
+        subHtml: caption.innerHTML,
+        alt: caption.innerHTML.replace(/"/g, '&quot;')
+      };
+    });
+    const signature = JSON.stringify(elements);
+    let state = lightboxes.get(container);
+    if (state) {
+      if (!sameItems(state.items, items) || state.signature !== signature) {
+        if (state.instance.lgOpened) {
+          state.instance.updateSlides(elements, Math.min(state.instance.index, elements.length - 1));
+        } else {
+          state.instance.refresh(elements);
+        }
+        state.items = items;
+        state.signature = signature;
+      }
+      return;
+    }
+    const instance = window.lightGallery(container, {
+      dynamic: true,
+      dynamicEl: elements,
+      plugins
+    });
+    state = {
+      instance,
+      items,
+      signature,
+      click: null
+    };
+    state.click = event => {
+      if (event.defaultPrevented || event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+      const link = event.target.closest('a.gallery-item');
+      const index = state.items.indexOf(link);
+      if (index < 0) return;
+      event.preventDefault();
+      instance.openGallery(index, link);
+    };
+    container.addEventListener('click', state.click);
+    lightboxes.set(container, state);
+  }
+  function sameItems(items, current) {
+    return items.length === current.length && Array.from(items).every((item, i) => item === current[i]);
+  }
+  function enhance(container) {
+    container.querySelectorAll('img:not(.not-gallery-item)').forEach(image => {
+      // Third-party SDK icons are controls, not article images. Script-load retries also
+      // scan icons inserted after the article's initial enhancement.
+      if (image.closest('a, .sharethis-inline-share-buttons, .a2a_kit, [data-share-provider]')) return;
+      const link = document.createElement('a');
+      link.className = 'gallery-item';
+      const src = image.getAttribute('src');
+      if (src !== null) link.setAttribute('href', src);
+      image.parentNode.insertBefore(link, image);
+      link.appendChild(image);
+      if (image.alt) {
+        const caption = document.createElement('p');
+        caption.className = 'has-text-centered is-size-6 caption';
+        caption.textContent = image.alt;
+        link.appendChild(caption);
+      }
+    });
+  }
+  function apply(root, options) {
+    const containers = root === document ? root.querySelectorAll('.article') : [root];
+    containers.forEach(enhance);
+    // Do not capture an incomplete article while HTML is still being parsed.
+    if (document.readyState === 'loading') return;
+    containers.forEach(container => lightbox(container, options.lightGallery));
+    if (options.justifiedGallery && typeof window.JustifiedGallery === 'function') {
+      const galleries = Array.from(root.querySelectorAll('.justified-gallery'));
+      if (root !== document && root.matches('.justified-gallery')) galleries.unshift(root);
+      galleries.forEach(gallery => {
+        const paragraphs = new Set(Array.from(gallery.querySelectorAll(':scope > p > .gallery-item'), link => link.parentNode));
+        paragraphs.forEach(paragraph => {
+          paragraph.replaceWith(...paragraph.childNodes);
+        });
+        gallery.querySelectorAll(':scope > .gallery-item > .caption').forEach(caption => {
+          caption.classList.add('jg-caption');
+        });
+        let state = layouts.get(gallery);
+        const items = () => Array.from(gallery.children).filter(item => !item.classList.contains('jg-spinner') && (item.matches(state.instance.settings.selector) || item.matches('div')));
+        if (state) {
+          if (sameItems(state.items, items())) return;
+          // init refreshes entries but starts another width watcher; stop and rewind first.
+          state.instance.widthWatcher.stop();
+          state.instance.stopImgAnalyzerStarter();
+          state.instance.rewind();
+        } else {
+          // The SDK reuses .jg-caption and safely creates captions for pre-existing links.
+          state = {
+            instance: new window.JustifiedGallery(gallery)
+          };
+          layouts.set(gallery, state);
+        }
+        state.instance.init();
+        state.items = items();
+      });
+    }
+  }
+  function prune() {
+    layouts.forEach((state, gallery) => {
+      if (!gallery.isConnected) destroyLayout(gallery);
+    });
+    lightboxes.forEach((state, container) => {
+      if (!container.isConnected) destroyLightbox(container);
+    });
+    requests.forEach((options, root) => {
+      if (root !== document && !root.isConnected) requests.delete(root);
+    });
+  }
+  function destroyLayout(gallery) {
+    const {
+      instance
+    } = layouts.get(gallery);
+    // The SDK's destroy does not stop an active loading spinner.
+    instance.stopLoadingSpinnerAnimation();
+    instance.destroy();
+    layouts.delete(gallery);
+  }
+  function retry() {
+    prune();
+    requests.forEach((options, root) => apply(root, options));
+  }
+  window.HexoGallery = {
+    /**
+     * Enhance images in a content container, optionally initializing the two Gallery SDKs.
+     * Repeated calls reuse existing wrappers, captions and plugin instances. Missing SDKs can be
+     * retried by calling init again; DOM ready, window load and subsequent script loads also retry
+     * connected containers with their latest options. SDK initialization waits for DOM readiness.
+     * Changed item collections refresh their existing SDK instance. Disabling the lightbox destroys
+     * it; the independently managed layout plugin is unchanged.
+     * @param {Document|Element} [root=document] Content container; document targets .article images
+     *     and lightboxes, and all .justified-gallery elements.
+     * @param {Object} [options={}] SDK opt-ins; omitted flags disable plugin initialization.
+     * @param {boolean} [options.lightGallery=false] Initialize lightGallery when available.
+     * @param {boolean} [options.justifiedGallery=false] Initialize justifiedGallery when available.
+     */
+    init: function (root, options) {
+      root = root || document;
+      options = options || {};
+      const enabled = {
+        lightGallery: options.lightGallery === true,
+        justifiedGallery: options.justifiedGallery === true
+      };
+      prune();
+      requests.set(root, enabled);
+      apply(root, enabled);
+    },
+    /** Destroy lightboxes, layouts and pending retries before content is replaced (e.g. PJAX). */
+    destroy: function (root) {
+      root = root || document;
+      lightboxes.forEach((state, container) => {
+        if (root === document || root === container || root.contains(container)) destroyLightbox(container);
+      });
+      layouts.forEach((state, gallery) => {
+        if (root === document || root === gallery || root.contains(gallery)) destroyLayout(gallery);
+      });
+      requests.forEach((options, target) => {
+        if (root === document || root === target || root.contains(target)) requests.delete(target);
+      });
+    }
+  };
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', retry, {
+      once: true
+    });
+  }
+  if (document.readyState !== 'complete') window.addEventListener('load', retry, {
+    once: true
+  });
+  document.addEventListener('hexo:gallery:ready', retry);
+  // Deferred scripts may arrive after init, including on the first enabled page reached by PJAX.
+  // Retry the latest requests, rather than capturing a previous page's enabled configuration.
+  document.addEventListener('load', event => {
+    if (event.target.tagName === 'SCRIPT') retry();
+  }, true);
+})(window);
+window.HexoGallery.lightGalleryPlugins = ["lgZoom","lgThumbnail","lgFullscreen"];
+window.HexoGallery.init(document, {
+        lightGallery: true,
+        justifiedGallery: true
+    });</script><script type="module">import { JustifiedGallery } from "https://cdn.jsdelivr.net/npm/justified-gallery@4.0.2/dist/justified-gallery.js";
+window.JustifiedGallery = JustifiedGallery;
+document.dispatchEvent(new Event('hexo:gallery:ready'));</script><!--!--><!--!--><!--!--><script src="/js/pjax-core.js"></script><script src="/js/pjax.js"></script><!--!--><!--!--><!--!--><!--!--><script data-pjax src="/js/main.js" defer></script><div class="searchbox"><div class="searchbox-container"><div class="searchbox-header"><div class="searchbox-input-container"><input class="searchbox-input" type="text" placeholder="입력 하세요..."></div><a class="searchbox-close" href="javascript:;">×</a></div><div class="searchbox-body"></div></div></div><script data-pjax>(function installSearchbox(window) {
+  if (window.loadSearchbox) return;
+  const document = window.document;
+  let current;
+  window.loadSearchbox = function ($main, options) {
+    const $ = window.jQuery;
+    options = options || {};
+    // Preserve focus state only when replacing the controller for the same open DOM element.
+    let opener = current ? current.destroy($main[0]) : null;
+    let touch = false;
+    const $document = $(document);
+    const namespace = '.hexoSearchbox';
+    const controller = {
+      isCurrent: function () {
+        return current === controller && document.contains($main[0]);
+      },
+      destroy: function (nextMain) {
+        if (current !== controller) return null;
+        const nextOpener = nextMain === $main[0] && $main.hasClass('show') ? opener : null;
+        $document.off(namespace);
+        opener = null;
+        current = null;
+        if (options.onDestroy) options.onDestroy();
+        return nextOpener;
+      }
+    };
+    current = controller;
+    function open() {
+      if (!controller.isCurrent()) return;
+      if (!$main.hasClass('show')) {
+        opener = document.activeElement;
+        $main.addClass('show');
+      }
+      $main.find('.searchbox-input').focus();
+    }
+    function close(restoreFocus) {
+      $main.removeClass('show');
+      if (restoreFocus !== false && opener && document.contains(opener)) opener.focus();
+      opener = null;
+    }
+    function isSearchShortcut(e) {
+      if (e.altKey) return false;
+      if (e.ctrlKey || e.metaKey) {
+        return !e.shiftKey && typeof e.key === 'string' && e.key.toLowerCase() === 'k';
+      }
+      // e.key already accounts for the keyboard layout (including Shift).
+      const target = e.target;
+      const typing = target.isContentEditable || /^(input|textarea|select)$/i.test(target.tagName);
+      return e.key === '/' && !typing;
+    }
+    $document.on('click' + namespace, '.navbar-main .search', open).on('click' + namespace + (options.touch ? ' touchend' + namespace : ''), '.searchbox-close, .searchbox .searchbox-mask', e => {
+      if (!controller.isCurrent()) return;
+      if (e.type !== 'click' && !touch) return;
+      if (options.touch) {
+        $('.navbar-main').css('pointer-events', 'none');
+        setTimeout(() => {
+          $('.navbar-main').css('pointer-events', 'auto');
+        }, 400);
+      }
+      close();
+      touch = false;
+    }).on('focusin' + namespace, e => {
+      if (controller.isCurrent() && $main.hasClass('show') && !$main[0].contains(e.target)) {
+        close(false);
+      }
+    }).on('keydown' + namespace, e => {
+      if (!controller.isCurrent()) return;
+      if (isSearchShortcut(e)) {
+        e.preventDefault();
+        open();
+        return;
+      }
+      if (!$main.hasClass('show')) return;
+      if (e.keyCode === 27) close();else if (options.onKeyDown) options.onKeyDown(e);
+    }).on('touchstart' + namespace, () => {
+      touch = true;
+    }).on('touchmove' + namespace, () => {
+      touch = false;
+    });
+    return controller;
+  };
+})(window);
+window.searchInsight = (function createInsightSearch() {
+  const content = {
+    fields: ['title', 'text'],
+    weights: [3, 1]
+  };
+  const taxonomy = {
+    fields: ['name', 'slug'],
+    weights: [1, 1]
+  };
+  const sections = {
+    posts: content,
+    pages: content,
+    categories: taxonomy,
+    tags: taxonomy
+  };
+  function parseKeywords(query) {
+    return query.split(' ').filter(keyword => {
+      return !!keyword;
+    }).map(keyword => {
+      return keyword.toLowerCase();
+    });
+  }
+
+  // Every keyword must occur in at least one own field; keywords may span different fields.
+  function filter(keywords, obj, fields) {
+    const containKeywords = keywords.filter(keyword => {
+      const containFields = fields.filter(field => {
+        if (!Object.prototype.hasOwnProperty.call(obj, field)) {
+          return false;
+        }
+        if (obj[field].toLowerCase().indexOf(keyword) > -1) {
+          return true;
+        }
+        return false;
+      });
+      if (containFields.length > 0) {
+        return true;
+      }
+      return false;
+    });
+    return containKeywords.length === keywords.length;
+  }
+
+  // Count non-overlapping occurrences of a literal lowercase keyword, not a regular expression.
+  function countMatches(text, keyword) {
+    let count = 0;
+    for (let i = text.indexOf(keyword); i !== -1; i = text.indexOf(keyword, i + keyword.length)) {
+      count++;
+    }
+    return count;
+  }
+  function weight(keywords, obj, fields, weights) {
+    let value = 0;
+    keywords.forEach(keyword => {
+      fields.forEach((field, index) => {
+        if (Object.prototype.hasOwnProperty.call(obj, field)) {
+          value += countMatches(obj[field].toLowerCase(), keyword) * weights[index];
+        }
+      });
+    });
+    return value;
+  }
+
+  // Weigh each matching item once. Equal weights retain the input order, including an empty query.
+  function topItems(items, keywords, config) {
+    return items.filter(item => {
+      return filter(keywords, item, config.fields);
+    }).map(item => {
+      return {
+        item,
+        weight: weight(keywords, item, config.fields, config.weights)
+      };
+    }).sort((a, b) => {
+      return b.weight - a.weight;
+    }).slice(0, 5).map(result => {
+      return result.item;
+    });
+  }
+  return function search(json, query) {
+    const keywords = parseKeywords(query);
+    const results = {};
+    Object.keys(sections).forEach(section => {
+      results[section] = topItems(json[section], keywords, sections[section]);
+    });
+    return {
+      keywords,
+      results
+    };
+  };
+})();</script><script data-pjax src="/js/insight.js" defer></script><script data-pjax>function initInsight() {
+            loadInsight({"contentUrl":"/content.json"}, {"hint":"입력 하세요...","untitled":"(제목 없음)","posts":"포스트","pages":"페이지","categories":"카테고리","tags":"태그"});
+        }
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', initInsight, { once: true });
+        } else {
+            initInsight();
+        }</script></body></html>
