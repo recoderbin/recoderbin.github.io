@@ -12,13 +12,15 @@ body{font-family:'Apple SD Gothic Neo','Noto Sans KR',system-ui,sans-serif;
 button,select,input{font-family:inherit;font-size:inherit}
 
 /* ── TOP HEADER ── */
-.hdr{height:46px;background:#fff;border-bottom:1px solid #e3e7ef;
+.hdr{height:50px;background:#0f1f3d;border-bottom:1px solid #1e3560;
   display:flex;align-items:center;gap:10px;padding:0 14px;flex-shrink:0;
   position:relative;z-index:50}
 .hdr-logo{display:flex;align-items:center;gap:7px;font-size:14px;font-weight:700;
-  color:#1a2340;white-space:nowrap;margin-right:10px}
-.hdr-logo-icon{width:28px;height:28px;border-radius:6px;background:#1a2340;
+  color:#e2e8f4;white-space:nowrap;margin-right:10px}
+.hdr-logo-icon{width:28px;height:28px;border-radius:6px;background:#2563eb;
   color:#fff;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:900}
+.demo-label{background:#fbbf24;color:#1a1100;font-size:10px;font-weight:800;
+  padding:2px 7px;border-radius:3px;letter-spacing:.05em}
 .sev-pills{display:flex;align-items:center;gap:5px;flex-wrap:nowrap;overflow:hidden}
 .sev-pill{padding:2px 7px;border-radius:3px;font-size:11px;font-weight:700;
   cursor:pointer;white-space:nowrap;user-select:none;border:1px solid transparent;transition:opacity .15s}
@@ -48,12 +50,12 @@ button,select,input{font-family:inherit;font-size:inherit}
 
 /* ── TAB BAR ── */
 .tab-bar{display:flex;border-bottom:1px solid #e3e7ef;padding:0 14px;
-  flex-shrink:0;background:#fff}
-.tab-btn{padding:10px 16px;font-size:13px;font-weight:500;color:#6b7280;
+  flex-shrink:0;background:#f8faff;gap:4px}
+.tab-btn{padding:9px 16px;font-size:13px;font-weight:500;color:#6b7280;
   border:none;background:none;border-bottom:2px solid transparent;cursor:pointer;
-  transition:all .15s;margin-bottom:-1px}
-.tab-btn:hover{color:#1a2340}
-.tab-btn.active{color:#2563eb;border-bottom-color:#2563eb;font-weight:600}
+  transition:all .15s;margin-bottom:-1px;border-radius:6px 6px 0 0}
+.tab-btn:hover{color:#0f1f3d;background:#eef2ff}
+.tab-btn.active{color:#0f1f3d;border-bottom-color:#0f1f3d;font-weight:700;background:#fff}
 
 /* ── MAIN LAYOUT ── */
 .main-area{display:flex;flex:1;overflow:hidden}
@@ -222,6 +224,7 @@ table.log-tbl tbody tr.sev-alert td{background:#fef2f2}
   <div class="hdr-logo">
     <div class="hdr-logo-icon">SL</div>
     Syslog 뷰어
+    <span class="demo-label">DEMO</span>
   </div>
   <div class="sev-pills" id="sev-pills">
     <span class="sev-pill pill-all" onclick="filterBySev('')" title="전체">OOO 전체</span>
@@ -590,6 +593,8 @@ function filterDevices(){
 
 // ── DEVICE DETAIL ──
 function showDevDetail(name, sev){
+  // 장비 상세는 항상 장비 목록 탭 안에서 열림
+  switchTab('devs');
   document.getElementById('dev-list-wrap').style.display='none';
   document.getElementById('dev-detail-wrap').style.display='block';
   document.getElementById('detail-name').textContent = name;
@@ -608,14 +613,10 @@ function showDevDetail(name, sev){
       <td><div class="detail-msg-wrap"><div class="dm-en">${l.msg_en}</div><div class="dm-ko">${l.msg_ko}</div></div></td>
     </tr>`).join('') || '<tr><td colspan="4" style="text-align:center;color:#9ca3af;padding:20px">최근 로그 없음</td></tr>';
 
-  // Draw frequency chart
   drawFreqChart();
-
-  if(currentTab!=='devs') switchTab('devs');
 }
 
 function goToDevDetail(name){
-  switchTab('devs');
   showDevDetail(name, 'INFO');
 }
 

@@ -4,7 +4,6 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>NRO Admin Portal — eduroam.kr</title>
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;}
@@ -165,23 +164,6 @@ tbody tr:hover{background:#fafafa;}
 .page-btn.active{background:#4a90e2;color:#fff;border-color:#4a90e2;}
 .page-btn:hover:not(.active){background:#f3f4f6;}
 
-/* ---- KOREA MAP ---- */
-#korea-map{height:420px;border-radius:8px;z-index:1;}
-.map-summary{
-  margin-top:12px;padding:11px 16px;
-  background:#f0f7ff;border-radius:8px;
-  font-size:0.84rem;color:#1e40af;font-weight:500;
-  display:flex;align-items:center;gap:8px;
-}
-
-/* ---- SVG NETWORK ---- */
-.svg-wrap{width:100%;overflow-x:auto;}
-.network-note{
-  margin-top:14px;padding:11px 16px;background:#f0f7ff;
-  border-radius:8px;font-size:0.82rem;color:#1e40af;
-  display:flex;align-items:center;gap:8px;
-}
-
 /* ---- PROFILE ---- */
 .profile-grid{display:grid;grid-template-columns:270px 1fr;gap:18px;}
 .profile-card{
@@ -239,12 +221,6 @@ tbody tr:hover{background:#fafafa;}
     </div>
     <div class="nav-item" id="nav-logs" onclick="showPage('logs')">
       <i class="fa-solid fa-list-ul"></i> NRO 로그 조회
-    </div>
-    <div class="nav-item" id="nav-coverage-korea" onclick="showPage('coverage-korea')">
-      <i class="fa-solid fa-map-location-dot"></i> 대한민국 커버리지
-    </div>
-    <div class="nav-item" id="nav-map" onclick="showPage('map')">
-      <i class="fa-solid fa-earth-asia"></i> 지도
     </div>
     <div class="nav-item" id="nav-profile" onclick="showPage('profile')">
       <i class="fa-solid fa-user-shield"></i> 프로필
@@ -402,87 +378,8 @@ tbody tr:hover{background:#fafafa;}
     </div><!-- /page-logs -->
 
 
-    <!-- ======================================================
-         대한민국 커버리지
-         ====================================================== -->
-    <div class="page" id="page-coverage-korea">
-      <div class="page-title">대한민국 커버리지</div>
-      <div class="card" style="padding:16px;">
-        <div id="korea-map"></div>
-        <div class="map-summary">
-          <i class="fa-solid fa-circle-info"></i>
-          총 <strong>OOO</strong>개 기관이 eduroam 서비스를 운영 중입니다.
-          마커를 클릭하면 기관 정보를 확인할 수 있습니다.
-        </div>
-      </div>
-    </div><!-- /page-coverage-korea -->
 
 
-    <!-- ======================================================
-         지도 (글로벌)
-         ====================================================== -->
-    <div class="page" id="page-map">
-      <div class="page-title">글로벌 연결 지도</div>
-      <div class="card">
-        <div class="card-title"><i class="fa-solid fa-network-wired"></i>국제 eduroam 연동 현황</div>
-        <div class="svg-wrap">
-          <svg viewBox="0 0 820 500" width="100%" style="min-width:580px;font-family:'Segoe UI',system-ui,sans-serif;">
-
-            <!-- Connecting lines -->
-            <line x1="410" y1="248" x2="155" y2="85"  stroke="#c7d7f0" stroke-width="2" stroke-dasharray="7 4"/>
-            <line x1="410" y1="248" x2="665" y2="85"  stroke="#c7d7f0" stroke-width="2" stroke-dasharray="7 4"/>
-            <line x1="410" y1="248" x2="690" y2="285" stroke="#c7d7f0" stroke-width="2" stroke-dasharray="7 4"/>
-            <line x1="410" y1="248" x2="410" y2="435" stroke="#c7d7f0" stroke-width="2" stroke-dasharray="7 4"/>
-            <line x1="410" y1="248" x2="125" y2="310" stroke="#c7d7f0" stroke-width="2" stroke-dasharray="7 4"/>
-
-            <!-- Center: Korea NRO -->
-            <circle cx="410" cy="248" r="54" fill="#1a2340" stroke="#4a90e2" stroke-width="3"/>
-            <text x="410" y="241" text-anchor="middle" fill="#fff" font-size="13" font-weight="700">Korea</text>
-            <text x="410" y="259" text-anchor="middle" fill="#7eb8ff" font-size="11.5">NRO</text>
-
-            <!-- OOO (유럽) — top-left -->
-            <circle cx="155" cy="85"  r="40" fill="#fff" stroke="#4a90e2" stroke-width="2"/>
-            <text x="155" y="79"  text-anchor="middle" fill="#1e3a6e" font-size="12.5" font-weight="700">OOO</text>
-            <text x="155" y="96"  text-anchor="middle" fill="#6b7280" font-size="10.5">(유럽)</text>
-            <rect x="103" y="111" width="104" height="21" rx="10.5" fill="#d1fae5"/>
-            <text x="155" y="126" text-anchor="middle" fill="#065f46" font-size="10.5" font-weight="600">● 연결됨</text>
-
-            <!-- OOO (북미) — top-right -->
-            <circle cx="665" cy="85"  r="40" fill="#fff" stroke="#4a90e2" stroke-width="2"/>
-            <text x="665" y="79"  text-anchor="middle" fill="#1e3a6e" font-size="12.5" font-weight="700">OOO</text>
-            <text x="665" y="96"  text-anchor="middle" fill="#6b7280" font-size="10.5">(북미)</text>
-            <rect x="613" y="111" width="104" height="21" rx="10.5" fill="#d1fae5"/>
-            <text x="665" y="126" text-anchor="middle" fill="#065f46" font-size="10.5" font-weight="600">● 연결됨</text>
-
-            <!-- OOO (일본) — right -->
-            <circle cx="690" cy="285" r="40" fill="#fff" stroke="#4a90e2" stroke-width="2"/>
-            <text x="690" y="279" text-anchor="middle" fill="#1e3a6e" font-size="12.5" font-weight="700">OOO</text>
-            <text x="690" y="296" text-anchor="middle" fill="#6b7280" font-size="10.5">(일본)</text>
-            <rect x="638" y="311" width="104" height="21" rx="10.5" fill="#d1fae5"/>
-            <text x="690" y="326" text-anchor="middle" fill="#065f46" font-size="10.5" font-weight="600">● 연결됨</text>
-
-            <!-- OOO (아시아태평양) — bottom -->
-            <circle cx="410" cy="435" r="40" fill="#fff" stroke="#4a90e2" stroke-width="2"/>
-            <text x="410" y="429" text-anchor="middle" fill="#1e3a6e" font-size="12.5" font-weight="700">OOO</text>
-            <text x="410" y="446" text-anchor="middle" fill="#6b7280" font-size="9.5">(아시아태평양)</text>
-            <rect x="358" y="460" width="104" height="21" rx="10.5" fill="#d1fae5"/>
-            <text x="410" y="475" text-anchor="middle" fill="#065f46" font-size="10.5" font-weight="600">● 연결됨</text>
-
-            <!-- OOO (중국) — left -->
-            <circle cx="125" cy="310" r="40" fill="#fff" stroke="#4a90e2" stroke-width="2"/>
-            <text x="125" y="304" text-anchor="middle" fill="#1e3a6e" font-size="12.5" font-weight="700">OOO</text>
-            <text x="125" y="321" text-anchor="middle" fill="#6b7280" font-size="10.5">(중국)</text>
-            <rect x="73"  y="336" width="104" height="21" rx="10.5" fill="#d1fae5"/>
-            <text x="125" y="351" text-anchor="middle" fill="#065f46" font-size="10.5" font-weight="600">● 연결됨</text>
-
-          </svg>
-        </div>
-        <div class="network-note">
-          <i class="fa-solid fa-circle-info"></i>
-          eduroam NRO 간 국제 연동 현황입니다. 모든 피어 연결이 정상 운영 중입니다.
-        </div>
-      </div>
-    </div><!-- /page-map -->
 
 
     <!-- ======================================================
@@ -547,7 +444,6 @@ tbody tr:hover{background:#fafafa;}
   </div><!-- /content -->
 </div><!-- /main -->
 
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
 // ============================================================
 //  SPA Navigation
@@ -555,11 +451,8 @@ tbody tr:hover{background:#fafafa;}
 const PAGE_META = {
   'dashboard':      { label: '대시보드',         nav: 'nav-dashboard' },
   'logs':           { label: 'NRO 로그 조회',     nav: 'nav-logs' },
-  'coverage-korea': { label: '대한민국 커버리지', nav: 'nav-coverage-korea' },
-  'map':            { label: '지도',              nav: 'nav-map' },
   'profile':        { label: '프로필',            nav: 'nav-profile' },
 };
-let mapReady = false;
 
 function showPage(id) {
   document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
@@ -567,11 +460,6 @@ function showPage(id) {
   document.getElementById('page-' + id).classList.add('active');
   document.getElementById(PAGE_META[id].nav).classList.add('active');
   document.getElementById('bc-label').textContent = PAGE_META[id].label;
-
-  if (id === 'coverage-korea' && !mapReady) {
-    initKoreaMap();
-    mapReady = true;
-  }
 }
 
 // ============================================================
@@ -717,59 +605,6 @@ function dirBadge(d) {
   }
 })();
 
-// ============================================================
-//  Korea Leaflet map
-// ============================================================
-function initKoreaMap() {
-  const map = L.map('korea-map', { zoomControl: true }).setView([36.5, 127.8], 7);
-
-  L.tileLayer(
-    'https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png',
-    {
-      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/">CARTO</a>',
-      subdomains: 'abcd',
-      maxZoom: 19
-    }
-  ).addTo(map);
-
-  const locs = [
-    { ll:[37.5665,126.9780], name:'OOO대학교' },
-    { ll:[35.1796,129.0756], name:'OOO연구원' },
-    { ll:[36.3504,127.3845], name:'OOO대학교' },
-    { ll:[37.4563,126.7052], name:'OOO기관'   },
-    { ll:[35.8714,128.6014], name:'OOO대학교' },
-    { ll:[35.1595,126.8526], name:'OOO연구원' },
-    { ll:[37.2636,127.0286], name:'OOO대학교' },
-    { ll:[35.5384,129.3114], name:'OOO기관'   },
-    { ll:[37.4449,127.1388], name:'OOO연구원' },
-    { ll:[36.6424,127.4890], name:'OOO대학교' },
-    { ll:[35.8242,127.1480], name:'OOO기관'   },
-    { ll:[35.2278,128.6817], name:'OOO대학교' },
-    { ll:[36.0190,129.3435], name:'OOO연구원' },
-    { ll:[37.3422,127.9202], name:'OOO대학교' },
-    { ll:[37.8747,127.7342], name:'OOO기관'   },
-    { ll:[34.7604,127.6622], name:'OOO대학교' },
-    { ll:[36.5684,128.7294], name:'OOO연구원' },
-    { ll:[35.8562,129.2247], name:'OOO대학교' },
-    { ll:[35.9483,127.0169], name:'OOO기관'   },
-    { ll:[33.4996,126.5312], name:'OOO대학교' },
-  ];
-
-  locs.forEach(function(loc) {
-    L.circleMarker(loc.ll, {
-      radius: 8,
-      fillColor: '#4a90e2',
-      color: '#1a2340',
-      weight: 1.5,
-      opacity: 1,
-      fillOpacity: 0.75,
-    }).addTo(map).bindPopup(
-      '<strong>' + loc.name + '</strong>' +
-      '<br>eduroam 서비스 운영 중' +
-      '<br><span style="color:#059669;font-size:0.85rem;">&#9679; 정상</span>'
-    );
-  });
-}
 </script>
 </body>
 </html>
