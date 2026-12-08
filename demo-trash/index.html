@@ -1,0 +1,1308 @@
+<!doctype html>
+<html lang="ko" data-appearance-mode="auto" data-appearance="auto"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><script src="/js/appearance.js"></script><meta name="color-scheme" content="light dark"><meta><title>ChoiYoungJune</title><link rel="manifest" href="/manifest.json"><meta name="application-name" content="ChoiYoungJune"><meta name="msapplication-TileImage" content="/img/favicon.svg"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="ChoiYoungJune"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="description" content="쓰레기 무단투기 신고 시스템 — DEMO :root{ --bg:#F0F4F0; --surface:#fff; --border:#D4DDD4; --green:#1B6B45; --green-lt:#E8F5EE; --green-mid:#2D8A5A; --red:#C1121F; --red-lt:#FFE8E8; --amber:#D97706; --amber-lt:#FE"><meta property="og:type" content="website"><meta property="og:title" content="ChoiYoungJune"><meta property="og:url" content="https://recoderbin.github.io/demo-trash/"><meta property="og:site_name" content="ChoiYoungJune"><meta property="og:description" content="쓰레기 무단투기 신고 시스템 — DEMO :root{ --bg:#F0F4F0; --surface:#fff; --border:#D4DDD4; --green:#1B6B45; --green-lt:#E8F5EE; --green-mid:#2D8A5A; --red:#C1121F; --red-lt:#FFE8E8; --amber:#D97706; --amber-lt:#FE"><meta property="og:locale" content="ko_KR"><meta property="og:image" content="https://recoderbin.github.io/img/og_image.png"><meta property="article:published_time" content="2026-12-08T00:47:15.442Z"><meta property="article:modified_time" content="2026-12-08T00:47:15.439Z"><meta property="article:author" content="ChoiYoungJune"><meta property="article:tag" content="eduroam, FreeRADIUS, syslog, FastAPI, Docker, network"><meta property="twitter:card" content="summary"><meta property="twitter:image:src" content="https://recoderbin.github.io/img/og_image.png"><script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","mainEntityOfPage":{"@type":"WebPage","@id":"https://recoderbin.github.io/demo-trash/"},"headline":"ChoiYoungJune","image":["https://recoderbin.github.io/img/og_image.png"],"datePublished":"2026-12-08T00:47:15.442Z","dateModified":"2026-12-08T00:47:15.439Z","author":{"@type":"Person","name":"ChoiYoungJune"},"publisher":{"@type":"Organization","name":"ChoiYoungJune","logo":{"@type":"ImageObject","url":"https://recoderbin.github.io/img/logo.svg"}},"description":"쓰레기 무단투기 신고 시스템 — DEMO :root{ --bg:#F0F4F0; --surface:#fff; --border:#D4DDD4; --green:#1B6B45; --green-lt:#E8F5EE; --green-mid:#2D8A5A; --red:#C1121F; --red-lt:#FFE8E8; --amber:#D97706; --amber-lt:#FE"}</script><link rel="canonical" href="https://recoderbin.github.io/demo-trash/"><link rel="icon" href="/img/favicon.svg"><link rel="preconnect" href="https://use.fontawesome.com" crossorigin="anonymous"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous"><link rel="stylesheet" href="https://use.fontawesome.com/releases/v6.0.0/css/all.css"><link rel="stylesheet" href="/css/github-calendar.css"><link data-pjax rel="stylesheet" href="https://cdn.jsdelivr.net/npm/highlight.js@11.11.1/styles/atom-one-light.css" media="(prefers-color-scheme: light)"><link data-pjax rel="stylesheet" href="https://cdn.jsdelivr.net/npm/highlight.js@11.11.1/styles/atom-one-dark.css" media="(prefers-color-scheme: dark)"><script>window.IcarusAppearance.sync();</script><link data-variant rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Ubuntu:wght@400;600&amp;family=Source+Code+Pro&amp;display=swap"><link data-variant rel="stylesheet" href="/css/default.css"><script>if (!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)) {
+    document.documentElement.classList.add('is-animating');
+}</script><style>html.is-animating body>.footer,html.is-animating body>.navbar,html.is-animating body>.section{opacity:0}</style><!--!--><!--!--><!--!--><!--!--><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/cookieconsent@3.1.1/build/cookieconsent.min.css"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/lightgallery@3.0.0/css/lightgallery-bundle.min.css" data-pjax><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/justified-gallery@4.0.2/dist/assets/justified-gallery.css" data-pjax><!--!--><!--!--><!--!--><!--!--><style>.pace{-webkit-pointer-events:none;pointer-events:none;-webkit-user-select:none;-moz-user-select:none;user-select:none}.pace-inactive{display:none}.pace .pace-progress{background:#3273dc;position:fixed;z-index:2000;top:0;right:100%;width:100%;height:3px}</style><script>window.paceOptions = Object.assign({}, window.paceOptions, {
+      restartOnPushState: false,
+      restartOnRequestAfter: false
+    });
+    document.addEventListener('pjax:send', function () {
+      if (window.Pace) window.Pace.restart();
+    });</script><script src="https://cdn.jsdelivr.net/npm/pace-js@1.2.4/pace.min.js"></script><!--!--><!--!--><!--!--><!-- hexo injector head_end start --><script>
+  (function () {
+      function switchTab() {
+          if (!location.hash) {
+            return;
+          }
+
+          let hash = location.hash.substring(1);
+          try {
+            // Non-ASCII IDs are percent-encoded in the URL
+            hash = decodeURIComponent(hash);
+          } catch (e) {}
+          const id = '#' + CSS.escape(hash);
+          const $tabMenu = document.querySelector(`.tabs a[href="${id}"]`);
+          if (!$tabMenu) {
+            return;
+          }
+
+          const $tabMenuContainer = $tabMenu.parentElement.parentElement;
+          Array.from($tabMenuContainer.children).forEach($menu => $menu.classList.remove('is-active'));
+          Array.from($tabMenuContainer.querySelectorAll('a'))
+              .map($menu => document.getElementById($menu.getAttribute("href").substring(1)))
+              .forEach($content => $content.classList.add('is-hidden'));
+
+          if ($tabMenu) {
+              $tabMenu.parentElement.classList.add('is-active');
+          }
+          const $activeTab = document.querySelector(id);
+          if ($activeTab) {
+              $activeTab.classList.remove('is-hidden');
+          }
+      }
+      // The script is in <head>, so wait for the tabs to switch to the tab in the URL
+      if (document.readyState === 'loading') {
+          document.addEventListener('DOMContentLoaded', switchTab);
+      } else {
+          switchTab();
+      }
+      window.addEventListener('hashchange', switchTab, false);
+  })();
+  </script><!-- hexo injector head_end end --><meta name="generator" content="Hexo 8.1.2"></head><body class="is-2-column"><div id="browser-notice" data-pjax></div><nav class="navbar navbar-main"><div class="container navbar-container"><div class="navbar-brand justify-content-center"><a class="navbar-item navbar-logo" href="/"><picture><source srcset="/img/logo-dark.svg" media="(prefers-color-scheme: dark)"><img src="/img/logo.svg" alt="ChoiYoungJune" height="28"></picture></a></div><div class="navbar-menu"><button class="navbar-item navbar-toggle" type="button" title="메뉴" aria-label="메뉴" aria-expanded="false" aria-controls="navbar-main-menu"><i class="fas fa-bars" aria-hidden="true"></i></button><div class="navbar-start" id="navbar-main-menu"><a class="navbar-item" href="/">Home</a><a class="navbar-item" href="/archives">Archives</a><a class="navbar-item" href="/categories">Categories</a><a class="navbar-item" href="/tags">Tags</a><a class="navbar-item" href="/about">About</a></div><div class="navbar-end"><a class="navbar-item" target="_blank" rel="noopener" title="GitHub" href="https://github.com/recoderbin" aria-label="GitHub"><i class="fab fa-github" aria-hidden="true"></i></a><button class="navbar-item appearance-toggle" type="button" title="다크 모드 전환" aria-label="다크 모드 전환" aria-pressed="false"><i class="fas fa-adjust" aria-hidden="true"></i></button><button class="navbar-item search" type="button" title="검색" aria-label="검색"><i class="fas fa-search" aria-hidden="true"></i></button></div></div></div></nav><section class="section"><div class="container"><div class="columns"><div class="column order-2 column-main is-8-tablet is-8-desktop is-8-widescreen"><div class="card"><article class="card-content article" role="article"><div class="content"><!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>쓰레기 무단투기 신고 시스템 — DEMO</title>
+<style>
+:root{
+  --bg:#F0F4F0; --surface:#fff; --border:#D4DDD4;
+  --green:#1B6B45; --green-lt:#E8F5EE; --green-mid:#2D8A5A;
+  --red:#C1121F; --red-lt:#FFE8E8; --amber:#D97706; --amber-lt:#FEF3C7;
+  --text:#1A2820; --muted:#5A7265; --light:#9AB5A5;
+  --canvas-bg:#D6E8D6;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Apple SD Gothic Neo','Noto Sans KR',system-ui,sans-serif;
+  background:var(--bg);color:var(--text);min-height:100vh;
+  font-size:14px;line-height:1.5}
+
+/* ── HEADER ── */
+.hdr{background:var(--green);color:#fff;height:52px;display:flex;
+  align-items:center;padding:0 20px;gap:12px;position:sticky;top:0;z-index:50;
+  box-shadow:0 2px 8px rgba(0,0,0,.2)}
+.hdr-logo{display:flex;align-items:center;gap:8px;font-size:15px;font-weight:700}
+.hdr-badge{margin-left:auto;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.35);
+  border-radius:4px;padding:2px 9px;font-size:11px;font-weight:700;letter-spacing:.08em}
+
+/* ── LAYOUT ── */
+.wrap{max-width:1200px;margin:0 auto;padding:18px 16px 48px;
+  display:grid;grid-template-columns:1fr 340px;gap:16px;align-items:start}
+@media(max-width:900px){.wrap{grid-template-columns:1fr}}
+
+/* ── GAME PANEL ── */
+.game-panel{background:var(--surface);border:1.5px solid var(--border);
+  border-radius:12px;overflow:hidden}
+.game-topbar{padding:12px 16px;border-bottom:1px solid var(--border);
+  display:flex;align-items:center;justify-content:space-between;gap:10px}
+.game-topbar h2{font-size:14px;font-weight:700}
+.game-hint{font-size:12px;color:var(--muted)}
+#game-canvas{display:block;width:100%;height:auto;cursor:default;
+  background:var(--canvas-bg);border-bottom:1px solid var(--border)}
+.game-controls{padding:12px 16px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.g-btn{padding:8px 16px;border-radius:8px;font-size:13px;font-weight:600;
+  border:1.5px solid;cursor:pointer;font-family:inherit;transition:all .15s}
+.g-btn-trash{background:var(--green-lt);color:var(--green);border-color:var(--green);
+  opacity:.4;pointer-events:none}
+.g-btn-trash.enabled{opacity:1;pointer-events:auto}
+.g-btn-trash.enabled:hover{background:var(--green);color:#fff}
+.g-btn-illegal{background:var(--red-lt);color:var(--red);border-color:var(--red)}
+.g-btn-illegal:hover{background:var(--red);color:#fff}
+.arrow-hint{font-size:12px;color:var(--muted);margin-left:auto}
+
+/* ── GAME STATUS ── */
+.proximity-msg{padding:6px 16px;font-size:12px;font-weight:600;color:var(--green);
+  background:var(--green-lt);border-top:1px solid var(--border);min-height:28px;
+  display:flex;align-items:center;gap:5px}
+
+/* ── ADMIN PANEL ── */
+.admin-panel{display:flex;flex-direction:column;gap:12px}
+
+/* ── CARD ── */
+.card{background:var(--surface);border:1.5px solid var(--border);border-radius:12px;overflow:hidden}
+.card-head{padding:11px 15px;border-bottom:1px solid var(--border);
+  display:flex;align-items:center;justify-content:space-between;gap:8px}
+.card-head h3{font-size:13px;font-weight:700}
+.card-body{padding:14px 15px}
+
+/* ── CCTV ── */
+.cctv-wrap{position:relative;border-radius:8px;overflow:hidden;
+  background:#0a0e0a;aspect-ratio:4/3}
+.cctv-overlay{position:absolute;inset:0;display:flex;align-items:center;
+  justify-content:center;flex-direction:column;gap:8px}
+.cctv-label{position:absolute;top:8px;left:8px;font-size:9px;font-weight:700;
+  color:rgba(255,255,255,.65);letter-spacing:.1em;font-family:monospace}
+.cctv-rec{position:absolute;top:8px;right:8px;display:flex;align-items:center;gap:4px;
+  font-size:10px;color:#ff4444;font-weight:700;font-family:monospace}
+.cctv-dot{width:7px;height:7px;border-radius:50%;background:#ff4444;
+  animation:blink 1.2s ease-in-out infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.2}}
+.cctv-idle-text{color:rgba(255,255,255,.35);font-size:12px}
+#cctv-canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:fill}
+
+.alert-banner{display:none;margin-top:10px;padding:10px 13px;
+  border-radius:8px;background:var(--red-lt);border:1.5px solid var(--red);
+  color:var(--red);font-size:13px;font-weight:600;animation:shake .4s}
+.alert-banner.show{display:flex;align-items:center;gap:8px}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+
+/* ── FILL GAUGE ── */
+.fill-row{display:flex;align-items:center;gap:10px;margin-bottom:4px}
+.fill-label{font-size:13px;font-weight:600;flex:1}
+.fill-pct{font-size:20px;font-weight:800;font-variant-numeric:tabular-nums;
+  color:var(--green);min-width:52px;text-align:right}
+.fill-track{height:12px;background:var(--border);border-radius:6px;overflow:hidden}
+.fill-bar{height:100%;border-radius:6px;background:var(--green);
+  transition:width .6s cubic-bezier(.4,0,.2,1),background .4s}
+.fill-status{font-size:12px;color:var(--muted);margin-top:5px}
+
+/* ── EVENT LOG ── */
+.event-log{max-height:170px;overflow-y:auto;display:flex;flex-direction:column;gap:4px}
+.ev-item{display:flex;align-items:flex-start;gap:8px;padding:7px 10px;
+  border-radius:7px;background:var(--bg);font-size:12px;animation:fadeIn .3s}
+@keyframes fadeIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+.ev-icon{flex-shrink:0;font-size:14px}
+.ev-text{flex:1;line-height:1.4}
+.ev-time{flex-shrink:0;color:var(--light);font-variant-numeric:tabular-nums;
+  font-size:11px;margin-top:1px}
+.ev-item.alert{background:var(--red-lt)}
+
+/* ── KEYBOARD GUIDE ── */
+.key-guide{display:flex;gap:6px;flex-wrap:wrap}
+.key{display:inline-flex;align-items:center;justify-content:center;
+  min-width:26px;height:24px;padding:0 6px;border-radius:4px;
+  border:1.5px solid var(--border);background:var(--bg);font-size:12px;
+  font-weight:600;font-family:monospace;color:var(--muted)}
+</style>
+</head>
+<body>
+
+<header class="hdr">
+  <div class="hdr-logo">
+    <svg width="22" height="22" viewBox="0 0 22 22" fill="none"><rect width="22" height="22" rx="5" fill="rgba(255,255,255,.15)"/><rect x="6" y="4" width="10" height="13" rx="2" fill="#fff" opacity=".9"/><rect x="8" y="2" width="6" height="3" rx="1" fill="#a3d9b1"/><line x1="8.5" y1="8" x2="8.5" y2="14" stroke="#2D8A5A" stroke-width="1.5" stroke-linecap="round"/><line x1="11" y1="8" x2="11" y2="14" stroke="#2D8A5A" stroke-width="1.5" stroke-linecap="round"/><line x1="13.5" y1="8" x2="13.5" y2="14" stroke="#2D8A5A" stroke-width="1.5" stroke-linecap="round"/></svg>
+    쓰레기 무단투기 신고 시스템
+  </div>
+  <span class="hdr-badge">DEMO</span>
+</header>
+
+<div class="wrap">
+
+  <!-- ── GAME ── -->
+  <div class="game-panel">
+    <div class="game-topbar">
+      <h2>🗺 현장 시뮬레이션</h2>
+      <span class="game-hint">방향키로 사람을 이동시키세요</span>
+    </div>
+    <canvas id="game-canvas" width="720" height="420" tabindex="0" aria-label="쓰레기 무단투기 시뮬레이션 게임 화면"></canvas>
+    <div class="proximity-msg" id="proximity-msg"></div>
+    <div class="game-controls">
+      <button class="g-btn g-btn-trash" id="btn-throw" onclick="throwTrash()">🗑 쓰레기 버리기 (Space)</button>
+      <button class="g-btn g-btn-illegal" onclick="reportIllegal()">🚨 무단 투기 신고</button>
+      <span class="arrow-hint">↑ ↓ ← → 또는 WASD</span>
+    </div>
+  </div>
+
+  <!-- ── ADMIN ── -->
+  <div class="admin-panel">
+
+    <!-- CCTV -->
+    <div class="card">
+      <div class="card-head">
+        <h3>📹 CCTV 화면</h3>
+        <div class="cctv-rec"><div class="cctv-dot"></div>REC</div>
+      </div>
+      <div class="card-body">
+        <div class="cctv-wrap">
+          <canvas id="cctv-canvas"></canvas>
+          <div class="cctv-label">CAM-01 · 쓰레기 구역</div>
+          <div class="cctv-overlay" id="cctv-idle">
+            <div style="font-size:28px">📷</div>
+            <div class="cctv-idle-text">정상 감시 중</div>
+          </div>
+        </div>
+        <div class="alert-banner" id="cctv-alert">
+          🚨 무단 투기 의심 행위 감지! 관리자에게 알림 전송됨
+        </div>
+      </div>
+    </div>
+
+    <!-- FILL -->
+    <div class="card">
+      <div class="card-head"><h3>🗑 쓰레기통 현황</h3></div>
+      <div class="card-body">
+        <div class="fill-row">
+          <span class="fill-label">적재량</span>
+          <span class="fill-pct" id="fill-pct">0%</span>
+        </div>
+        <div class="fill-track"><div class="fill-bar" id="fill-bar" style="width:0%"></div></div>
+        <div class="fill-status" id="fill-status">빈 상태 — 여유 용량 충분</div>
+      </div>
+    </div>
+
+    <!-- EVENT LOG -->
+    <div class="card">
+      <div class="card-head"><h3>📋 최근 이벤트</h3></div>
+      <div class="card-body" style="padding:0">
+        <div class="event-log" id="event-log">
+          <div class="ev-item"><span class="ev-icon">🟢</span><span class="ev-text">시스템 시작 — 정상 감시 중</span><span class="ev-time">지금</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- KEY GUIDE -->
+    <div class="card">
+      <div class="card-head"><h3>🎮 조작 안내</h3></div>
+      <div class="card-body">
+        <div class="key-guide" style="margin-bottom:8px">
+          <span class="key">↑</span><span class="key">↓</span><span class="key">←</span><span class="key">→</span>
+          <span style="font-size:12px;color:var(--muted)">또는</span>
+          <span class="key">W</span><span class="key">A</span><span class="key">S</span><span class="key">D</span>
+          <span style="font-size:12px;color:var(--muted)">— 이동</span>
+        </div>
+        <div style="font-size:12px;color:var(--muted);line-height:1.8">
+          🗑 <strong>Space</strong> 또는 버튼 — 쓰레기 버리기<br>
+          🚨 <strong>무단투기 신고</strong> — 경보 발령<br>
+          <span style="color:var(--green)">●</span> 쓰레기통 근처에서 뚜껑이 자동으로 열립니다
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+// ── STATE ──────────────────────────────────────────────
+const canvas = document.getElementById('game-canvas');
+const ctx    = canvas.getContext('2d');
+const W = 720, H = 420;
+canvas.width = W; canvas.height = H;
+
+const BIN_X = 540, BIN_Y = 160, BIN_W = 60, BIN_H = 80;
+const PROX  = 85;
+
+const person = { x: 100, y: 220, w: 24, h: 40, speed: 3 };
+const keys   = {};
+let   fillPct = 0;
+let   binOpen = false;
+let   nearBin = false;
+let   alertShown = false;
+let   lastTime  = 0;
+
+// ── KEY HANDLING ──────────────────────────────────────
+window.addEventListener('keydown', e => {
+  keys[e.key] = true;
+  if (e.key === ' ' || e.key === 'Spacebar') { e.preventDefault(); throwTrash(); }
+  if (['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.key)) e.preventDefault();
+});
+window.addEventListener('keyup', e => { keys[e.key] = false; });
+canvas.addEventListener('click', () => canvas.focus());
+
+// ── HELPERS ───────────────────────────────────────────
+function dist(ax,ay,bx,by){ return Math.sqrt((ax-bx)**2+(ay-by)**2); }
+
+function addEvent(icon, text, alert=false) {
+  const log  = document.getElementById('event-log');
+  const now  = new Date().toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
+  const item = document.createElement('div');
+  item.className = 'ev-item' + (alert ? ' alert' : '');
+  item.innerHTML = `<span class="ev-icon">${icon}</span><span class="ev-text">${text}</span><span class="ev-time">${now}</span>`;
+  log.prepend(item);
+  while (log.children.length > 12) log.removeChild(log.lastChild);
+}
+
+function updateFill() {
+  const pctEl  = document.getElementById('fill-pct');
+  const barEl  = document.getElementById('fill-bar');
+  const statEl = document.getElementById('fill-status');
+  pctEl.textContent = fillPct + '%';
+  barEl.style.width = fillPct + '%';
+  if (fillPct < 40) {
+    barEl.style.background = 'var(--green)';
+    pctEl.style.color = 'var(--green)';
+    statEl.textContent = fillPct === 0 ? '빈 상태 — 여유 용량 충분' : `적재량 ${fillPct}% — 여유`;
+  } else if (fillPct < 75) {
+    barEl.style.background = 'var(--amber)';
+    pctEl.style.color = 'var(--amber)';
+    statEl.textContent = `적재량 ${fillPct}% — 주의`;
+  } else {
+    barEl.style.background = 'var(--red)';
+    pctEl.style.color = 'var(--red)';
+    statEl.textContent = `적재량 ${fillPct}% — 즉시 수거 필요!`;
+  }
+}
+
+// ── ACTIONS ───────────────────────────────────────────
+function throwTrash() {
+  if (!nearBin) return;
+  fillPct = Math.min(100, fillPct + 8);
+  updateFill();
+  addEvent('🗑', `쓰레기 투입 — 적재량 ${fillPct}%`);
+  drawCCTV('throw');
+}
+
+function reportIllegal() {
+  const alertEl = document.getElementById('cctv-alert');
+  alertEl.classList.add('show');
+  alertEl.classList.remove('show');
+  void alertEl.offsetWidth;
+  alertEl.classList.add('show');
+  document.getElementById('cctv-idle').style.display = 'none';
+  drawCCTV('illegal');
+  addEvent('🚨', '⚠ 무단 투기 의심 감지 — 관리자 알림 전송됨', true);
+  setTimeout(() => alertEl.classList.remove('show'), 6000);
+}
+
+// ── CCTV CANVAS ───────────────────────────────────────
+const cctvEl = document.getElementById('cctv-canvas');
+let   cctvMode = 'normal';
+
+function drawCCTV(mode) {
+  cctvMode = mode || cctvMode;
+  const W2 = cctvEl.parentElement.clientWidth;
+  const H2 = Math.round(W2 * 0.75);
+  cctvEl.width  = W2; cctvEl.height = H2;
+  const c = cctvEl.getContext('2d');
+
+  if (cctvMode === 'illegal') {
+    // Red alert overlay
+    const idleEl = document.getElementById('cctv-idle');
+    idleEl.style.display = 'none';
+    c.fillStyle = '#0a0e0a';
+    c.fillRect(0,0,W2,H2);
+    // Red scan lines
+    c.fillStyle = 'rgba(220,30,30,0.07)';
+    for (let y=0; y<H2; y+=4) { c.fillRect(0,y,W2,2); }
+    // Static noise
+    for (let i=0; i<800; i++) {
+      c.fillStyle = `rgba(255,80,80,${Math.random()*0.4})`;
+      c.fillRect(Math.random()*W2, Math.random()*H2, 2, 2);
+    }
+    // Warning text
+    c.fillStyle = '#ff3333';
+    c.font = `bold ${W2*0.055}px monospace`;
+    c.textAlign = 'center';
+    c.fillText('⚠ 무단투기 감지', W2/2, H2*0.4);
+    c.font = `${W2*0.03}px monospace`;
+    c.fillStyle = 'rgba(255,100,100,0.9)';
+    c.fillText('ALERT · CAM-01', W2/2, H2*0.55);
+    c.fillText(new Date().toLocaleTimeString('ko-KR'), W2/2, H2*0.68);
+    setTimeout(() => { cctvMode = 'normal'; drawCCTV(); }, 5000);
+  } else {
+    // Normal green-tinted monitoring view
+    document.getElementById('cctv-idle').style.display = '';
+    c.clearRect(0,0,W2,H2);
+  }
+}
+
+// ── PROXIMITY CHECK ───────────────────────────────────
+function checkProximity() {
+  const px = person.x + person.w/2;
+  const py = person.y + person.h/2;
+  const bx = BIN_X + BIN_W/2;
+  const by = BIN_Y + BIN_H/2;
+  nearBin = dist(px,py,bx,by) < PROX;
+  binOpen = nearBin;
+
+  const msgEl = document.getElementById('proximity-msg');
+  const btn   = document.getElementById('btn-throw');
+  if (nearBin) {
+    msgEl.textContent = '✅ 쓰레기통이 열렸습니다 — Space 또는 버튼으로 쓰레기를 버리세요';
+    btn.classList.add('enabled');
+  } else {
+    msgEl.textContent = nearBin ? '' : '← 쓰레기통에 가까이 이동하세요';
+    btn.classList.remove('enabled');
+  }
+}
+
+// ── DRAWING ───────────────────────────────────────────
+const GROUND_Y = H - 70;
+
+function drawScene() {
+  ctx.clearRect(0, 0, W, H);
+
+  // Sky / ground
+  ctx.fillStyle = '#C8DFC8';
+  ctx.fillRect(0, 0, W, GROUND_Y);
+
+  ctx.fillStyle = '#8BAF7E';
+  ctx.fillRect(0, GROUND_Y, W, H - GROUND_Y);
+
+  // Pavement strip
+  ctx.fillStyle = '#B0C8A8';
+  ctx.fillRect(0, GROUND_Y - 2, W, 60);
+
+  // Dashed road line
+  ctx.strokeStyle = 'rgba(255,255,255,.35)';
+  ctx.lineWidth = 2;
+  ctx.setLineDash([22, 14]);
+  ctx.beginPath();
+  ctx.moveTo(0, GROUND_Y + 29);
+  ctx.lineTo(W, GROUND_Y + 29);
+  ctx.stroke();
+  ctx.setLineDash([]);
+
+  // Trees (background)
+  [[60,GROUND_Y-10],[180,GROUND_Y-5],[360,GROUND_Y-15],[480,GROUND_Y-8],[650,GROUND_Y-12]].forEach(([tx,ty])=>{
+    ctx.fillStyle = '#5A8A5A';
+    ctx.beginPath();
+    ctx.arc(tx, ty-18, 22, 0, Math.PI*2);
+    ctx.fill();
+    ctx.fillStyle = '#3D6B3D';
+    ctx.fillRect(tx-4, ty-2, 8, 20);
+  });
+
+  // ── Trash bin ──
+  const bx = BIN_X, by = BIN_Y;
+  const bw = BIN_W, bh = BIN_H;
+
+  // Shadow
+  ctx.fillStyle = 'rgba(0,0,0,.12)';
+  ctx.beginPath();
+  ctx.ellipse(bx+bw/2, by+bh+6, bw*0.5, 6, 0, 0, Math.PI*2);
+  ctx.fill();
+
+  // Body
+  ctx.fillStyle = '#3A5A3A';
+  ctx.beginPath();
+  ctx.roundRect(bx, by+8, bw, bh-8, [0,0,6,6]);
+  ctx.fill();
+
+  // Rim detail
+  ctx.fillStyle = '#2A4A2A';
+  ctx.fillRect(bx, by+8, bw, 5);
+
+  // Recycle symbol
+  ctx.fillStyle = 'rgba(255,255,255,.25)';
+  ctx.font = '20px serif';
+  ctx.textAlign = 'center';
+  ctx.fillText('♻', bx+bw/2, by+bh/2+16);
+
+  // Fill level visual inside bin
+  if (fillPct > 0) {
+    const fillH = (bh-14) * (fillPct/100);
+    ctx.fillStyle = `rgba(${fillPct>75?'200,60,30':fillPct>40?'200,160,40':'60,160,80'},0.65)`;
+    ctx.beginPath();
+    ctx.roundRect(bx+3, by+8+bh-14-fillH, bw-6, fillH, [2,2,4,4]);
+    ctx.fill();
+  }
+
+  // Lid
+  if (binOpen) {
+    // Open lid (tilted back)
+    ctx.fillStyle = '#4A6E4A';
+    ctx.save();
+    ctx.translate(bx+bw/2, by+10);
+    ctx.rotate(-0.6);
+    ctx.fillRect(-bw/2-2, -6, bw+4, 10);
+    ctx.restore();
+    // Open glow
+    ctx.strokeStyle = 'rgba(70,200,120,.35)';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.roundRect(bx-3, by+5, bw+6, bh+2, 8);
+    ctx.stroke();
+  } else {
+    // Closed lid
+    ctx.fillStyle = '#4A6E4A';
+    ctx.beginPath();
+    ctx.roundRect(bx-3, by, bw+6, 12, [5,5,0,0]);
+    ctx.fill();
+    ctx.fillStyle = '#5A7E5A';
+    ctx.fillRect(bx+bw/2-5, by-4, 10, 8);
+  }
+
+  // ── Proximity ring ──
+  if (nearBin) {
+    ctx.strokeStyle = 'rgba(45,138,90,.4)';
+    ctx.lineWidth = 2;
+    ctx.setLineDash([6,4]);
+    ctx.beginPath();
+    ctx.arc(bx+bw/2, by+bh/2, PROX, 0, Math.PI*2);
+    ctx.stroke();
+    ctx.setLineDash([]);
+  }
+
+  // ── Person ──
+  const px = person.x, py = person.y;
+  const pw = person.w, ph = person.h;
+
+  // Shadow
+  ctx.fillStyle = 'rgba(0,0,0,.12)';
+  ctx.beginPath();
+  ctx.ellipse(px+pw/2, py+ph+4, pw*0.55, 5, 0, 0, Math.PI*2);
+  ctx.fill();
+
+  // Legs
+  ctx.fillStyle = '#2a4a7a';
+  ctx.fillRect(px+2, py+ph*0.62, pw*0.37, ph*0.38);
+  ctx.fillRect(px+pw*0.47, py+ph*0.62, pw*0.37, ph*0.38);
+
+  // Body (jacket)
+  ctx.fillStyle = '#3366AA';
+  ctx.beginPath();
+  ctx.roundRect(px+1, py+ph*0.33, pw-2, ph*0.32, 2);
+  ctx.fill();
+
+  // Arms
+  ctx.strokeStyle = '#3366AA';
+  ctx.lineWidth = 6;
+  ctx.lineCap = 'round';
+  ctx.beginPath();
+  ctx.moveTo(px+2, py+ph*0.37);
+  ctx.lineTo(px-5, py+ph*0.6);
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.moveTo(px+pw-2, py+ph*0.37);
+  ctx.lineTo(px+pw+5, py+ph*0.6);
+  ctx.stroke();
+
+  // Head
+  ctx.fillStyle = '#F0C898';
+  ctx.beginPath();
+  ctx.arc(px+pw/2, py+pw/2, pw*0.46, 0, Math.PI*2);
+  ctx.fill();
+
+  // Hair
+  ctx.fillStyle = '#3A2A1A';
+  ctx.beginPath();
+  ctx.arc(px+pw/2, py+pw/2-2, pw*0.46, Math.PI, Math.PI*2);
+  ctx.fill();
+
+  // Eyes
+  ctx.fillStyle = '#2A1A0A';
+  ctx.beginPath();
+  ctx.arc(px+pw*0.36, py+pw*0.47, 1.6, 0, Math.PI*2);
+  ctx.arc(px+pw*0.64, py+pw*0.47, 1.6, 0, Math.PI*2);
+  ctx.fill();
+
+  // Fill % HUD
+  ctx.fillStyle = 'rgba(0,0,0,.55)';
+  ctx.font = 'bold 13px system-ui';
+  ctx.textAlign = 'left';
+  ctx.fillText(`적재 ${fillPct}%`, 12, 22);
+
+  ctx.fillStyle = 'rgba(0,0,0,.55)';
+  ctx.font = '11px system-ui';
+  ctx.fillText(nearBin ? '🟢 쓰레기통 근처' : '🔵 이동 가능', 12, 40);
+}
+
+// ── GAME LOOP ──────────────────────────────────────────
+function gameLoop(ts) {
+  const dt = Math.min(ts - lastTime, 50);
+  lastTime = ts;
+
+  // Movement
+  const sp = person.speed;
+  if (keys['ArrowUp']    || keys['w'] || keys['W']) person.y = Math.max(GROUND_Y - H*0.65, person.y - sp);
+  if (keys['ArrowDown']  || keys['s'] || keys['S']) person.y = Math.min(GROUND_Y - person.h + 20, person.y + sp);
+  if (keys['ArrowLeft']  || keys['a'] || keys['A']) person.x = Math.max(10, person.x - sp);
+  if (keys['ArrowRight'] || keys['d'] || keys['D']) person.x = Math.min(W - person.w - 10, person.x + sp);
+
+  checkProximity();
+  drawScene();
+  requestAnimationFrame(gameLoop);
+}
+
+// ── BOOT ──────────────────────────────────────────────
+drawCCTV('normal');
+updateFill();
+requestAnimationFrame(gameLoop);
+canvas.focus();
+</script>
+</body>
+</html>
+</div><div class="article-licensing box"><div class="licensing-title"><p><a href="https://recoderbin.github.io/demo-trash/">https://recoderbin.github.io/demo-trash/</a></p></div><div class="licensing-meta level is-mobile"><div class="level-left"><div class="level-item is-narrow"><div><h6>Author</h6><p>ChoiYoungJune</p></div></div><div class="level-item is-narrow"><div><h6>Posted on</h6><p>2026-12-08</p></div></div><div class="level-item is-narrow"><div><h6>Updated on</h6><p>2026-12-08</p></div></div><div class="level-item is-narrow"><div><h6>Licensed under</h6><p><a class="icons" rel="noopener" target="_blank" title="Creative Commons" href="https://creativecommons.org/"><i class="icon fab fa-creative-commons"></i></a><a class="icons" rel="noopener" target="_blank" title="Attribution" href="https://creativecommons.org/licenses/by/4.0/"><i class="icon fab fa-creative-commons-by"></i></a><a class="icons" rel="noopener" target="_blank" title="Noncommercial" href="https://creativecommons.org/licenses/by-nc/4.0/"><i class="icon fab fa-creative-commons-nc"></i></a></p></div></div></div></div></div><!--!--></article></div><!--!--><!--!--></div><div class="column column-left is-4-tablet is-4-desktop is-4-widescreen  order-1"><div class="card widget" data-type="profile"><div class="card-content"><nav class="level"><div class="level-item has-text-centered flex-shrink-1"><div><p class="title is-size-4 is-block" style="line-height:inherit;">ChoiYoungJune</p><p class="is-size-6 is-block">Network Infrastructure Engineer</p><p class="is-size-6 is-flex justify-content-center"><i class="fas fa-map-marker-alt mr-1"></i><span>Daejeon, Korea</span></p></div></div></nav><nav class="level is-mobile"><div class="level-item has-text-centered is-marginless"><div><p class="heading">포스트</p><a href="/archives/"><p class="title">15</p></a></div></div><div class="level-item has-text-centered is-marginless"><div><p class="heading">카테고리</p><a href="/categories/"><p class="title">2</p></a></div></div><div class="level-item has-text-centered is-marginless"><div><p class="heading">태그</p><a href="/tags/"><p class="title">53</p></a></div></div></nav><div class="level"><a class="level-item button is-primary is-rounded" href="https://github.com/recoderbin" target="_blank" rel="me noopener">팔로우</a></div><div class="level is-mobile is-multiline"><a class="level-item button is-transparent is-marginless" target="_blank" rel="me noopener" title="Github" href="https://github.com/recoderbin" aria-label="Github"><i class="fab fa-github" aria-hidden="true"></i></a></div></div></div><div class="card widget" data-type="links"><div class="card-content"><div class="menu"><h3 class="menu-label">링크</h3><ul class="menu-list"><li><a class="level is-mobile" href="/eduroam/" target="_blank" rel="noopener"><span class="level-left"><span class="level-item">eduroam 슬라이드</span></span></a></li><li><a class="level is-mobile" href="/syslog/" target="_blank" rel="noopener"><span class="level-left"><span class="level-item">Syslog 슬라이드</span></span></a></li><li><a class="level is-mobile" href="/ml/" target="_blank" rel="noopener"><span class="level-left"><span class="level-item">ML 슬라이드 (통합)</span></span></a></li><li><a class="level is-mobile" href="/card/" target="_blank" rel="noopener"><span class="level-left"><span class="level-item">명함 관리 슬라이드</span></span></a></li><li><a class="level is-mobile" href="/trash/" target="_blank" rel="noopener"><span class="level-left"><span class="level-item">쓰레기 신고 슬라이드</span></span></a></li><li><a class="level is-mobile" href="/bookstore/" target="_blank" rel="noopener"><span class="level-left"><span class="level-item">Arduino 슬라이드</span></span></a></li><li><a class="level is-mobile" href="/algorithm/" target="_blank" rel="noopener"><span class="level-left"><span class="level-item">알고리즘 슬라이드</span></span></a></li><li><a class="level is-mobile" href="/bgp/" target="_blank" rel="noopener"><span class="level-left"><span class="level-item">BGP Visualizer 슬라이드</span></span></a></li><li><a class="level is-mobile" href="/cardgen/" target="_blank" rel="noopener"><span class="level-left"><span class="level-item">명함 생성기 슬라이드</span></span></a></li><li><a class="level is-mobile" href="/restaurant/" target="_blank" rel="noopener"><span class="level-left"><span class="level-item">식당 관리 슬라이드</span></span></a></li><li><a class="level is-mobile" href="/kiosk/" target="_blank" rel="noopener"><span class="level-left"><span class="level-item">Oracle Cafe 슬라이드</span></span></a></li><li><a class="level is-mobile" href="/bookshop/" target="_blank" rel="noopener"><span class="level-left"><span class="level-item">온라인 서점 슬라이드</span></span></a></li></ul></div></div></div><div class="card widget" data-type="categories"><div class="card-content"><div class="menu"><h3 class="menu-label">카테고리</h3><ul class="menu-list"><li><a class="level is-mobile" href="/categories/projects/"><span class="level-start"><span class="level-item">projects</span></span><span class="level-end"><span class="level-item tag">14</span></span></a></li><li><a class="level is-mobile" href="/categories/study/"><span class="level-start"><span class="level-item">study</span></span><span class="level-end"><span class="level-item tag">1</span></span></a></li></ul></div></div></div><div class="card widget" data-type="recent-posts"><div class="card-content"><h3 class="menu-label">최근 글</h3><article class="media"><div class="media-content"><p class="date"><time datetime="2026-12-02T15:00:00.000Z">2026-12-03</time></p><p class="title"><a href="/projects/eduroam-nro-portal/">eduroam Korea NRO Portal 구축</a></p><p class="categories"><a href="/categories/projects/">projects</a></p></div></article><article class="media"><div class="media-content"><p class="date"><time datetime="2026-12-02T15:00:00.000Z">2026-12-03</time></p><p class="title"><a href="/projects/syslog-viewer/">Syslog Viewer — AI 자동 분석 로그 플랫폼</a></p><p class="categories"><a href="/categories/projects/">projects</a></p></div></article><article class="media"><div class="media-content"><p class="date"><time datetime="2026-08-31T15:00:00.000Z">2026-09-01</time></p><p class="title"><a href="/projects/server-monitoring/">서버 실시간 모니터링 — Python 에이전트 + FastAPI + InfluxDB</a></p><p class="categories"><a href="/categories/projects/">projects</a></p></div></article><article class="media"><div class="media-content"><p class="date"><time datetime="2026-06-01T15:00:00.000Z">2026-06-02</time></p><p class="title"><a href="/projects/card-generator/">Business Card Generator — 실시간 명함 이미지 생성기</a></p><p class="categories"><a href="/categories/projects/">projects</a></p></div></article><article class="media"><div class="media-content"><p class="date"><time datetime="2025-11-30T15:00:00.000Z">2025-12-01</time></p><p class="title"><a href="/projects/oracle-cafe-kiosk/">Oracle Cafe — 웹 기반 카페 키오스크 (팀 프로젝트)</a></p><p class="categories"><a href="/categories/projects/">projects</a></p></div></article></div></div><div class="card widget" data-type="archives"><div class="card-content"><div class="menu"><h3 class="menu-label">아카이브</h3><ul class="menu-list"><li><a class="level is-mobile" href="/archives/2026/12/"><span class="level-start"><span class="level-item">12월 2026</span></span><span class="level-end"><span class="level-item tag">2</span></span></a></li><li><a class="level is-mobile" href="/archives/2026/09/"><span class="level-start"><span class="level-item">9월 2026</span></span><span class="level-end"><span class="level-item tag">1</span></span></a></li><li><a class="level is-mobile" href="/archives/2026/06/"><span class="level-start"><span class="level-item">6월 2026</span></span><span class="level-end"><span class="level-item tag">1</span></span></a></li><li><a class="level is-mobile" href="/archives/2025/12/"><span class="level-start"><span class="level-item">12월 2025</span></span><span class="level-end"><span class="level-item tag">1</span></span></a></li><li><a class="level is-mobile" href="/archives/2025/07/"><span class="level-start"><span class="level-item">7월 2025</span></span><span class="level-end"><span class="level-item tag">1</span></span></a></li><li><a class="level is-mobile" href="/archives/2025/06/"><span class="level-start"><span class="level-item">6월 2025</span></span><span class="level-end"><span class="level-item tag">3</span></span></a></li><li><a class="level is-mobile" href="/archives/2025/01/"><span class="level-start"><span class="level-item">1월 2025</span></span><span class="level-end"><span class="level-item tag">1</span></span></a></li><li><a class="level is-mobile" href="/archives/2024/06/"><span class="level-start"><span class="level-item">6월 2024</span></span><span class="level-end"><span class="level-item tag">1</span></span></a></li><li><a class="level is-mobile" href="/archives/2024/03/"><span class="level-start"><span class="level-item">3월 2024</span></span><span class="level-end"><span class="level-item tag">1</span></span></a></li><li><a class="level is-mobile" href="/archives/2023/06/"><span class="level-start"><span class="level-item">6월 2023</span></span><span class="level-end"><span class="level-item tag">2</span></span></a></li><li><a class="level is-mobile" href="/archives/2023/01/"><span class="level-start"><span class="level-item">1월 2023</span></span><span class="level-end"><span class="level-item tag">1</span></span></a></li></ul></div></div></div><div class="card widget" data-type="tags"><div class="card-content"><div class="menu"><h3 class="menu-label">태그</h3><div class="field is-grouped is-grouped-multiline"><div class="control"><a class="tags has-addons" href="/tags/AJAX/"><span class="tag">AJAX</span><span class="tag">1</span></a></div><div class="control"><a class="tags has-addons" href="/tags/AWS/"><span class="tag">AWS</span><span class="tag">1</span></a></div><div class="control"><a class="tags has-addons" href="/tags/Arduino/"><span class="tag">Arduino</span><span class="tag">1</span></a></div><div class="control"><a class="tags has-addons" href="/tags/Bluetooth/"><span class="tag">Bluetooth</span><span class="tag">1</span></a></div><div class="control"><a class="tags has-addons" href="/tags/C/"><span class="tag">C++</span><span class="tag">1</span></a></div><div class="control"><a class="tags has-addons" href="/tags/Canvas/"><span class="tag">Canvas</span><span class="tag">1</span></a></div><div class="control"><a class="tags has-addons" href="/tags/ClickHouse/"><span class="tag">ClickHouse</span><span class="tag">1</span></a></div><div class="control"><a class="tags has-addons" href="/tags/Django/"><span class="tag">Django</span><span class="tag">1</span></a></div><div class="control"><a class="tags has-addons" href="/tags/Docker/"><span class="tag">Docker</span><span class="tag">2</span></a></div><div class="control"><a class="tags has-addons" href="/tags/FastAPI/"><span class="tag">FastAPI</span><span class="tag">2</span></a></div><div class="control"><a class="tags has-addons" href="/tags/Flask/"><span class="tag">Flask</span><span class="tag">2</span></a></div><div class="control"><a class="tags has-addons" href="/tags/FreeRADIUS/"><span class="tag">FreeRADIUS</span><span class="tag">1</span></a></div><div class="control"><a class="tags has-addons" href="/tags/Gemini/"><span class="tag">Gemini</span><span class="tag">1</span></a></div><div class="control"><a class="tags has-addons" href="/tags/InfluxDB/"><span class="tag">InfluxDB</span><span class="tag">1</span></a></div><div class="control"><a class="tags has-addons" href="/tags/IoT/"><span class="tag">IoT</span><span class="tag">1</span></a></div><div class="control"><a class="tags has-addons" href="/tags/JSP/"><span class="tag">JSP</span><span class="tag">3</span></a></div><div class="control"><a class="tags has-addons" href="/tags/Java/"><span class="tag">Java</span><span class="tag">4</span></a></div><div class="control"><a class="tags has-addons" href="/tags/LSTM/"><span class="tag">LSTM</span><span class="tag">1</span></a></div><div class="control"><a class="tags has-addons" href="/tags/Lambda/"><span class="tag">Lambda</span><span class="tag">1</span></a></div><div class="control"><a class="tags has-addons" href="/tags/Loki/"><span class="tag">Loki</span><span class="tag">1</span></a></div><div class="control"><a class="tags has-addons" href="/tags/MySQL/"><span class="tag">MySQL</span><span class="tag">5</span></a></div><div class="control"><a class="tags has-addons" href="/tags/OpenCV/"><span class="tag">OpenCV</span><span class="tag">1</span></a></div><div class="control"><a class="tags has-addons" href="/tags/PIL/"><span class="tag">PIL</span><span class="tag">1</span></a></div><div class="control"><a class="tags has-addons" href="/tags/PostgreSQL/"><span class="tag">PostgreSQL</span><span class="tag">1</span></a></div><div class="control"><a class="tags has-addons" href="/tags/PyQt5/"><span class="tag">PyQt5</span><span class="tag">1</span></a></div><div class="control"><a class="tags has-addons" href="/tags/Python/"><span class="tag">Python</span><span class="tag">9</span></a></div><div class="control"><a class="tags has-addons" href="/tags/RNN/"><span class="tag">RNN</span><span class="tag">1</span></a></div><div class="control"><a class="tags has-addons" href="/tags/RadSec/"><span class="tag">RadSec</span><span class="tag">1</span></a></div><div class="control"><a class="tags has-addons" href="/tags/S3/"><span class="tag">S3</span><span class="tag">1</span></a></div><div class="control"><a class="tags has-addons" href="/tags/SIFT/"><span class="tag">SIFT</span><span class="tag">1</span></a></div><div class="control"><a class="tags has-addons" href="/tags/SQLite/"><span class="tag">SQLite</span><span class="tag">1</span></a></div><div class="control"><a class="tags has-addons" href="/tags/SSH/"><span class="tag">SSH</span><span class="tag">1</span></a></div><div class="control"><a class="tags has-addons" href="/tags/Servlet/"><span class="tag">Servlet</span><span class="tag">3</span></a></div><div class="control"><a class="tags has-addons" href="/tags/TensorFlow/"><span class="tag">TensorFlow</span><span class="tag">2</span></a></div><div class="control"><a class="tags has-addons" href="/tags/asyncio/"><span class="tag">asyncio</span><span class="tag">1</span></a></div><div class="control"><a class="tags has-addons" href="/tags/eduroam/"><span class="tag">eduroam</span><span class="tag">1</span></a></div><div class="control"><a class="tags has-addons" href="/tags/syslog/"><span class="tag">syslog</span><span class="tag">1</span></a></div><div class="control"><a class="tags has-addons" href="/tags/%EB%8D%B0%EC%8A%A4%ED%81%AC%ED%86%B1%EC%95%B1/"><span class="tag">데스크톱앱</span><span class="tag">1</span></a></div><div class="control"><a class="tags has-addons" href="/tags/%EB%8D%B0%EC%9D%B4%ED%84%B0%EB%B6%84%EC%84%9D/"><span class="tag">데이터분석</span><span class="tag">1</span></a></div><div class="control"><a class="tags has-addons" href="/tags/%EB%A8%B8%EC%8B%A0%EB%9F%AC%EB%8B%9D/"><span class="tag">머신러닝</span><span class="tag">1</span></a></div><div class="control"><a class="tags has-addons" href="/tags/%EB%AA%A8%EB%8B%88%ED%84%B0%EB%A7%81/"><span class="tag">모니터링</span><span class="tag">1</span></a></div><div class="control"><a class="tags has-addons" href="/tags/%EB%B6%84%EB%A5%98/"><span class="tag">분류</span><span class="tag">1</span></a></div><div class="control"><a class="tags has-addons" href="/tags/%EC%84%BC%EC%84%9C/"><span class="tag">센서</span><span class="tag">1</span></a></div><div class="control"><a class="tags has-addons" href="/tags/%EC%8B%9C%EA%B3%84%EC%97%B4/"><span class="tag">시계열</span><span class="tag">2</span></a></div><div class="control"><a class="tags has-addons" href="/tags/%EC%95%8C%EA%B3%A0%EB%A6%AC%EC%A6%98/"><span class="tag">알고리즘</span><span class="tag">1</span></a></div><div class="control"><a class="tags has-addons" href="/tags/%EC%9B%B9%EA%B0%9C%EB%B0%9C/"><span class="tag">웹개발</span><span class="tag">5</span></a></div><div class="control"><a class="tags has-addons" href="/tags/%EC%9E%84%EB%B2%A0%EB%94%94%EB%93%9C/"><span class="tag">임베디드</span><span class="tag">1</span></a></div><div class="control"><a class="tags has-addons" href="/tags/%EC%9E%AC%EA%B3%A0%EA%B4%80%EB%A6%AC/"><span class="tag">재고관리</span><span class="tag">1</span></a></div><div class="control"><a class="tags has-addons" href="/tags/%EC%B0%A8%ED%8A%B8/"><span class="tag">차트</span><span class="tag">1</span></a></div><div class="control"><a class="tags has-addons" href="/tags/%EC%BB%B4%ED%93%A8%ED%84%B0%EB%B9%84%EC%A0%84/"><span class="tag">컴퓨터비전</span><span class="tag">1</span></a></div><div class="control"><a class="tags has-addons" href="/tags/%EC%BD%94%EB%94%A9%ED%85%8C%EC%8A%A4%ED%8A%B8/"><span class="tag">코딩테스트</span><span class="tag">1</span></a></div><div class="control"><a class="tags has-addons" href="/tags/%ED%81%B4%EB%9D%BC%EC%9A%B0%EB%93%9C/"><span class="tag">클라우드</span><span class="tag">1</span></a></div><div class="control"><a class="tags has-addons" href="/tags/%ED%97%AC%EC%8A%A4%EC%BC%80%EC%96%B4/"><span class="tag">헬스케어</span><span class="tag">1</span></a></div></div></div></div></div><!--!--><div class="card widget" data-type="subscribe-email"><div class="card-content"><div class="menu"><h3 class="menu-label">follow.it</h3><form action="" method="post" target="_blank"><div class="field has-addons"><div class="control has-icons-left is-expanded"><input class="input" name="email" type="email" placeholder="Email"><span class="icon is-small is-left"><i class="fas fa-envelope"></i></span></div><div class="control"><input class="button" type="submit" value="구독"></div></div></form></div></div></div></div><!--!--></div></div></section><footer class="footer"><div class="container"><div class="level"><div class="level-start"><a class="footer-logo is-block mb-2" href="/"><picture><source srcset="/img/logo-dark.svg" media="(prefers-color-scheme: dark)"><img src="/img/logo.svg" alt="ChoiYoungJune" height="28"></picture></a><p class="is-size-7"><span>&copy; 2026 ChoiYoungJune</span>  Powered by <a href="https://hexo.io/" target="_blank" rel="noopener">Hexo</a> &amp; <a href="https://github.com/ppoffice/hexo-theme-icarus" target="_blank" rel="noopener">Icarus</a></p><p class="is-size-7">© 2025 ChoiYoungJune</p></div><div class="level-end"><div class="field has-addons"><p class="control"><a class="button is-transparent is-large" target="_blank" rel="noopener" title="GitHub" href="https://github.com/recoderbin" aria-label="GitHub"><i class="fab fa-github" aria-hidden="true"></i></a></p></div></div></div></div></footer><script src="https://cdn.jsdelivr.net/npm/jquery@3.7.1/dist/jquery.min.js"></script><script src="https://cdn.jsdelivr.net/npm/clipboard@2.0.11/dist/clipboard.min.js" defer></script><script>(function installGallery(window) {
+  if (window.HexoGallery) return;
+  const document = window.document;
+  const requests = new Map();
+  const layouts = new Map();
+  const lightboxes = new Map();
+  function destroyLightbox(container) {
+    const state = lightboxes.get(container);
+    if (!state) return;
+    container.removeEventListener('click', state.click);
+    // The SDK removes its container through parentNode, even after a host replaced the body.
+    const dialog = state.instance.$container && state.instance.$container.get();
+    if (dialog && !dialog.parentNode) {
+      dialog.style.display = 'none';
+      document.body.appendChild(dialog);
+    }
+    if (state.instance.lgOpened) {
+      state.instance.settings.startAnimationDuration = 0;
+      state.instance.settings.backdropDuration = 0;
+    }
+    state.instance.destroy();
+    lightboxes.delete(container);
+  }
+  function lightbox(container, enabled) {
+    if (!enabled) {
+      destroyLightbox(container);
+      return;
+    }
+    if (typeof window.lightGallery !== 'function') return;
+    const plugins = (window.HexoGallery.lightGalleryPlugins || []).map(name => window[name]);
+    if (plugins.some(plugin => typeof plugin !== 'function')) return;
+    const items = Array.from(container.querySelectorAll('a.gallery-item[href]'));
+    if (!items.length) {
+      destroyLightbox(container);
+      return;
+    }
+    const elements = items.map(link => {
+      const image = link.querySelector('img');
+      const caption = document.createElement('span');
+      caption.textContent = image ? image.alt : '';
+      return {
+        src: link.href,
+        thumb: image ? image.currentSrc || image.src : link.href,
+        subHtml: caption.innerHTML,
+        alt: caption.innerHTML.replace(/"/g, '&quot;')
+      };
+    });
+    const signature = JSON.stringify(elements);
+    let state = lightboxes.get(container);
+    if (state) {
+      if (!sameItems(state.items, items) || state.signature !== signature) {
+        if (state.instance.lgOpened) {
+          state.instance.updateSlides(elements, Math.min(state.instance.index, elements.length - 1));
+        } else {
+          state.instance.refresh(elements);
+        }
+        state.items = items;
+        state.signature = signature;
+      }
+      return;
+    }
+    const instance = window.lightGallery(container, {
+      dynamic: true,
+      dynamicEl: elements,
+      plugins
+    });
+    state = {
+      instance,
+      items,
+      signature,
+      click: null
+    };
+    state.click = event => {
+      if (event.defaultPrevented || event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+      const link = event.target.closest('a.gallery-item');
+      const index = state.items.indexOf(link);
+      if (index < 0) return;
+      event.preventDefault();
+      instance.openGallery(index, link);
+    };
+    container.addEventListener('click', state.click);
+    lightboxes.set(container, state);
+  }
+  function sameItems(items, current) {
+    return items.length === current.length && Array.from(items).every((item, i) => item === current[i]);
+  }
+  function enhance(container) {
+    container.querySelectorAll('img:not(.not-gallery-item)').forEach(image => {
+      // Third-party SDK icons are controls, not article images. Script-load retries also
+      // scan icons inserted after the article's initial enhancement.
+      if (image.closest('a, .sharethis-inline-share-buttons, .a2a_kit, [data-share-provider]')) return;
+      const link = document.createElement('a');
+      link.className = 'gallery-item';
+      const src = image.getAttribute('src');
+      if (src !== null) link.setAttribute('href', src);
+      image.parentNode.insertBefore(link, image);
+      link.appendChild(image);
+      if (image.alt) {
+        const caption = document.createElement('p');
+        caption.className = 'has-text-centered is-size-6 caption';
+        caption.textContent = image.alt;
+        link.appendChild(caption);
+      }
+    });
+  }
+  function apply(root, options) {
+    const containers = root === document ? root.querySelectorAll('.article') : [root];
+    containers.forEach(enhance);
+    // Do not capture an incomplete article while HTML is still being parsed.
+    if (document.readyState === 'loading') return;
+    containers.forEach(container => lightbox(container, options.lightGallery));
+    if (options.justifiedGallery && typeof window.JustifiedGallery === 'function') {
+      const galleries = Array.from(root.querySelectorAll('.justified-gallery'));
+      if (root !== document && root.matches('.justified-gallery')) galleries.unshift(root);
+      galleries.forEach(gallery => {
+        const paragraphs = new Set(Array.from(gallery.querySelectorAll(':scope > p > .gallery-item'), link => link.parentNode));
+        paragraphs.forEach(paragraph => {
+          paragraph.replaceWith(...paragraph.childNodes);
+        });
+        gallery.querySelectorAll(':scope > .gallery-item > .caption').forEach(caption => {
+          caption.classList.add('jg-caption');
+        });
+        let state = layouts.get(gallery);
+        const items = () => Array.from(gallery.children).filter(item => !item.classList.contains('jg-spinner') && (item.matches(state.instance.settings.selector) || item.matches('div')));
+        if (state) {
+          if (sameItems(state.items, items())) return;
+          // init refreshes entries but starts another width watcher; stop and rewind first.
+          state.instance.widthWatcher.stop();
+          state.instance.stopImgAnalyzerStarter();
+          state.instance.rewind();
+        } else {
+          // The SDK reuses .jg-caption and safely creates captions for pre-existing links.
+          state = {
+            instance: new window.JustifiedGallery(gallery)
+          };
+          layouts.set(gallery, state);
+        }
+        state.instance.init();
+        state.items = items();
+      });
+    }
+  }
+  function prune() {
+    layouts.forEach((state, gallery) => {
+      if (!gallery.isConnected) destroyLayout(gallery);
+    });
+    lightboxes.forEach((state, container) => {
+      if (!container.isConnected) destroyLightbox(container);
+    });
+    requests.forEach((options, root) => {
+      if (root !== document && !root.isConnected) requests.delete(root);
+    });
+  }
+  function destroyLayout(gallery) {
+    const {
+      instance
+    } = layouts.get(gallery);
+    // The SDK's destroy does not stop an active loading spinner.
+    instance.stopLoadingSpinnerAnimation();
+    instance.destroy();
+    layouts.delete(gallery);
+  }
+  function retry() {
+    prune();
+    requests.forEach((options, root) => apply(root, options));
+  }
+  window.HexoGallery = {
+    /**
+     * Enhance images in a content container, optionally initializing the two Gallery SDKs.
+     * Repeated calls reuse existing wrappers, captions and plugin instances. Missing SDKs can be
+     * retried by calling init again; DOM ready, window load and subsequent script loads also retry
+     * connected containers with their latest options. SDK initialization waits for DOM readiness.
+     * Changed item collections refresh their existing SDK instance. Disabling the lightbox destroys
+     * it; the independently managed layout plugin is unchanged.
+     * @param {Document|Element} [root=document] Content container; document targets .article images
+     *     and lightboxes, and all .justified-gallery elements.
+     * @param {Object} [options={}] SDK opt-ins; omitted flags disable plugin initialization.
+     * @param {boolean} [options.lightGallery=false] Initialize lightGallery when available.
+     * @param {boolean} [options.justifiedGallery=false] Initialize justifiedGallery when available.
+     */
+    init: function (root, options) {
+      root = root || document;
+      options = options || {};
+      const enabled = {
+        lightGallery: options.lightGallery === true,
+        justifiedGallery: options.justifiedGallery === true
+      };
+      prune();
+      requests.set(root, enabled);
+      apply(root, enabled);
+    },
+    /** Destroy lightboxes, layouts and pending retries before content is replaced (e.g. PJAX). */
+    destroy: function (root) {
+      root = root || document;
+      lightboxes.forEach((state, container) => {
+        if (root === document || root === container || root.contains(container)) destroyLightbox(container);
+      });
+      layouts.forEach((state, gallery) => {
+        if (root === document || root === gallery || root.contains(gallery)) destroyLayout(gallery);
+      });
+      requests.forEach((options, target) => {
+        if (root === document || root === target || root.contains(target)) requests.delete(target);
+      });
+    }
+  };
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', retry, {
+      once: true
+    });
+  }
+  if (document.readyState !== 'complete') window.addEventListener('load', retry, {
+    once: true
+  });
+  document.addEventListener('hexo:gallery:ready', retry);
+  // Deferred scripts may arrive after init, including on the first enabled page reached by PJAX.
+  // Retry the latest requests, rather than capturing a previous page's enabled configuration.
+  document.addEventListener('load', event => {
+    if (event.target.tagName === 'SCRIPT') retry();
+  }, true);
+})(window);</script><script data-pjax>var IcarusThemeSettings = {"gallery":true,"article":{"highlight":{"clipboard":true,"fold":"unfolded","fold_preview":0}},"i18n":{"copy":"복사","copied":"복사됨!"}};
+if (document.readyState !== 'loading') {
+    window.HexoGallery.init(document, {
+        lightGallery: IcarusThemeSettings.gallery,
+        justifiedGallery: IcarusThemeSettings.gallery
+    });
+}</script><script data-pjax src="/js/column.js"></script><script src="/js/navbar.js" defer></script><script src="/js/github-calendar.js" defer></script><script src="/js/pjax-page.js"></script><script src="/js/pjax-prefetch.js"></script><script src="/js/animation.js" onerror="document.documentElement.classList.remove(&#039;is-animating&#039;)"></script><button type="button" id="back-to-top" title="맨 위로" aria-label="맨 위로"><i class="fas fa-chevron-up" aria-hidden="true"></i></button><script data-pjax src="/js/back_to_top.js" defer></script><!--!--><!--!--><!--!--><script>(function () {
+    var urls = ["https://cdn.jsdelivr.net/npm/cookieconsent@3.1.1/build/cookieconsent.min.js"];
+    var attrs = {};
+    function run() {
+      
+      if (!window.hexoComponentCookieConsentPopup) {
+      window.hexoComponentCookieConsentPopup = true;
+      window.cookieconsent.initialise({
+        type: "info",
+        theme: "edgeless",
+        static: false,
+        position: "bottom-left",
+        
+        content: {
+          message: "이 웹 사이트는 귀하의 경험을 향상시키기 위해 Cookie를 사용합니다.",
+          dismiss: "무시",
+          allow: "허용",
+          deny: "거부",
+          link: "더 알아보기",
+          policy: "Cookie 정책",
+          href: "https://www.cookiesandyou.com/",
+        },
+        palette: {
+          popup: {
+            background: "#edeff5",
+            text: "#838391"
+          },
+          button: {
+            background: "#4b81e8"
+          },
+        },
+      }, function (popup) {
+        window.hexoComponentCookieConsentPopup = popup;
+        
+      });
+      }
+    }
+    function load(i) {
+      if (i >= urls.length) {
+        run();
+        return;
+      }
+      var script = null;
+      for (var j = 0; j < document.scripts.length; j++) {
+        if (document.scripts[j].getAttribute('src') === urls[i]) {
+          script = document.scripts[j];
+          break;
+        }
+      }
+      if (script && script.getAttribute('data-loaded') !== 'false') {
+        load(i + 1);
+        return;
+      }
+      if (!script) {
+        script = document.createElement('script');
+        script.src = urls[i];
+        script.async = true;
+        script.setAttribute('data-loaded', 'false');
+        for (var name in attrs) {
+          script.setAttribute(name, attrs[name]);
+        }
+        script.addEventListener('load', function () {
+          this.setAttribute('data-loaded', 'true');
+        });
+        // Remove a script that fails to load, so that the next run, e.g., after a PJAX page switch,
+        // adds it again instead of waiting for it
+        script.addEventListener('error', function () {
+          this.remove();
+        });
+        document.head.appendChild(script);
+      }
+      script.addEventListener('load', function () {
+        load(i + 1);
+      });
+    }
+    load(0);
+  })();</script><script src="https://cdn.jsdelivr.net/npm/lightgallery@3.0.0/lightgallery.min.js" defer></script><script src="https://cdn.jsdelivr.net/npm/lightgallery@3.0.0/plugins/zoom/lg-zoom.min.js" defer></script><script src="https://cdn.jsdelivr.net/npm/lightgallery@3.0.0/plugins/thumbnail/lg-thumbnail.min.js" defer></script><script src="https://cdn.jsdelivr.net/npm/lightgallery@3.0.0/plugins/fullscreen/lg-fullscreen.min.js" defer></script><script>(function installGallery(window) {
+  if (window.HexoGallery) return;
+  const document = window.document;
+  const requests = new Map();
+  const layouts = new Map();
+  const lightboxes = new Map();
+  function destroyLightbox(container) {
+    const state = lightboxes.get(container);
+    if (!state) return;
+    container.removeEventListener('click', state.click);
+    // The SDK removes its container through parentNode, even after a host replaced the body.
+    const dialog = state.instance.$container && state.instance.$container.get();
+    if (dialog && !dialog.parentNode) {
+      dialog.style.display = 'none';
+      document.body.appendChild(dialog);
+    }
+    if (state.instance.lgOpened) {
+      state.instance.settings.startAnimationDuration = 0;
+      state.instance.settings.backdropDuration = 0;
+    }
+    state.instance.destroy();
+    lightboxes.delete(container);
+  }
+  function lightbox(container, enabled) {
+    if (!enabled) {
+      destroyLightbox(container);
+      return;
+    }
+    if (typeof window.lightGallery !== 'function') return;
+    const plugins = (window.HexoGallery.lightGalleryPlugins || []).map(name => window[name]);
+    if (plugins.some(plugin => typeof plugin !== 'function')) return;
+    const items = Array.from(container.querySelectorAll('a.gallery-item[href]'));
+    if (!items.length) {
+      destroyLightbox(container);
+      return;
+    }
+    const elements = items.map(link => {
+      const image = link.querySelector('img');
+      const caption = document.createElement('span');
+      caption.textContent = image ? image.alt : '';
+      return {
+        src: link.href,
+        thumb: image ? image.currentSrc || image.src : link.href,
+        subHtml: caption.innerHTML,
+        alt: caption.innerHTML.replace(/"/g, '&quot;')
+      };
+    });
+    const signature = JSON.stringify(elements);
+    let state = lightboxes.get(container);
+    if (state) {
+      if (!sameItems(state.items, items) || state.signature !== signature) {
+        if (state.instance.lgOpened) {
+          state.instance.updateSlides(elements, Math.min(state.instance.index, elements.length - 1));
+        } else {
+          state.instance.refresh(elements);
+        }
+        state.items = items;
+        state.signature = signature;
+      }
+      return;
+    }
+    const instance = window.lightGallery(container, {
+      dynamic: true,
+      dynamicEl: elements,
+      plugins
+    });
+    state = {
+      instance,
+      items,
+      signature,
+      click: null
+    };
+    state.click = event => {
+      if (event.defaultPrevented || event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+      const link = event.target.closest('a.gallery-item');
+      const index = state.items.indexOf(link);
+      if (index < 0) return;
+      event.preventDefault();
+      instance.openGallery(index, link);
+    };
+    container.addEventListener('click', state.click);
+    lightboxes.set(container, state);
+  }
+  function sameItems(items, current) {
+    return items.length === current.length && Array.from(items).every((item, i) => item === current[i]);
+  }
+  function enhance(container) {
+    container.querySelectorAll('img:not(.not-gallery-item)').forEach(image => {
+      // Third-party SDK icons are controls, not article images. Script-load retries also
+      // scan icons inserted after the article's initial enhancement.
+      if (image.closest('a, .sharethis-inline-share-buttons, .a2a_kit, [data-share-provider]')) return;
+      const link = document.createElement('a');
+      link.className = 'gallery-item';
+      const src = image.getAttribute('src');
+      if (src !== null) link.setAttribute('href', src);
+      image.parentNode.insertBefore(link, image);
+      link.appendChild(image);
+      if (image.alt) {
+        const caption = document.createElement('p');
+        caption.className = 'has-text-centered is-size-6 caption';
+        caption.textContent = image.alt;
+        link.appendChild(caption);
+      }
+    });
+  }
+  function apply(root, options) {
+    const containers = root === document ? root.querySelectorAll('.article') : [root];
+    containers.forEach(enhance);
+    // Do not capture an incomplete article while HTML is still being parsed.
+    if (document.readyState === 'loading') return;
+    containers.forEach(container => lightbox(container, options.lightGallery));
+    if (options.justifiedGallery && typeof window.JustifiedGallery === 'function') {
+      const galleries = Array.from(root.querySelectorAll('.justified-gallery'));
+      if (root !== document && root.matches('.justified-gallery')) galleries.unshift(root);
+      galleries.forEach(gallery => {
+        const paragraphs = new Set(Array.from(gallery.querySelectorAll(':scope > p > .gallery-item'), link => link.parentNode));
+        paragraphs.forEach(paragraph => {
+          paragraph.replaceWith(...paragraph.childNodes);
+        });
+        gallery.querySelectorAll(':scope > .gallery-item > .caption').forEach(caption => {
+          caption.classList.add('jg-caption');
+        });
+        let state = layouts.get(gallery);
+        const items = () => Array.from(gallery.children).filter(item => !item.classList.contains('jg-spinner') && (item.matches(state.instance.settings.selector) || item.matches('div')));
+        if (state) {
+          if (sameItems(state.items, items())) return;
+          // init refreshes entries but starts another width watcher; stop and rewind first.
+          state.instance.widthWatcher.stop();
+          state.instance.stopImgAnalyzerStarter();
+          state.instance.rewind();
+        } else {
+          // The SDK reuses .jg-caption and safely creates captions for pre-existing links.
+          state = {
+            instance: new window.JustifiedGallery(gallery)
+          };
+          layouts.set(gallery, state);
+        }
+        state.instance.init();
+        state.items = items();
+      });
+    }
+  }
+  function prune() {
+    layouts.forEach((state, gallery) => {
+      if (!gallery.isConnected) destroyLayout(gallery);
+    });
+    lightboxes.forEach((state, container) => {
+      if (!container.isConnected) destroyLightbox(container);
+    });
+    requests.forEach((options, root) => {
+      if (root !== document && !root.isConnected) requests.delete(root);
+    });
+  }
+  function destroyLayout(gallery) {
+    const {
+      instance
+    } = layouts.get(gallery);
+    // The SDK's destroy does not stop an active loading spinner.
+    instance.stopLoadingSpinnerAnimation();
+    instance.destroy();
+    layouts.delete(gallery);
+  }
+  function retry() {
+    prune();
+    requests.forEach((options, root) => apply(root, options));
+  }
+  window.HexoGallery = {
+    /**
+     * Enhance images in a content container, optionally initializing the two Gallery SDKs.
+     * Repeated calls reuse existing wrappers, captions and plugin instances. Missing SDKs can be
+     * retried by calling init again; DOM ready, window load and subsequent script loads also retry
+     * connected containers with their latest options. SDK initialization waits for DOM readiness.
+     * Changed item collections refresh their existing SDK instance. Disabling the lightbox destroys
+     * it; the independently managed layout plugin is unchanged.
+     * @param {Document|Element} [root=document] Content container; document targets .article images
+     *     and lightboxes, and all .justified-gallery elements.
+     * @param {Object} [options={}] SDK opt-ins; omitted flags disable plugin initialization.
+     * @param {boolean} [options.lightGallery=false] Initialize lightGallery when available.
+     * @param {boolean} [options.justifiedGallery=false] Initialize justifiedGallery when available.
+     */
+    init: function (root, options) {
+      root = root || document;
+      options = options || {};
+      const enabled = {
+        lightGallery: options.lightGallery === true,
+        justifiedGallery: options.justifiedGallery === true
+      };
+      prune();
+      requests.set(root, enabled);
+      apply(root, enabled);
+    },
+    /** Destroy lightboxes, layouts and pending retries before content is replaced (e.g. PJAX). */
+    destroy: function (root) {
+      root = root || document;
+      lightboxes.forEach((state, container) => {
+        if (root === document || root === container || root.contains(container)) destroyLightbox(container);
+      });
+      layouts.forEach((state, gallery) => {
+        if (root === document || root === gallery || root.contains(gallery)) destroyLayout(gallery);
+      });
+      requests.forEach((options, target) => {
+        if (root === document || root === target || root.contains(target)) requests.delete(target);
+      });
+    }
+  };
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', retry, {
+      once: true
+    });
+  }
+  if (document.readyState !== 'complete') window.addEventListener('load', retry, {
+    once: true
+  });
+  document.addEventListener('hexo:gallery:ready', retry);
+  // Deferred scripts may arrive after init, including on the first enabled page reached by PJAX.
+  // Retry the latest requests, rather than capturing a previous page's enabled configuration.
+  document.addEventListener('load', event => {
+    if (event.target.tagName === 'SCRIPT') retry();
+  }, true);
+})(window);
+window.HexoGallery.lightGalleryPlugins = ["lgZoom","lgThumbnail","lgFullscreen"];
+window.HexoGallery.init(document, {
+        lightGallery: true,
+        justifiedGallery: true
+    });</script><script type="module">import { JustifiedGallery } from "https://cdn.jsdelivr.net/npm/justified-gallery@4.0.2/dist/justified-gallery.js";
+window.JustifiedGallery = JustifiedGallery;
+document.dispatchEvent(new Event('hexo:gallery:ready'));</script><!--!--><!--!--><!--!--><script src="/js/pjax-core.js"></script><script src="/js/pjax.js"></script><!--!--><!--!--><!--!--><!--!--><script data-pjax src="/js/main.js" defer></script><div class="searchbox"><div class="searchbox-container"><div class="searchbox-header"><div class="searchbox-input-container"><input class="searchbox-input" type="text" placeholder="입력 하세요..."></div><a class="searchbox-close" href="javascript:;">×</a></div><div class="searchbox-body"></div></div></div><script data-pjax>(function installSearchbox(window) {
+  if (window.loadSearchbox) return;
+  const document = window.document;
+  let current;
+  window.loadSearchbox = function ($main, options) {
+    const $ = window.jQuery;
+    options = options || {};
+    // Preserve focus state only when replacing the controller for the same open DOM element.
+    let opener = current ? current.destroy($main[0]) : null;
+    let touch = false;
+    const $document = $(document);
+    const namespace = '.hexoSearchbox';
+    const controller = {
+      isCurrent: function () {
+        return current === controller && document.contains($main[0]);
+      },
+      destroy: function (nextMain) {
+        if (current !== controller) return null;
+        const nextOpener = nextMain === $main[0] && $main.hasClass('show') ? opener : null;
+        $document.off(namespace);
+        opener = null;
+        current = null;
+        if (options.onDestroy) options.onDestroy();
+        return nextOpener;
+      }
+    };
+    current = controller;
+    function open() {
+      if (!controller.isCurrent()) return;
+      if (!$main.hasClass('show')) {
+        opener = document.activeElement;
+        $main.addClass('show');
+      }
+      $main.find('.searchbox-input').focus();
+    }
+    function close(restoreFocus) {
+      $main.removeClass('show');
+      if (restoreFocus !== false && opener && document.contains(opener)) opener.focus();
+      opener = null;
+    }
+    function isSearchShortcut(e) {
+      if (e.altKey) return false;
+      if (e.ctrlKey || e.metaKey) {
+        return !e.shiftKey && typeof e.key === 'string' && e.key.toLowerCase() === 'k';
+      }
+      // e.key already accounts for the keyboard layout (including Shift).
+      const target = e.target;
+      const typing = target.isContentEditable || /^(input|textarea|select)$/i.test(target.tagName);
+      return e.key === '/' && !typing;
+    }
+    $document.on('click' + namespace, '.navbar-main .search', open).on('click' + namespace + (options.touch ? ' touchend' + namespace : ''), '.searchbox-close, .searchbox .searchbox-mask', e => {
+      if (!controller.isCurrent()) return;
+      if (e.type !== 'click' && !touch) return;
+      if (options.touch) {
+        $('.navbar-main').css('pointer-events', 'none');
+        setTimeout(() => {
+          $('.navbar-main').css('pointer-events', 'auto');
+        }, 400);
+      }
+      close();
+      touch = false;
+    }).on('focusin' + namespace, e => {
+      if (controller.isCurrent() && $main.hasClass('show') && !$main[0].contains(e.target)) {
+        close(false);
+      }
+    }).on('keydown' + namespace, e => {
+      if (!controller.isCurrent()) return;
+      if (isSearchShortcut(e)) {
+        e.preventDefault();
+        open();
+        return;
+      }
+      if (!$main.hasClass('show')) return;
+      if (e.keyCode === 27) close();else if (options.onKeyDown) options.onKeyDown(e);
+    }).on('touchstart' + namespace, () => {
+      touch = true;
+    }).on('touchmove' + namespace, () => {
+      touch = false;
+    });
+    return controller;
+  };
+})(window);
+window.searchInsight = (function createInsightSearch() {
+  const content = {
+    fields: ['title', 'text'],
+    weights: [3, 1]
+  };
+  const taxonomy = {
+    fields: ['name', 'slug'],
+    weights: [1, 1]
+  };
+  const sections = {
+    posts: content,
+    pages: content,
+    categories: taxonomy,
+    tags: taxonomy
+  };
+  function parseKeywords(query) {
+    return query.split(' ').filter(keyword => {
+      return !!keyword;
+    }).map(keyword => {
+      return keyword.toLowerCase();
+    });
+  }
+
+  // Every keyword must occur in at least one own field; keywords may span different fields.
+  function filter(keywords, obj, fields) {
+    const containKeywords = keywords.filter(keyword => {
+      const containFields = fields.filter(field => {
+        if (!Object.prototype.hasOwnProperty.call(obj, field)) {
+          return false;
+        }
+        if (obj[field].toLowerCase().indexOf(keyword) > -1) {
+          return true;
+        }
+        return false;
+      });
+      if (containFields.length > 0) {
+        return true;
+      }
+      return false;
+    });
+    return containKeywords.length === keywords.length;
+  }
+
+  // Count non-overlapping occurrences of a literal lowercase keyword, not a regular expression.
+  function countMatches(text, keyword) {
+    let count = 0;
+    for (let i = text.indexOf(keyword); i !== -1; i = text.indexOf(keyword, i + keyword.length)) {
+      count++;
+    }
+    return count;
+  }
+  function weight(keywords, obj, fields, weights) {
+    let value = 0;
+    keywords.forEach(keyword => {
+      fields.forEach((field, index) => {
+        if (Object.prototype.hasOwnProperty.call(obj, field)) {
+          value += countMatches(obj[field].toLowerCase(), keyword) * weights[index];
+        }
+      });
+    });
+    return value;
+  }
+
+  // Weigh each matching item once. Equal weights retain the input order, including an empty query.
+  function topItems(items, keywords, config) {
+    return items.filter(item => {
+      return filter(keywords, item, config.fields);
+    }).map(item => {
+      return {
+        item,
+        weight: weight(keywords, item, config.fields, config.weights)
+      };
+    }).sort((a, b) => {
+      return b.weight - a.weight;
+    }).slice(0, 5).map(result => {
+      return result.item;
+    });
+  }
+  return function search(json, query) {
+    const keywords = parseKeywords(query);
+    const results = {};
+    Object.keys(sections).forEach(section => {
+      results[section] = topItems(json[section], keywords, sections[section]);
+    });
+    return {
+      keywords,
+      results
+    };
+  };
+})();</script><script data-pjax src="/js/insight.js" defer></script><script data-pjax>function initInsight() {
+            loadInsight({"contentUrl":"/content.json"}, {"hint":"입력 하세요...","untitled":"(제목 없음)","posts":"포스트","pages":"페이지","categories":"카테고리","tags":"태그"});
+        }
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', initInsight, { once: true });
+        } else {
+            initInsight();
+        }</script></body></html>
