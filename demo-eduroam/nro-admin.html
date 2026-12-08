@@ -2,574 +2,774 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1.0">
-<title>NRO 관리자 대시보드 | eduroam.kr Demo</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NRO Admin Portal — eduroam.kr</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
 <style>
-/* ── Reset ── */
-*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
-html,body{height:100%}
-body{
-  font-family:'Apple SD Gothic Neo','Noto Sans KR','Malgun Gothic',system-ui,sans-serif;
-  font-size:14px;color:#374151;background:#f4f6f9;line-height:1.5;
-}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Segoe UI',system-ui,sans-serif;background:#f4f6f9;display:flex;height:100vh;overflow:hidden;}
 
-/* ── Layout ── */
-.manager-wrapper{display:flex;min-height:100vh}
-
-/* ── Sidebar ── */
-.manager-sidebar{
-  width:240px;min-width:240px;background:#1a2340;color:#c8d0e0;
-  display:flex;flex-direction:column;
-  position:sticky;top:0;height:100vh;overflow-y:auto;
+/* ---- SIDEBAR ---- */
+#sidebar{
+  width:240px;min-width:240px;background:#1a2340;
+  display:flex;flex-direction:column;height:100vh;overflow-y:auto;
 }
-.sidebar-brand{
-  padding:20px 20px 16px;border-bottom:1px solid #2d3a52;
-  display:flex;align-items:center;gap:10px;
+.brand{
+  padding:24px 20px 18px;
+  border-bottom:1px solid rgba(255,255,255,0.08);
 }
-.brand-icon{
-  width:36px;height:36px;background:#4a90e2;border-radius:8px;
-  display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:900;color:#fff;
-  flex-shrink:0;
+.brand-name{
+  font-size:1.3rem;font-weight:700;color:#fff;letter-spacing:0.4px;
 }
-.brand-name{font-size:1rem;font-weight:700;color:#fff}
-.brand-sub{
-  font-size:0.7rem;color:#f59e0b;margin-top:2px;font-weight:600;
-  background:rgba(245,158,11,0.15);border-radius:4px;padding:1px 6px;display:inline-block;
+.brand-name span{color:#4a90e2;}
+.brand-badge{
+  display:inline-block;margin-top:9px;
+  background:#fef3c7;color:#f59e0b;
+  font-size:0.72rem;font-weight:700;padding:3px 9px;
+  border-radius:4px;letter-spacing:0.3px;
 }
-
-.manager-nav{padding:12px 0;flex:1}
-.nav-section{
-  font-size:0.65rem;font-weight:700;color:#4e6080;letter-spacing:0.08em;
-  text-transform:uppercase;padding:12px 20px 4px;
+nav{padding:10px 0;flex:1;}
+.nav-item{
+  display:flex;align-items:center;gap:11px;
+  padding:11px 20px;cursor:pointer;
+  color:rgba(255,255,255,0.6);font-size:0.875rem;
+  border-left:3px solid transparent;
+  transition:background .15s,color .15s;
+  user-select:none;
 }
-.manager-nav a{
-  display:flex;align-items:center;gap:10px;
-  padding:9px 20px;font-size:0.875rem;color:#a0b0c8;
-  text-decoration:none;transition:background 0.15s,color 0.15s;
-  border-left:3px solid transparent;cursor:pointer;
-}
-.manager-nav a:hover{background:#243049;color:#e2eaf6}
-.manager-nav a.active{
-  background:#1e3a6e;color:#7eb8ff;
-  border-left-color:#4a90e2;font-weight:600;
-}
-.nav-icon{width:18px;text-align:center;font-size:14px;flex-shrink:0}
-
+.nav-item:hover{background:rgba(255,255,255,0.06);color:rgba(255,255,255,0.88);}
+.nav-item.active{background:#1e3a6e;color:#7eb8ff;border-left-color:#4a90e2;}
+.nav-item i{width:18px;text-align:center;font-size:0.88rem;flex-shrink:0;}
 .sidebar-footer{
-  padding:14px 20px;border-top:1px solid #2d3a52;font-size:0.78rem;color:#4e6080;
+  padding:14px 20px;
+  border-top:1px solid rgba(255,255,255,0.08);
 }
-.sidebar-footer a{color:#4e6080;text-decoration:none}
-.sidebar-footer a:hover{color:#7eb8ff}
-.sidebar-user{margin-bottom:8px;color:#8a9ab8;font-size:0.76rem}
+.sidebar-footer a{
+  display:flex;align-items:center;gap:8px;
+  color:rgba(255,255,255,0.4);font-size:0.78rem;text-decoration:none;
+  transition:color .15s;
+}
+.sidebar-footer a:hover{color:rgba(255,255,255,0.72);}
 
-/* ── Main area ── */
-.manager-main{flex:1;min-width:0;background:#f4f6f9;display:flex;flex-direction:column}
+/* ---- MAIN ---- */
+#main{flex:1;display:flex;flex-direction:column;overflow:hidden;}
 
-/* ── Topbar ── */
-.manager-topbar{
-  background:#fff;border-bottom:1px solid #e3e7ef;
-  padding:0 24px;height:54px;display:flex;align-items:center;justify-content:space-between;
-  position:sticky;top:0;z-index:100;box-shadow:0 1px 4px rgba(0,0,0,0.06);
-  flex-shrink:0;
+/* ---- TOPBAR ---- */
+#topbar{
+  background:#fff;height:56px;display:flex;align-items:center;
+  justify-content:space-between;padding:0 28px;
+  border-bottom:1px solid #e5e7eb;flex-shrink:0;
+  box-shadow:0 1px 4px rgba(0,0,0,0.05);
 }
-.page-breadcrumb{font-size:0.8rem;color:#6b7a99;display:flex;align-items:center;gap:5px}
-.page-breadcrumb a{color:#4a90e2;text-decoration:none}
-.page-breadcrumb a:hover{text-decoration:underline}
-.breadcrumb-sep{color:#cbd5e1}
-.topbar-right{display:flex;align-items:center;gap:10px}
-.user-badge{
-  background:#fef3c7;color:#92400e;border-radius:20px;
-  padding:3px 12px;font-weight:600;font-size:0.78rem;
-}
+.breadcrumb{font-size:0.86rem;color:#9ca3af;}
+.breadcrumb-current{color:#111827;font-weight:600;}
+.topbar-right{display:flex;align-items:center;gap:14px;}
 .demo-badge{
-  background:#fee2e2;color:#991b1b;border-radius:4px;
-  padding:2px 8px;font-size:0.68rem;font-weight:700;letter-spacing:0.06em;
-  border:1px solid #fca5a5;
+  background:#fef3c7;color:#d97706;font-size:0.7rem;font-weight:700;
+  padding:3px 10px;border-radius:999px;letter-spacing:0.5px;
+  border:1px solid #fcd34d;
 }
-.back-link{
-  font-size:0.8rem;color:#4a90e2;text-decoration:none;
-  display:flex;align-items:center;gap:4px;
-  padding:4px 10px;border:1px solid #d1d9e6;border-radius:6px;
-  transition:background 0.15s;
+.topbar-user{display:flex;align-items:center;gap:8px;font-size:0.84rem;color:#374151;}
+.avatar-sm{
+  width:32px;height:32px;border-radius:50%;
+  background:#4a90e2;color:#fff;
+  display:flex;align-items:center;justify-content:center;
+  font-size:0.74rem;font-weight:700;flex-shrink:0;
 }
-.back-link:hover{background:#f0f4ff;border-color:#4a90e2}
 
-/* ── Content ── */
-.manager-content{padding:24px;flex:1}
+/* ---- CONTENT ---- */
+#content{flex:1;overflow-y:auto;padding:26px 28px;}
+.page{display:none;}
+.page.active{display:block;}
+.page-title{font-size:1.25rem;font-weight:700;color:#111827;margin-bottom:20px;}
 
-/* ── Stat cards ── */
-.stat-row{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:20px}
+/* ---- STAT CARDS ---- */
+.stat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:22px;}
 .stat-card{
-  background:#fff;border-radius:10px;padding:20px 22px;
-  box-shadow:0 1px 6px rgba(0,0,0,0.07);
+  background:#fff;border-radius:10px;padding:20px 20px 16px;
+  border:1px solid #e5e7eb;position:relative;overflow:hidden;
 }
-.stat-top{display:flex;justify-content:space-between;align-items:flex-start}
-.stat-label{font-size:0.78rem;color:#6b7a99;margin-bottom:4px}
-.stat-value{font-size:1.95rem;font-weight:700;color:#1a2340;line-height:1.2;letter-spacing:-0.01em}
-.stat-sub{font-size:0.72rem;color:#9ca3af;margin-top:6px}
+.stat-label{font-size:0.76rem;color:#6b7280;font-weight:500;margin-bottom:6px;}
+.stat-value{font-size:1.8rem;font-weight:700;color:#111827;line-height:1.1;}
+.stat-value small{font-size:1rem;color:#9ca3af;font-weight:400;}
+.stat-sub{font-size:0.73rem;color:#9ca3af;margin-top:6px;}
 .stat-icon{
-  width:44px;height:44px;border-radius:10px;
-  display:flex;align-items:center;justify-content:center;font-size:1.25rem;flex-shrink:0;
+  position:absolute;top:16px;right:18px;
+  font-size:1.5rem;color:#4a90e2;opacity:0.18;
 }
 
-/* ── Panel cards ── */
-.panel-card{
-  background:#fff;border-radius:10px;
-  box-shadow:0 1px 6px rgba(0,0,0,0.07);margin-bottom:20px;overflow:hidden;
+/* ---- CARD ---- */
+.card{
+  background:#fff;border-radius:10px;padding:20px;
+  border:1px solid #e5e7eb;margin-bottom:20px;
 }
-.panel-header{
-  padding:14px 20px;border-bottom:1px solid #eef1f7;
-  font-weight:600;font-size:0.9rem;color:#1a2340;
-  display:flex;align-items:center;justify-content:space-between;
+.card-title{
+  font-size:0.88rem;font-weight:600;color:#374151;
+  margin-bottom:14px;padding-bottom:10px;
+  border-bottom:1px solid #f3f4f6;
+  display:flex;align-items:center;gap:7px;
 }
-.panel-header-title{display:flex;align-items:center;gap:8px}
-.panel-header-icon{color:#4a90e2;font-size:14px}
-.panel-body{padding:16px 20px}
+.card-title i{color:#4a90e2;}
 
-/* ── Chart ── */
-#bar-chart{display:block;width:100%}
-
-/* ── Table ── */
-.log-table-wrap{overflow-x:auto}
-.log-table{width:100%;font-size:0.82rem;border-collapse:collapse}
-.log-table th{
-  background:#f8f9fb;color:#6b7a99;font-weight:600;
-  padding:9px 14px;border-bottom:2px solid #eef1f7;white-space:nowrap;text-align:left;
+/* ---- TABLE ---- */
+.table-wrap{overflow-x:auto;}
+table{width:100%;border-collapse:collapse;font-size:0.82rem;}
+thead th{
+  background:#f9fafb;color:#6b7280;font-weight:600;
+  padding:9px 12px;text-align:left;border-bottom:1px solid #e5e7eb;
+  white-space:nowrap;
 }
-.log-table td{
-  padding:9px 14px;border-bottom:1px solid #f1f3f8;color:#374151;
-  vertical-align:middle;
+tbody tr{border-bottom:1px solid #f3f4f6;}
+tbody tr:last-child{border-bottom:none;}
+tbody td{padding:9px 12px;color:#374151;vertical-align:middle;}
+tbody tr:hover{background:#fafafa;}
+
+/* ---- BADGES ---- */
+.badge{
+  display:inline-block;padding:2px 8px;border-radius:999px;
+  font-size:0.71rem;font-weight:600;white-space:nowrap;
 }
-.log-table tr:last-child td{border-bottom:none}
-.log-table tbody tr:hover td{background:#f8f9fb}
-.time-cell{color:#6b7a99;font-size:0.78rem;white-space:nowrap;font-variant-numeric:tabular-nums}
-.user-cell{font-family:'Courier New',monospace;font-size:0.78rem;color:#374151}
-.inst-cell{font-weight:500}
+.b-success{background:#d1fae5;color:#065f46;}
+.b-fail{background:#fee2e2;color:#991b1b;}
+.b-timeout{background:#fef3c7;color:#92400e;}
+.b-out{background:#dbeafe;color:#1e40af;}
+.b-in{background:#ede9fe;color:#5b21b6;}
+.b-check{background:#d1fae5;color:#065f46;}
+.b-role{background:#dbeafe;color:#1e40af;}
 
-/* ── Badges ── */
-.badge{font-size:0.71rem;padding:2px 9px;border-radius:10px;font-weight:600;white-space:nowrap;display:inline-block}
-.badge-accept {background:#dcfce7;color:#166534}
-.badge-reject {background:#fee2e2;color:#991b1b}
-.badge-timeout{background:#fef3c7;color:#92400e}
-.badge-out    {background:#dbeafe;color:#1e40af}
-.badge-in     {background:#f3e8ff;color:#6b21a8}
-
-/* ── Legend ── */
-.chart-legend{display:flex;gap:16px;margin-top:10px;font-size:0.8rem;color:#6b7a99}
-.legend-dot{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:middle}
-
-/* ── Responsive ── */
-@media(max-width:900px){
-  .stat-row{grid-template-columns:repeat(2,1fr)}
+/* ---- FILTER BAR ---- */
+.filter-bar{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;margin-bottom:14px;}
+.fg{display:flex;flex-direction:column;gap:4px;}
+.fg label{font-size:0.73rem;color:#6b7280;font-weight:500;}
+.fg input,.fg select{
+  padding:7px 10px;border:1px solid #d1d5db;border-radius:6px;
+  font-size:0.82rem;color:#374151;background:#fff;outline:none;
 }
-@media(max-width:640px){
-  .manager-sidebar{display:none}
-  .stat-row{grid-template-columns:1fr 1fr}
-  .manager-content{padding:16px}
+.fg input:focus,.fg select:focus{border-color:#4a90e2;box-shadow:0 0 0 2px rgba(74,144,226,.12);}
+.btn-primary{
+  padding:7px 16px;background:#4a90e2;color:#fff;
+  border:none;border-radius:6px;font-size:0.82rem;font-weight:600;
+  cursor:pointer;align-self:flex-end;display:flex;align-items:center;gap:6px;
+}
+.btn-primary:hover{background:#3a7bcf;}
+
+/* ---- PAGINATION ---- */
+.pagination{display:flex;align-items:center;gap:5px;justify-content:flex-end;margin-top:14px;}
+.pag-info{font-size:0.78rem;color:#6b7280;margin-right:8px;}
+.page-btn{
+  padding:4px 10px;border:1px solid #d1d5db;border-radius:5px;
+  background:#fff;font-size:0.79rem;color:#374151;cursor:pointer;
+  transition:background .12s;
+}
+.page-btn.active{background:#4a90e2;color:#fff;border-color:#4a90e2;}
+.page-btn:hover:not(.active){background:#f3f4f6;}
+
+/* ---- KOREA MAP ---- */
+#korea-map{height:420px;border-radius:8px;z-index:1;}
+.map-summary{
+  margin-top:12px;padding:11px 16px;
+  background:#f0f7ff;border-radius:8px;
+  font-size:0.84rem;color:#1e40af;font-weight:500;
+  display:flex;align-items:center;gap:8px;
+}
+
+/* ---- SVG NETWORK ---- */
+.svg-wrap{width:100%;overflow-x:auto;}
+.network-note{
+  margin-top:14px;padding:11px 16px;background:#f0f7ff;
+  border-radius:8px;font-size:0.82rem;color:#1e40af;
+  display:flex;align-items:center;gap:8px;
+}
+
+/* ---- PROFILE ---- */
+.profile-grid{display:grid;grid-template-columns:270px 1fr;gap:18px;}
+.profile-card{
+  background:#fff;border-radius:10px;padding:28px 20px 24px;
+  border:1px solid #e5e7eb;text-align:center;
+}
+.avatar-lg{
+  width:72px;height:72px;border-radius:50%;
+  background:#4a90e2;color:#fff;
+  display:flex;align-items:center;justify-content:center;
+  font-size:1.6rem;font-weight:700;margin:0 auto 14px;
+  letter-spacing:1px;
+}
+.profile-name{font-size:1.1rem;font-weight:700;color:#111827;}
+.profile-role{font-size:0.81rem;color:#6b7280;margin-top:4px;}
+.profile-email{font-size:0.8rem;color:#4a90e2;margin-top:7px;}
+.info-section{
+  background:#fff;border-radius:10px;padding:18px 20px;
+  border:1px solid #e5e7eb;margin-bottom:14px;
+}
+.info-row{
+  display:flex;justify-content:space-between;align-items:center;
+  padding:9px 0;border-bottom:1px solid #f3f4f6;font-size:0.83rem;
+}
+.info-row:last-child{border-bottom:none;}
+.il{color:#6b7280;font-weight:500;}
+.iv{color:#111827;font-weight:600;}
+
+/* canvas */
+#authChart{display:block;width:100%;}
+
+/* mono */
+.mono{font-family:'Consolas',monospace;font-size:0.79rem;}
+
+@media(max-width:960px){
+  .stat-grid{grid-template-columns:repeat(2,1fr);}
+  .profile-grid{grid-template-columns:1fr;}
 }
 </style>
 </head>
 <body>
 
-<div class="manager-wrapper">
-
-  <!-- ══════════════════════════════════════
-       SIDEBAR
-  ══════════════════════════════════════ -->
-  <aside class="manager-sidebar">
-
-    <div class="sidebar-brand">
-      <div class="brand-icon">e</div>
-      <div>
-        <div class="brand-name">eduroam.kr</div>
-        <div class="brand-sub">NRO 관리자</div>
-      </div>
-    </div>
-
-    <nav class="manager-nav">
-      <div class="nav-section">메뉴</div>
-
-      <a class="active" href="#">
-        <span class="nav-icon">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
-        </span>
-        대시보드
-      </a>
-
-      <a href="#">
-        <span class="nav-icon">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
-        </span>
-        기관 관리
-      </a>
-
-      <a href="#">
-        <span class="nav-icon">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
-        </span>
-        인증 로그
-      </a>
-
-      <a href="#">
-        <span class="nav-icon">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14M4.93 4.93a10 10 0 0 0 0 14.14"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07M8.46 8.46a5 5 0 0 0 0 7.07"/></svg>
-        </span>
-        시스템 설정
-      </a>
-
-      <a href="#">
-        <span class="nav-icon">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>
-        </span>
-        사용자 관리
-      </a>
-    </nav>
-
-    <div class="sidebar-footer">
-      <div class="sidebar-user">
-        <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:middle;margin-right:4px"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>
-        nro-admin@eduroam.kr
-      </div>
-      <a href="index.html">
-        <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:middle;margin-right:4px"><polyline points="15 18 9 12 15 6"/></svg>
-        데모 목록으로 돌아가기
-      </a>
-    </div>
-
-  </aside>
-
-
-  <!-- ══════════════════════════════════════
-       MAIN
-  ══════════════════════════════════════ -->
-  <div class="manager-main">
-
-    <!-- Topbar -->
-    <div class="manager-topbar">
-      <div class="page-breadcrumb">
-        <a href="index.html">eduroam.kr</a>
-        <span class="breadcrumb-sep">›</span>
-        <span>NRO 관리자</span>
-        <span class="breadcrumb-sep">›</span>
-        <span style="color:#1a2340;font-weight:600">대시보드</span>
-      </div>
-      <div class="topbar-right">
-        <span class="demo-badge">DEMO</span>
-        <span class="user-badge">NRO 관리자</span>
-        <a href="index.html" class="back-link">
-          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 18 9 12 15 6"/></svg>
-          목록
-        </a>
-      </div>
-    </div>
-
-
-    <!-- Content -->
-    <div class="manager-content">
-
-      <!-- ── Stat cards ── -->
-      <div class="stat-row">
-
-        <!-- 전체 요청 -->
-        <div class="stat-card">
-          <div class="stat-top">
-            <div>
-              <div class="stat-label">전체 요청</div>
-              <div class="stat-value">OOO,OOO<span style="font-size:1rem;font-weight:400;color:#9ca3af">건</span></div>
-            </div>
-            <div class="stat-icon" style="background:#e8f0fe;color:#1a6fd4">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>
-            </div>
-          </div>
-          <div class="stat-sub">최근 7일 누적</div>
-        </div>
-
-        <!-- 인증 성공 -->
-        <div class="stat-card">
-          <div class="stat-top">
-            <div>
-              <div class="stat-label">인증 성공률</div>
-              <div class="stat-value" style="color:#166534">OO<span style="font-size:1rem;font-weight:400">%</span></div>
-            </div>
-            <div class="stat-icon" style="background:#dcfce7;color:#166534">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
-            </div>
-          </div>
-          <div class="stat-sub">성공 OOO,OOO건 / 전체 OOO,OOO건</div>
-        </div>
-
-        <!-- Outbound -->
-        <div class="stat-card">
-          <div class="stat-top">
-            <div>
-              <div class="stat-label">국외 로밍 (Outbound)</div>
-              <div class="stat-value" style="color:#1e40af">OOO<span style="font-size:1rem;font-weight:400;color:#9ca3af">건</span></div>
-            </div>
-            <div class="stat-icon" style="background:#dbeafe;color:#1e40af">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
-            </div>
-          </div>
-          <div class="stat-sub">국내 → 해외 기관 방문</div>
-        </div>
-
-        <!-- Inbound -->
-        <div class="stat-card">
-          <div class="stat-top">
-            <div>
-              <div class="stat-label">국내외 방문 (Inbound)</div>
-              <div class="stat-value" style="color:#6b21a8">OOO<span style="font-size:1rem;font-weight:400;color:#9ca3af">건</span></div>
-            </div>
-            <div class="stat-icon" style="background:#f3e8ff;color:#6b21a8">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
-            </div>
-          </div>
-          <div class="stat-sub">외부 사용자 → 국내 기관 방문</div>
-        </div>
-
-      </div>
-      <!-- /stat-row -->
-
-
-      <!-- ── 최근 7일 인증 추이 chart ── -->
-      <div class="panel-card">
-        <div class="panel-header">
-          <div class="panel-header-title">
-            <span class="panel-header-icon">
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
-            </span>
-            최근 7일 인증 추이
-          </div>
-          <span style="font-size:0.76rem;color:#9ca3af;font-weight:400">데모 샘플 데이터</span>
-        </div>
-        <div class="panel-body">
-          <canvas id="bar-chart" height="180"></canvas>
-          <div class="chart-legend">
-            <span><span class="legend-dot" style="background:#1a5dc8"></span>성공</span>
-            <span><span class="legend-dot" style="background:#ef4444"></span>실패</span>
-          </div>
-        </div>
-      </div>
-
-
-      <!-- ── 최근 인증 로그 table ── -->
-      <div class="panel-card">
-        <div class="panel-header">
-          <div class="panel-header-title">
-            <span class="panel-header-icon">
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
-            </span>
-            최근 인증 로그
-          </div>
-          <span style="font-size:0.76rem;color:#9ca3af;font-weight:400">
-            <span style="display:inline-block;width:7px;height:7px;border-radius:50%;background:#22c55e;margin-right:5px;vertical-align:middle;animation:pulse 2s infinite"></span>
-            실시간
-          </span>
-        </div>
-        <div class="panel-body" style="padding:0">
-          <div class="log-table-wrap">
-            <table class="log-table">
-              <thead>
-                <tr>
-                  <th>시각</th>
-                  <th>기관</th>
-                  <th>사용자</th>
-                  <th>결과</th>
-                  <th>로밍방향</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <td class="time-cell">OO:OO:OO</td>
-                  <td class="inst-cell">OOO대학교</td>
-                  <td class="user-cell">ooo@ooo.ac.kr</td>
-                  <td><span class="badge badge-accept">성공</span></td>
-                  <td><span class="badge badge-out">Outbound</span></td>
-                </tr>
-                <tr>
-                  <td class="time-cell">OO:OO:OO</td>
-                  <td class="inst-cell">OOO연구원</td>
-                  <td class="user-cell">ooo@ooo.re.kr</td>
-                  <td><span class="badge badge-accept">성공</span></td>
-                  <td><span class="badge badge-in">Inbound</span></td>
-                </tr>
-                <tr>
-                  <td class="time-cell">OO:OO:OO</td>
-                  <td class="inst-cell">OOO과학기술원</td>
-                  <td class="user-cell">ooo@ooo.ac.kr</td>
-                  <td><span class="badge badge-reject">실패</span></td>
-                  <td><span class="badge badge-out">Outbound</span></td>
-                </tr>
-                <tr>
-                  <td class="time-cell">OO:OO:OO</td>
-                  <td class="inst-cell">OOO대학교</td>
-                  <td class="user-cell">ooo@ooo.edu</td>
-                  <td><span class="badge badge-accept">성공</span></td>
-                  <td><span class="badge badge-in">Inbound</span></td>
-                </tr>
-                <tr>
-                  <td class="time-cell">OO:OO:OO</td>
-                  <td class="inst-cell">OOO병원</td>
-                  <td class="user-cell">ooo@ooo.ac.kr</td>
-                  <td><span class="badge badge-timeout">시간초과</span></td>
-                  <td><span class="badge badge-out">Outbound</span></td>
-                </tr>
-                <tr>
-                  <td class="time-cell">OO:OO:OO</td>
-                  <td class="inst-cell">OOO학교</td>
-                  <td class="user-cell">ooo@ooo.ac.kr</td>
-                  <td><span class="badge badge-accept">성공</span></td>
-                  <td><span class="badge badge-out">Outbound</span></td>
-                </tr>
-                <tr>
-                  <td class="time-cell">OO:OO:OO</td>
-                  <td class="inst-cell">OOO연구소</td>
-                  <td class="user-cell">ooo@ooo.re.kr</td>
-                  <td><span class="badge badge-reject">실패</span></td>
-                  <td><span class="badge badge-in">Inbound</span></td>
-                </tr>
-                <tr>
-                  <td class="time-cell">OO:OO:OO</td>
-                  <td class="inst-cell">OOO대학원</td>
-                  <td class="user-cell">ooo@ooo.ac.kr</td>
-                  <td><span class="badge badge-accept">성공</span></td>
-                  <td><span class="badge badge-in">Inbound</span></td>
-                </tr>
-                <tr>
-                  <td class="time-cell">OO:OO:OO</td>
-                  <td class="inst-cell">OOO기술원</td>
-                  <td class="user-cell">ooo@ooo.ac.kr</td>
-                  <td><span class="badge badge-timeout">시간초과</span></td>
-                  <td><span class="badge badge-out">Outbound</span></td>
-                </tr>
-                <tr>
-                  <td class="time-cell">OO:OO:OO</td>
-                  <td class="inst-cell">OOO의과대학</td>
-                  <td class="user-cell">ooo@ooo.ac.kr</td>
-                  <td><span class="badge badge-accept">성공</span></td>
-                  <td><span class="badge badge-in">Inbound</span></td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-        </div>
-      </div>
-      <!-- /log table -->
-
-    </div>
-    <!-- /manager-content -->
-
+<!-- ============================================================
+     SIDEBAR
+     ============================================================ -->
+<div id="sidebar">
+  <div class="brand">
+    <div class="brand-name">eduroam<span>.kr</span></div>
+    <div class="brand-badge">NRO 관리자</div>
   </div>
-  <!-- /manager-main -->
 
+  <nav>
+    <div class="nav-item active" id="nav-dashboard" onclick="showPage('dashboard')">
+      <i class="fa-solid fa-gauge-high"></i> 대시보드
+    </div>
+    <div class="nav-item" id="nav-logs" onclick="showPage('logs')">
+      <i class="fa-solid fa-list-ul"></i> NRO 로그 조회
+    </div>
+    <div class="nav-item" id="nav-coverage-korea" onclick="showPage('coverage-korea')">
+      <i class="fa-solid fa-map-location-dot"></i> 대한민국 커버리지
+    </div>
+    <div class="nav-item" id="nav-map" onclick="showPage('map')">
+      <i class="fa-solid fa-earth-asia"></i> 지도
+    </div>
+    <div class="nav-item" id="nav-profile" onclick="showPage('profile')">
+      <i class="fa-solid fa-user-shield"></i> 프로필
+    </div>
+  </nav>
+
+  <div class="sidebar-footer">
+    <a href="../index.html">
+      <i class="fa-solid fa-arrow-left"></i> 데모 목록으로
+    </a>
+  </div>
 </div>
-<!-- /manager-wrapper -->
+
+<!-- ============================================================
+     MAIN
+     ============================================================ -->
+<div id="main">
+
+  <!-- TOPBAR -->
+  <div id="topbar">
+    <div class="breadcrumb">
+      eduroam.kr NRO &rsaquo; <span class="breadcrumb-current" id="bc-label">대시보드</span>
+    </div>
+    <div class="topbar-right">
+      <span class="demo-badge">DEMO</span>
+      <div class="topbar-user">
+        <div class="avatar-sm">관</div>
+        <span>OOO</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- CONTENT -->
+  <div id="content">
+
+    <!-- ======================================================
+         대시보드
+         ====================================================== -->
+    <div class="page active" id="page-dashboard">
+      <div class="page-title">대시보드</div>
+
+      <div class="stat-grid">
+        <div class="stat-card">
+          <div class="stat-label">전체 요청</div>
+          <div class="stat-value">OOO,OOO<small>건</small></div>
+          <div class="stat-sub">이번 달 누적</div>
+          <div class="stat-icon"><i class="fa-solid fa-server"></i></div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">인증 성공률</div>
+          <div class="stat-value">OO<small>%</small></div>
+          <div class="stat-sub">전일 대비 ▲ O.O%p</div>
+          <div class="stat-icon" style="color:#10b981;"><i class="fa-solid fa-circle-check"></i></div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Outbound</div>
+          <div class="stat-value">OOO<small>건</small></div>
+          <div class="stat-sub">국내 → 해외</div>
+          <div class="stat-icon" style="color:#8b5cf6;"><i class="fa-solid fa-arrow-right-from-bracket"></i></div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Inbound</div>
+          <div class="stat-value">OOO<small>건</small></div>
+          <div class="stat-sub">해외 → 국내</div>
+          <div class="stat-icon" style="color:#f59e0b;"><i class="fa-solid fa-arrow-right-to-bracket"></i></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><i class="fa-solid fa-chart-bar"></i>최근 7일 인증 추이</div>
+        <canvas id="authChart" height="200"></canvas>
+        <div style="display:flex;gap:18px;margin-top:10px;font-size:0.78rem;color:#6b7280;">
+          <span style="display:flex;align-items:center;gap:5px;"><span style="display:inline-block;width:12px;height:12px;background:#4a90e2;border-radius:2px;"></span>인증 성공</span>
+          <span style="display:flex;align-items:center;gap:5px;"><span style="display:inline-block;width:12px;height:12px;background:#f87171;border-radius:2px;"></span>인증 실패</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><i class="fa-solid fa-clock-rotate-left"></i>최근 인증 로그</div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>시각</th><th>기관</th><th>사용자</th><th>결과</th><th>방향</th>
+              </tr>
+            </thead>
+            <tbody id="dash-log-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div><!-- /page-dashboard -->
 
 
-<style>
-@keyframes pulse {
-  0%,100%{opacity:1}
-  50%{opacity:0.4}
-}
-</style>
+    <!-- ======================================================
+         NRO 로그 조회
+         ====================================================== -->
+    <div class="page" id="page-logs">
+      <div class="page-title">NRO 로그 조회</div>
 
+      <div class="card">
+        <div class="filter-bar">
+          <div class="fg">
+            <label>시작일</label>
+            <input type="date" value="2026-12-01">
+          </div>
+          <div class="fg">
+            <label>종료일</label>
+            <input type="date" value="2026-12-08">
+          </div>
+          <div class="fg">
+            <label>기관</label>
+            <select>
+              <option>전체 기관</option>
+              <option>OOO대학교</option>
+              <option>OOO연구원</option>
+              <option>OOO학원</option>
+              <option>OOO기관</option>
+            </select>
+          </div>
+          <div class="fg">
+            <label>결과</label>
+            <select>
+              <option>전체</option>
+              <option>성공</option>
+              <option>실패</option>
+              <option>시간초과</option>
+            </select>
+          </div>
+          <button class="btn-primary">
+            <i class="fa-solid fa-magnifying-glass"></i> 조회
+          </button>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>#</th><th>시각</th><th>기관</th><th>사용자</th>
+                <th>결과</th><th>방향</th><th>응답시간</th>
+              </tr>
+            </thead>
+            <tbody id="logs-tbody"></tbody>
+          </table>
+        </div>
+
+        <div class="pagination">
+          <span class="pag-info">총 OOO건</span>
+          <button class="page-btn">&laquo;</button>
+          <button class="page-btn active">1</button>
+          <button class="page-btn">2</button>
+          <button class="page-btn">3</button>
+          <button class="page-btn">&raquo;</button>
+        </div>
+      </div>
+    </div><!-- /page-logs -->
+
+
+    <!-- ======================================================
+         대한민국 커버리지
+         ====================================================== -->
+    <div class="page" id="page-coverage-korea">
+      <div class="page-title">대한민국 커버리지</div>
+      <div class="card" style="padding:16px;">
+        <div id="korea-map"></div>
+        <div class="map-summary">
+          <i class="fa-solid fa-circle-info"></i>
+          총 <strong>OOO</strong>개 기관이 eduroam 서비스를 운영 중입니다.
+          마커를 클릭하면 기관 정보를 확인할 수 있습니다.
+        </div>
+      </div>
+    </div><!-- /page-coverage-korea -->
+
+
+    <!-- ======================================================
+         지도 (글로벌)
+         ====================================================== -->
+    <div class="page" id="page-map">
+      <div class="page-title">글로벌 연결 지도</div>
+      <div class="card">
+        <div class="card-title"><i class="fa-solid fa-network-wired"></i>국제 eduroam 연동 현황</div>
+        <div class="svg-wrap">
+          <svg viewBox="0 0 820 500" width="100%" style="min-width:580px;font-family:'Segoe UI',system-ui,sans-serif;">
+
+            <!-- Connecting lines -->
+            <line x1="410" y1="248" x2="155" y2="85"  stroke="#c7d7f0" stroke-width="2" stroke-dasharray="7 4"/>
+            <line x1="410" y1="248" x2="665" y2="85"  stroke="#c7d7f0" stroke-width="2" stroke-dasharray="7 4"/>
+            <line x1="410" y1="248" x2="690" y2="285" stroke="#c7d7f0" stroke-width="2" stroke-dasharray="7 4"/>
+            <line x1="410" y1="248" x2="410" y2="435" stroke="#c7d7f0" stroke-width="2" stroke-dasharray="7 4"/>
+            <line x1="410" y1="248" x2="125" y2="310" stroke="#c7d7f0" stroke-width="2" stroke-dasharray="7 4"/>
+
+            <!-- Center: Korea NRO -->
+            <circle cx="410" cy="248" r="54" fill="#1a2340" stroke="#4a90e2" stroke-width="3"/>
+            <text x="410" y="241" text-anchor="middle" fill="#fff" font-size="13" font-weight="700">Korea</text>
+            <text x="410" y="259" text-anchor="middle" fill="#7eb8ff" font-size="11.5">NRO</text>
+
+            <!-- OOO (유럽) — top-left -->
+            <circle cx="155" cy="85"  r="40" fill="#fff" stroke="#4a90e2" stroke-width="2"/>
+            <text x="155" y="79"  text-anchor="middle" fill="#1e3a6e" font-size="12.5" font-weight="700">OOO</text>
+            <text x="155" y="96"  text-anchor="middle" fill="#6b7280" font-size="10.5">(유럽)</text>
+            <rect x="103" y="111" width="104" height="21" rx="10.5" fill="#d1fae5"/>
+            <text x="155" y="126" text-anchor="middle" fill="#065f46" font-size="10.5" font-weight="600">● 연결됨</text>
+
+            <!-- OOO (북미) — top-right -->
+            <circle cx="665" cy="85"  r="40" fill="#fff" stroke="#4a90e2" stroke-width="2"/>
+            <text x="665" y="79"  text-anchor="middle" fill="#1e3a6e" font-size="12.5" font-weight="700">OOO</text>
+            <text x="665" y="96"  text-anchor="middle" fill="#6b7280" font-size="10.5">(북미)</text>
+            <rect x="613" y="111" width="104" height="21" rx="10.5" fill="#d1fae5"/>
+            <text x="665" y="126" text-anchor="middle" fill="#065f46" font-size="10.5" font-weight="600">● 연결됨</text>
+
+            <!-- OOO (일본) — right -->
+            <circle cx="690" cy="285" r="40" fill="#fff" stroke="#4a90e2" stroke-width="2"/>
+            <text x="690" y="279" text-anchor="middle" fill="#1e3a6e" font-size="12.5" font-weight="700">OOO</text>
+            <text x="690" y="296" text-anchor="middle" fill="#6b7280" font-size="10.5">(일본)</text>
+            <rect x="638" y="311" width="104" height="21" rx="10.5" fill="#d1fae5"/>
+            <text x="690" y="326" text-anchor="middle" fill="#065f46" font-size="10.5" font-weight="600">● 연결됨</text>
+
+            <!-- OOO (아시아태평양) — bottom -->
+            <circle cx="410" cy="435" r="40" fill="#fff" stroke="#4a90e2" stroke-width="2"/>
+            <text x="410" y="429" text-anchor="middle" fill="#1e3a6e" font-size="12.5" font-weight="700">OOO</text>
+            <text x="410" y="446" text-anchor="middle" fill="#6b7280" font-size="9.5">(아시아태평양)</text>
+            <rect x="358" y="460" width="104" height="21" rx="10.5" fill="#d1fae5"/>
+            <text x="410" y="475" text-anchor="middle" fill="#065f46" font-size="10.5" font-weight="600">● 연결됨</text>
+
+            <!-- OOO (중국) — left -->
+            <circle cx="125" cy="310" r="40" fill="#fff" stroke="#4a90e2" stroke-width="2"/>
+            <text x="125" y="304" text-anchor="middle" fill="#1e3a6e" font-size="12.5" font-weight="700">OOO</text>
+            <text x="125" y="321" text-anchor="middle" fill="#6b7280" font-size="10.5">(중국)</text>
+            <rect x="73"  y="336" width="104" height="21" rx="10.5" fill="#d1fae5"/>
+            <text x="125" y="351" text-anchor="middle" fill="#065f46" font-size="10.5" font-weight="600">● 연결됨</text>
+
+          </svg>
+        </div>
+        <div class="network-note">
+          <i class="fa-solid fa-circle-info"></i>
+          eduroam NRO 간 국제 연동 현황입니다. 모든 피어 연결이 정상 운영 중입니다.
+        </div>
+      </div>
+    </div><!-- /page-map -->
+
+
+    <!-- ======================================================
+         프로필
+         ====================================================== -->
+    <div class="page" id="page-profile">
+      <div class="page-title">프로필</div>
+      <div class="profile-grid">
+
+        <div class="profile-card">
+          <div class="avatar-lg">관</div>
+          <div class="profile-name">OOO</div>
+          <div class="profile-role">NRO 관리자</div>
+          <div class="profile-email">ooo@ooo.re.kr</div>
+        </div>
+
+        <div>
+          <div class="info-section">
+            <div class="card-title"><i class="fa-solid fa-id-card"></i>계정 정보</div>
+            <div class="info-row">
+              <span class="il">계정 ID</span>
+              <span class="iv mono">ooo</span>
+            </div>
+            <div class="info-row">
+              <span class="il">역할</span>
+              <span class="iv"><span class="badge b-role">NRO 관리자</span></span>
+            </div>
+            <div class="info-row">
+              <span class="il">마지막 로그인</span>
+              <span class="iv">OO-OO-OO&nbsp;OO:OO</span>
+            </div>
+            <div class="info-row">
+              <span class="il">소속</span>
+              <span class="iv">OOO 기관</span>
+            </div>
+          </div>
+
+          <div class="info-section">
+            <div class="card-title"><i class="fa-solid fa-shield-halved"></i>권한 목록</div>
+            <div class="info-row">
+              <span class="il">전체 조회</span>
+              <span><span class="badge b-check"><i class="fa-solid fa-check"></i>&nbsp;허용</span></span>
+            </div>
+            <div class="info-row">
+              <span class="il">기관 관리</span>
+              <span><span class="badge b-check"><i class="fa-solid fa-check"></i>&nbsp;허용</span></span>
+            </div>
+            <div class="info-row">
+              <span class="il">로그 조회</span>
+              <span><span class="badge b-check"><i class="fa-solid fa-check"></i>&nbsp;허용</span></span>
+            </div>
+            <div class="info-row">
+              <span class="il">시스템 설정</span>
+              <span><span class="badge b-check"><i class="fa-solid fa-check"></i>&nbsp;허용</span></span>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div><!-- /page-profile -->
+
+  </div><!-- /content -->
+</div><!-- /main -->
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
-(function() {
-  var canvas = document.getElementById('bar-chart');
-  if (!canvas) return;
+// ============================================================
+//  SPA Navigation
+// ============================================================
+const PAGE_META = {
+  'dashboard':      { label: '대시보드',         nav: 'nav-dashboard' },
+  'logs':           { label: 'NRO 로그 조회',     nav: 'nav-logs' },
+  'coverage-korea': { label: '대한민국 커버리지', nav: 'nav-coverage-korea' },
+  'map':            { label: '지도',              nav: 'nav-map' },
+  'profile':        { label: '프로필',            nav: 'nav-profile' },
+};
+let mapReady = false;
 
-  var dpr = window.devicePixelRatio || 1;
+function showPage(id) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('page-' + id).classList.add('active');
+  document.getElementById(PAGE_META[id].nav).classList.add('active');
+  document.getElementById('bc-label').textContent = PAGE_META[id].label;
 
-  /* Arbitrary bar heights for 7 days — purely illustrative */
-  var days   = ['월', '화', '수', '목', '금', '토', '일'];
-  var success = [420, 580, 510, 640, 720, 310, 280];
-  var fail    = [ 38,  52,  44,  60,  65,  28,  25];
-
-  var maxVal = 0;
-  for (var i = 0; i < success.length; i++) {
-    if (success[i] + fail[i] > maxVal) maxVal = success[i] + fail[i];
+  if (id === 'coverage-korea' && !mapReady) {
+    initKoreaMap();
+    mapReady = true;
   }
+}
 
-  /* Layout */
-  var W = canvas.parentElement ? (canvas.parentElement.offsetWidth || 600) : 600;
-  if (W < 100) W = 600;
-  var H = 180;
+// ============================================================
+//  Mock data helpers
+// ============================================================
+const INSTS  = ['OOO대학교','OOO연구원','OOO대학교','OOO학원','OOO기관','OOO연구소'];
+const RESULTS = ['성공','성공','성공','성공','실패','시간초과'];
+const DIRS    = ['Outbound','Inbound'];
+const DAYS    = ['월','화','수','목','금','토','일'];
+
+function pick(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+function zp(n)     { return String(n).padStart(2,'0'); }
+function fmtTime(hOff, mRand) {
+  return `2026-12-08 ${zp(23 - hOff)}:${zp(Math.floor(mRand * 60))}`;
+}
+function resBadge(r) {
+  if (r==='성공')    return `<span class="badge b-success">${r}</span>`;
+  if (r==='실패')    return `<span class="badge b-fail">${r}</span>`;
+  return                     `<span class="badge b-timeout">${r}</span>`;
+}
+function dirBadge(d) {
+  return d==='Outbound'
+    ? `<span class="badge b-out">Out</span>`
+    : `<span class="badge b-in">In</span>`;
+}
+
+// ============================================================
+//  Dashboard log table (10 rows)
+// ============================================================
+(function () {
+  const tbody = document.getElementById('dash-log-tbody');
+  for (let i = 0; i < 10; i++) {
+    const r = pick(RESULTS), d = pick(DIRS);
+    const tr = document.createElement('tr');
+    tr.innerHTML =
+      `<td style="color:#9ca3af;font-size:0.77rem;white-space:nowrap;">${fmtTime(i, Math.random())}</td>
+       <td>${pick(INSTS)}</td>
+       <td class="mono">ooo@ooo.ac.kr</td>
+       <td>${resBadge(r)}</td>
+       <td>${dirBadge(d)}</td>`;
+    tbody.appendChild(tr);
+  }
+})();
+
+// ============================================================
+//  Logs table (25 rows)
+// ============================================================
+(function () {
+  const tbody = document.getElementById('logs-tbody');
+  for (let i = 0; i < 25; i++) {
+    const r  = pick(RESULTS), d = pick(DIRS);
+    const ms = Math.floor(Math.random() * 290 + 18);
+    const tr = document.createElement('tr');
+    tr.innerHTML =
+      `<td style="color:#9ca3af;">${i+1}</td>
+       <td style="color:#9ca3af;font-size:0.77rem;white-space:nowrap;">${fmtTime(Math.floor(i/4), Math.random())}</td>
+       <td>${pick(INSTS)}</td>
+       <td class="mono" style="font-size:0.78rem;">ooo@ooo.ac.kr</td>
+       <td>${resBadge(r)}</td>
+       <td>${dirBadge(d)}</td>
+       <td style="color:#6b7280;">${ms}ms</td>`;
+    tbody.appendChild(tr);
+  }
+})();
+
+// ============================================================
+//  Canvas bar chart
+// ============================================================
+(function () {
+  const canvas = document.getElementById('authChart');
+  const dpr = window.devicePixelRatio || 1;
+  const W   = (canvas.parentElement.clientWidth || 680);
+  const H   = 200;
 
   canvas.width  = W * dpr;
   canvas.height = H * dpr;
   canvas.style.width  = W + 'px';
   canvas.style.height = H + 'px';
 
-  var padL = 44, padR = 16, padT = 14, padB = 36;
-  var cW = W - padL - padR;
-  var cH = H - padT - padB;
-  var n  = days.length;
-
-  var barSlot = cW / n;
-  var barW    = Math.max(16, Math.floor(barSlot * 0.52));
-
-  /* Nice ticks */
-  var niceMax = Math.ceil(maxVal / 100) * 100;
-  if (niceMax < 100) niceMax = 100;
-  var tickStep = niceMax / 4;
-  var ticks = [];
-  for (var v = 0; v <= niceMax; v += tickStep) ticks.push(Math.round(v));
-
-  var ctx = canvas.getContext('2d');
-  ctx.clearRect(0, 0, canvas.width, canvas.height);
-  ctx.save();
+  const ctx = canvas.getContext('2d');
   ctx.scale(dpr, dpr);
 
-  var gridColor  = '#e5e7eb';
-  var labelColor = '#9ca3af';
-  var axisColor  = '#6b7280';
-  var baseY = padT + cH;
+  const success = [420, 380, 510, 490, 530, 310, 290];
+  const fail    = [32,  28,  45,  38,  42,  21,  19];
 
-  /* Grid lines + Y labels */
-  ticks.forEach(function(tick) {
-    var y = padT + cH * (1 - tick / niceMax);
-    ctx.strokeStyle = gridColor;
-    ctx.lineWidth   = 1;
-    ctx.beginPath();
-    ctx.moveTo(padL, y);
-    ctx.lineTo(padL + cW, y);
-    ctx.stroke();
-    if (tick > 0) {
-      ctx.fillStyle    = labelColor;
-      ctx.font         = '10px sans-serif';
-      ctx.textAlign    = 'right';
-      ctx.textBaseline = 'middle';
-      ctx.fillText(tick, padL - 6, y);
-    }
-  });
+  const PAD  = { top: 16, right: 16, bottom: 36, left: 44 };
+  const cW   = W - PAD.left - PAD.right;
+  const cH   = H - PAD.top  - PAD.bottom;
+  const maxV = Math.max(...success.map((s,i) => s + fail[i])) * 1.18;
 
-  /* Bars */
-  for (var i = 0; i < n; i++) {
-    var bx      = padL + i * barSlot + (barSlot - barW) / 2;
-    var failH   = niceMax > 0 ? (fail[i]    / niceMax) * cH : 0;
-    var succH   = niceMax > 0 ? (success[i] / niceMax) * cH : 0;
-
-    /* fail bar (bottom of stack) */
-    if (failH > 0) {
-      ctx.fillStyle = '#ef4444';
-      ctx.fillRect(bx, baseY - failH, barW, failH);
-    }
-    /* success bar (above fail) */
-    if (succH > 0) {
-      ctx.fillStyle = '#1a5dc8';
-      ctx.fillRect(bx, baseY - failH - succH, barW, succH);
-    }
-
-    /* X axis label */
-    ctx.fillStyle    = axisColor;
-    ctx.font         = '11px sans-serif';
-    ctx.textAlign    = 'center';
-    ctx.textBaseline = 'top';
-    ctx.fillText(days[i], bx + barW / 2, baseY + 6);
+  // Grid + Y labels
+  ctx.lineWidth = 1;
+  for (let i = 0; i <= 4; i++) {
+    const y   = PAD.top + (cH * i / 4);
+    const val = Math.round(maxV * (1 - i/4));
+    ctx.strokeStyle = '#f0f0f0';
+    ctx.beginPath(); ctx.moveTo(PAD.left, y); ctx.lineTo(PAD.left + cW, y); ctx.stroke();
+    ctx.fillStyle = '#9ca3af'; ctx.font = '10px system-ui';
+    ctx.textAlign = 'right';
+    ctx.fillText(val, PAD.left - 6, y + 4);
   }
 
-  ctx.restore();
-})();
-</script>
+  // Bars
+  const slot = cW / DAYS.length;
+  const barW = slot * 0.48;
 
+  DAYS.forEach((day, i) => {
+    const cx   = PAD.left + i * slot + slot / 2;
+    const x    = cx - barW / 2;
+    const sH   = (success[i] / maxV) * cH;
+    const fH   = (fail[i]    / maxV) * cH;
+    const topY = PAD.top + cH - sH - fH;
+
+    // Success (top portion)
+    ctx.fillStyle = '#4a90e2';
+    roundRect(ctx, x, topY, barW, sH, [4, 4, 0, 0]);
+    ctx.fill();
+
+    // Fail (bottom portion)
+    ctx.fillStyle = '#f87171';
+    ctx.fillRect(x, PAD.top + cH - fH, barW, fH);
+
+    // Day label
+    ctx.fillStyle = '#6b7280';
+    ctx.font = '11px system-ui';
+    ctx.textAlign = 'center';
+    ctx.fillText(day, cx, H - PAD.bottom + 15);
+  });
+
+  function roundRect(ctx, x, y, w, h, r) {
+    if (typeof r === 'number') r = [r,r,r,r];
+    ctx.beginPath();
+    ctx.moveTo(x + r[0], y);
+    ctx.lineTo(x + w - r[1], y);
+    ctx.quadraticCurveTo(x + w, y, x + w, y + r[1]);
+    ctx.lineTo(x + w, y + h - r[2]);
+    ctx.quadraticCurveTo(x + w, y + h, x + w - r[2], y + h);
+    ctx.lineTo(x + r[3], y + h);
+    ctx.quadraticCurveTo(x, y + h, x, y + h - r[3]);
+    ctx.lineTo(x, y + r[0]);
+    ctx.quadraticCurveTo(x, y, x + r[0], y);
+    ctx.closePath();
+  }
+})();
+
+// ============================================================
+//  Korea Leaflet map
+// ============================================================
+function initKoreaMap() {
+  const map = L.map('korea-map', { zoomControl: true }).setView([36.5, 127.8], 7);
+
+  L.tileLayer(
+    'https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png',
+    {
+      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/">CARTO</a>',
+      subdomains: 'abcd',
+      maxZoom: 19
+    }
+  ).addTo(map);
+
+  const locs = [
+    { ll:[37.5665,126.9780], name:'OOO대학교' },
+    { ll:[35.1796,129.0756], name:'OOO연구원' },
+    { ll:[36.3504,127.3845], name:'OOO대학교' },
+    { ll:[37.4563,126.7052], name:'OOO기관'   },
+    { ll:[35.8714,128.6014], name:'OOO대학교' },
+    { ll:[35.1595,126.8526], name:'OOO연구원' },
+    { ll:[37.2636,127.0286], name:'OOO대학교' },
+    { ll:[35.5384,129.3114], name:'OOO기관'   },
+    { ll:[37.4449,127.1388], name:'OOO연구원' },
+    { ll:[36.6424,127.4890], name:'OOO대학교' },
+    { ll:[35.8242,127.1480], name:'OOO기관'   },
+    { ll:[35.2278,128.6817], name:'OOO대학교' },
+    { ll:[36.0190,129.3435], name:'OOO연구원' },
+    { ll:[37.3422,127.9202], name:'OOO대학교' },
+    { ll:[37.8747,127.7342], name:'OOO기관'   },
+    { ll:[34.7604,127.6622], name:'OOO대학교' },
+    { ll:[36.5684,128.7294], name:'OOO연구원' },
+    { ll:[35.8562,129.2247], name:'OOO대학교' },
+    { ll:[35.9483,127.0169], name:'OOO기관'   },
+    { ll:[33.4996,126.5312], name:'OOO대학교' },
+  ];
+
+  locs.forEach(function(loc) {
+    L.circleMarker(loc.ll, {
+      radius: 8,
+      fillColor: '#4a90e2',
+      color: '#1a2340',
+      weight: 1.5,
+      opacity: 1,
+      fillOpacity: 0.75,
+    }).addTo(map).bindPopup(
+      '<strong>' + loc.name + '</strong>' +
+      '<br>eduroam 서비스 운영 중' +
+      '<br><span style="color:#059669;font-size:0.85rem;">&#9679; 정상</span>'
+    );
+  });
+}
+</script>
 </body>
 </html>

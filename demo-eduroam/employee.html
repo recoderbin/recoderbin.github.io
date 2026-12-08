@@ -214,6 +214,22 @@ tbody td{padding:13px 20px;color:var(--text)}
 .help-icon.support{background:#fef3e2}
 .help-desc{font-size:.72rem;color:var(--muted);font-weight:400;margin-top:1px}
 
+/* ── TAB NAV ── */
+.tab-nav{
+  background:#fff;border-bottom:2px solid var(--border);
+  display:flex;overflow-x:auto;padding:0 20px;gap:0;
+}
+.tab-btn{
+  padding:12px 22px;font-size:.87rem;font-weight:600;
+  color:var(--muted);cursor:pointer;border:none;background:none;
+  border-bottom:3px solid transparent;margin-bottom:-2px;white-space:nowrap;
+  transition:color .15s,border-color .15s;
+}
+.tab-btn:hover{color:var(--navy)}
+.tab-btn.active{color:var(--accent);border-bottom-color:var(--accent)}
+.page-section{display:none}
+.page-section.active{display:block}
+
 /* ── FOOTER ── */
 .footer{
   text-align:center;padding:24px;font-size:.75rem;color:var(--muted);
@@ -248,9 +264,18 @@ tbody td{padding:13px 20px;color:var(--text)}
   <span class="demo-badge">DEMO</span>
 </div>
 
+<!-- ── TAB NAV ── -->
+<nav class="tab-nav" aria-label="섹션 탭">
+  <button class="tab-btn active" data-tab="dashboard" onclick="showPage('dashboard')">나의 현황</button>
+  <button class="tab-btn" data-tab="history" onclick="showPage('history')">접속 이력</button>
+  <button class="tab-btn" data-tab="account" onclick="showPage('account')">계정 정보</button>
+  <button class="tab-btn" data-tab="help" onclick="showPage('help')">도움말</button>
+</nav>
+
 <!-- ── PAGE CONTENT ── -->
 <main class="page" aria-label="기관 직원 포털">
 
+  <div id="page-dashboard" class="page-section active">
   <!-- Welcome Banner -->
   <div class="welcome" role="banner">
     <div class="welcome-avatar" aria-hidden="true">👤</div>
@@ -286,7 +311,9 @@ tbody td{padding:13px 20px;color:var(--text)}
       <div class="stat-sub">2026-12-08</div>
     </div>
   </div>
+  </div><!-- /page-dashboard -->
 
+  <div id="page-history" class="page-section">
   <!-- Recent Access History -->
   <section class="section" aria-labelledby="history-title">
     <div class="section-head">
@@ -358,7 +385,9 @@ tbody td{padding:13px 20px;color:var(--text)}
       </div>
     </div>
   </section>
+  </div><!-- /page-history -->
 
+  <div id="page-account" class="page-section">
   <!-- Account Info -->
   <section class="section" aria-labelledby="account-title">
     <div class="section-head">
@@ -399,7 +428,9 @@ tbody td{padding:13px 20px;color:var(--text)}
       </div>
     </div>
   </section>
+  </div><!-- /page-account -->
 
+  <div id="page-help" class="page-section">
   <!-- FAQ Accordion -->
   <section class="section" aria-labelledby="faq-title">
     <div class="section-head">
@@ -481,6 +512,7 @@ tbody td{padding:13px 20px;color:var(--text)}
       </button>
     </div>
   </section>
+  </div><!-- /page-help -->
 
 </main>
 
@@ -490,6 +522,18 @@ tbody td{padding:13px 20px;color:var(--text)}
 </footer>
 
 <script>
+/* Tab navigation */
+function showPage(id) {
+  document.querySelectorAll('.page-section').forEach(function(el) {
+    el.classList.remove('active');
+  });
+  var target = document.getElementById('page-' + id);
+  if (target) target.classList.add('active');
+  document.querySelectorAll('.tab-btn').forEach(function(btn) {
+    btn.classList.toggle('active', btn.dataset.tab === id);
+  });
+}
+
 /* FAQ accordion */
 document.querySelectorAll('.faq-q').forEach(btn => {
   btn.addEventListener('click', () => {

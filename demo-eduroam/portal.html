@@ -3,6 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <title>eduroam Korea — 공용 포털 (Demo)</title>
 <style>
 /* ── Reset ── */
@@ -259,12 +261,7 @@ body{
 .map-stat-txt{font-size:.82rem;color:#374151}
 .map-stat-txt strong{color:var(--navy);font-weight:700}
 .map-canvas-wrap{
-  flex:0 0 auto;display:flex;flex-direction:column;align-items:center;gap:12px;
-}
-#koreaCanvas{
-  border-radius:12px;
-  background:#f0f4f8;
-  border:1px solid var(--border);
+  flex:0 0 420px;display:flex;flex-direction:column;align-items:center;gap:12px;
 }
 .map-legend{
   display:flex;align-items:center;gap:8px;
@@ -372,7 +369,7 @@ body{
   .footer-links{justify-content:center}
 }
 @media(max-width:480px){
-  #koreaCanvas{width:280px;height:350px}
+  .map-canvas-wrap{flex:0 0 auto;width:100%}
 }
 </style>
 </head>
@@ -518,7 +515,7 @@ body{
         </div>
       </div>
       <div class="map-canvas-wrap">
-        <canvas id="koreaCanvas" width="320" height="420"></canvas>
+        <div id="korea-map" style="height:380px;border-radius:12px;overflow:hidden;border:1px solid #e3e7ef;width:100%"></div>
         <div class="map-legend">
           <div class="map-legend-dot"></div>
           <span>eduroam 참여 기관</span>
@@ -592,184 +589,56 @@ body{
   </div>
 </footer>
 
-<!-- ═══ CANVAS: KOREA MAP ═══ -->
+<!-- ═══ LEAFLET: KOREA MAP ═══ -->
 <script>
 (function(){
-  const canvas = document.getElementById('koreaCanvas');
-  if(!canvas) return;
-  const ctx = canvas.getContext('2d');
-  const W = canvas.width;   // 320
-  const H = canvas.height;  // 420
-
-  // ── Background ──
-  ctx.fillStyle = '#ddeeff';
-  ctx.fillRect(0, 0, W, H);
-
-  // ── Korea Peninsula outline (clockwise, simplified) ──
-  // Coordinates tuned for 320×420 canvas
-  const peninsulaPath = [
-    [78, 36],   // NW corner
-    [135, 26],  // N, west-center
-    [188, 24],  // N, east-center
-    [262, 36],  // NE corner
-    [276, 82],  // E coast, N (Wonsan area)
-    [284, 134], // E coast, upper-mid
-    [286, 182], // E coast, Gangneung area
-    [276, 232], // E coast, Pohang area
-    [268, 278], // E coast, Ulsan area
-    [260, 308], // SE corner (Busan)
-    [238, 328], // S coast, Changwon
-    [210, 346], // S coast, Yeosu peninsula
-    [174, 352], // S coast, Goheung/Wando
-    [140, 342], // S coast, Haenam/Mokpo
-    [110, 325], // SW coast
-    [92, 308],  // SW corner area
-    [72, 282],  // W coast going north
-    [58, 252],  // W coast, Gunsan bay indent
-    [66, 218],  // W coast, Chungnam
-    [52, 188],  // W coast, Seosan/Taean indent
-    [58, 158],  // W coast
-    [48, 128],  // W coast, Incheon area indent
-    [62, 100],  // W coast, N of Incheon
-    [68, 68],   // W coast, near DMZ
-    [78, 36],   // back to NW
-  ];
-
-  // Draw peninsula
-  ctx.beginPath();
-  ctx.moveTo(peninsulaPath[0][0], peninsulaPath[0][1]);
-  for(let i=1; i<peninsulaPath.length; i++){
-    ctx.lineTo(peninsulaPath[i][0], peninsulaPath[i][1]);
-  }
-  ctx.closePath();
-
-  // Fill: soft blue-gray
-  ctx.fillStyle = '#c8daf2';
-  ctx.fill();
-  ctx.strokeStyle = '#7aa8d8';
-  ctx.lineWidth = 1.5;
-  ctx.stroke();
-
-  // ── Jeju Island ──
-  ctx.beginPath();
-  ctx.ellipse(185, 390, 24, 13, 0, 0, Math.PI*2);
-  ctx.fillStyle = '#c8daf2';
-  ctx.fill();
-  ctx.strokeStyle = '#7aa8d8';
-  ctx.lineWidth = 1.5;
-  ctx.stroke();
-
-  // Small islands near south coast
-  const smallIslands = [
-    [120,355,8,5],   // Sinan archipelago
-    [158,360,6,4],   // Wando area
-    [235,340,5,4],   // Namhae area
-  ];
-  smallIslands.forEach(([x,y,rx,ry])=>{
-    ctx.beginPath();
-    ctx.ellipse(x, y, rx, ry, 0, 0, Math.PI*2);
-    ctx.fillStyle = '#c8daf2';
-    ctx.fill();
-    ctx.strokeStyle = '#7aa8d8';
-    ctx.lineWidth = 1;
-    ctx.stroke();
+  var map = L.map('korea-map', {
+    center: [36.5, 127.8],
+    zoom: 7,
+    attributionControl: false,
+    zoomControl: true
   });
 
-  // ── DMZ line (approximate) ──
-  ctx.beginPath();
-  ctx.moveTo(68, 60);
-  ctx.bezierCurveTo(130, 48, 190, 44, 265, 54);
-  ctx.strokeStyle = 'rgba(180,60,60,.35)';
-  ctx.lineWidth = 1;
-  ctx.setLineDash([5, 4]);
-  ctx.stroke();
-  ctx.setLineDash([]);
+  L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
+    maxZoom: 19
+  }).addTo(map);
 
-  // ── Institution dots ──
-  // Colors by region: blue=수도권, green=충청, orange=영남, purple=호남·강원
-  const dots = [
-    // 수도권 (blue #4a90e2)
-    { x:132, y: 96, r:7, c:'#4a90e2' },  // Seoul
-    { x: 96, y:110, r:5, c:'#4a90e2' },  // Incheon
-    { x:136, y:124, r:5, c:'#4a90e2' },  // Suwon
-    { x:155, y:108, r:4, c:'#4a90e2' },  // Gapyeong/Yangpyeong area
+  var circleStyle = {
+    radius: 8,
+    fillColor: '#4a90e2',
+    color: 'white',
+    weight: 2,
+    fillOpacity: 0.8
+  };
 
-    // 강원 (purple #7c5cbf)
-    { x:198, y: 88, r:5, c:'#7c5cbf' },  // Chuncheon
-    { x:210, y:136, r:4, c:'#7c5cbf' },  // Wonju
-    { x:278, y:180, r:5, c:'#7c5cbf' },  // Gangneung
-
-    // 충청 (green #2ea26a)
-    { x:178, y:174, r:5, c:'#2ea26a' },  // Cheongju
-    { x:155, y:192, r:6, c:'#2ea26a' },  // Daejeon (larger)
-    { x:130, y:205, r:4, c:'#2ea26a' },  // Cheonan
-
-    // 영남 (orange #e67e22)
-    { x:218, y:242, r:6, c:'#e67e22' },  // Daegu
-    { x:268, y:216, r:5, c:'#e67e22' },  // Pohang
-    { x:260, y:270, r:5, c:'#e67e22' },  // Ulsan
-    { x:255, y:304, r:6, c:'#e67e22' },  // Busan (larger)
-    { x:238, y:322, r:4, c:'#e67e22' },  // Changwon
-
-    // 호남 (purple)
-    { x:148, y:258, r:5, c:'#7c5cbf' },  // Jeonju
-    { x:148, y:298, r:5, c:'#7c5cbf' },  // Gwangju
+  var locations = [
+    [37.5665, 126.9780],  // 서울
+    [35.1796, 129.0756],  // 부산
+    [36.3504, 127.3845],  // 대전
+    [35.8714, 128.6014],  // 대구
+    [37.4563, 126.7052],  // 인천
+    [35.1595, 126.8526],  // 광주
+    [37.2636, 127.0286],  // 수원
+    [35.5384, 129.3114],  // 울산
+    [36.4800, 127.2890],  // 세종
+    [35.2280, 128.6811],  // 창원
+    [35.8242, 127.1480],  // 전주
+    [37.8813, 127.7298],  // 춘천
+    [36.6424, 127.4890],  // 청주
+    [36.0190, 129.3435],  // 포항
+    [35.8562, 129.2247],  // 경주
+    [36.5684, 128.7294],  // 안동
+    [35.1980, 128.1076],  // 진주
+    [34.8118, 126.3922],  // 목포
+    [33.4996, 126.5312],  // 제주
+    [37.5629, 126.9395]   // 연세 지역
   ];
 
-  dots.forEach(d => {
-    // Shadow
-    ctx.beginPath();
-    ctx.arc(d.x+1, d.y+1, d.r+1, 0, Math.PI*2);
-    ctx.fillStyle = 'rgba(0,0,0,.12)';
-    ctx.fill();
-
-    // Outer ring
-    ctx.beginPath();
-    ctx.arc(d.x, d.y, d.r+2, 0, Math.PI*2);
-    ctx.fillStyle = 'rgba(255,255,255,.7)';
-    ctx.fill();
-
-    // Main dot
-    ctx.beginPath();
-    ctx.arc(d.x, d.y, d.r, 0, Math.PI*2);
-    ctx.fillStyle = d.c;
-    ctx.fill();
-
-    // Inner shine
-    ctx.beginPath();
-    ctx.arc(d.x-d.r*.25, d.y-d.r*.25, d.r*.4, 0, Math.PI*2);
-    ctx.fillStyle = 'rgba(255,255,255,.45)';
-    ctx.fill();
+  locations.forEach(function(latlng) {
+    L.circleMarker(latlng, circleStyle)
+      .bindPopup('OOO 기관')
+      .addTo(map);
   });
-
-  // ── Scale bar ──
-  ctx.fillStyle = 'rgba(70,90,120,.6)';
-  ctx.fillRect(20, H-24, 60, 2);
-  ctx.fillStyle = 'rgba(70,90,120,.7)';
-  ctx.font = '9px system-ui';
-  ctx.fillText('OO km', 20, H-10);
-
-  // ── Label: 대한민국 ──
-  ctx.font = 'bold 10px system-ui';
-  ctx.fillStyle = 'rgba(26,35,64,.5)';
-  ctx.textAlign = 'center';
-  ctx.fillText('대  한  민  국', 160, 155);
-
-  // ── Label: 동해 / 서해 ──
-  ctx.font = '9px system-ui';
-  ctx.fillStyle = 'rgba(60,100,160,.6)';
-  ctx.textAlign = 'center';
-  ctx.fillText('동해', 300, 200);
-  ctx.fillText('서해', 22, 210);
-  ctx.fillText('남해', 160, 375);
-
-  // ── Jeju label ──
-  ctx.font = '8px system-ui';
-  ctx.fillStyle = 'rgba(26,35,64,.5)';
-  ctx.textAlign = 'center';
-  ctx.fillText('제주도', 185, 390);
-
-  ctx.textAlign = 'left'; // reset
 })();
 </script>
 
