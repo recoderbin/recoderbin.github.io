@@ -220,21 +220,17 @@ button{font-family:inherit;cursor:pointer}
 <div class="page" id="page-inventory">
   <div class="card">
     <div class="card-head"><h3>📦 식재료 재고 현황</h3><span style="font-size:12px;color:var(--muted)">오늘 기준</span></div>
-    <div class="card-body">
-      ${[
-        ['🥩','돼지고기 (삼겹살)',88,'kg','ok'],['🐟','고등어',72,'마리','ok'],
-        ['🌾','쌀',95,'kg','ok'],['🥚','계란',65,'개','warn'],
-        ['🧅','양파',45,'kg','warn'],['🥬','배추',30,'포기','danger'],
-        ['🫚','식용유',80,'L','ok'],['🧄','마늘',55,'kg','ok'],
-        ['🫙','된장',90,'kg','ok'],['🍅','토마토',25,'kg','danger'],
-      ].map(([ic,nm,pct,unit,st])=>`
-        <div class="inv-row">
-          <div class="inv-icon">${ic}</div>
-          <div class="inv-name">${nm}</div>
-          <div class="inv-bar-wrap"><div class="inv-bar"><div class="inv-fill" style="width:${pct}%;background:${st==='ok'?'#2E7D32':st==='warn'?'#E65100':'#C62828'}"></div></div></div>
-          <div class="inv-unit" style="color:${st==='ok'?'#2E7D32':st==='warn'?'#E65100':'#C62828'};font-weight:600">${pct}% 잔여</div>
-        </div>
-      `).join('')}
+    <div class="card-body" id="inv-body">
+      <div class="inv-row"><div class="inv-icon">🥩</div><div class="inv-name">돼지고기 (삼겹살)</div><div class="inv-bar-wrap"><div class="inv-bar"><div class="inv-fill" style="width:88%;background:#2E7D32"></div></div></div><div class="inv-unit" style="color:#2E7D32;font-weight:600">88% 잔여</div></div>
+      <div class="inv-row"><div class="inv-icon">🐟</div><div class="inv-name">고등어</div><div class="inv-bar-wrap"><div class="inv-bar"><div class="inv-fill" style="width:72%;background:#2E7D32"></div></div></div><div class="inv-unit" style="color:#2E7D32;font-weight:600">72% 잔여</div></div>
+      <div class="inv-row"><div class="inv-icon">🌾</div><div class="inv-name">쌀</div><div class="inv-bar-wrap"><div class="inv-bar"><div class="inv-fill" style="width:95%;background:#2E7D32"></div></div></div><div class="inv-unit" style="color:#2E7D32;font-weight:600">95% 잔여</div></div>
+      <div class="inv-row"><div class="inv-icon">🥚</div><div class="inv-name">계란</div><div class="inv-bar-wrap"><div class="inv-bar"><div class="inv-fill" style="width:65%;background:#E65100"></div></div></div><div class="inv-unit" style="color:#E65100;font-weight:600">65% 잔여</div></div>
+      <div class="inv-row"><div class="inv-icon">🧅</div><div class="inv-name">양파</div><div class="inv-bar-wrap"><div class="inv-bar"><div class="inv-fill" style="width:45%;background:#E65100"></div></div></div><div class="inv-unit" style="color:#E65100;font-weight:600">45% 잔여</div></div>
+      <div class="inv-row"><div class="inv-icon">🥬</div><div class="inv-name">배추</div><div class="inv-bar-wrap"><div class="inv-bar"><div class="inv-fill" style="width:30%;background:#C62828"></div></div></div><div class="inv-unit" style="color:#C62828;font-weight:600">30% 잔여</div></div>
+      <div class="inv-row"><div class="inv-icon">🫚</div><div class="inv-name">식용유</div><div class="inv-bar-wrap"><div class="inv-bar"><div class="inv-fill" style="width:80%;background:#2E7D32"></div></div></div><div class="inv-unit" style="color:#2E7D32;font-weight:600">80% 잔여</div></div>
+      <div class="inv-row"><div class="inv-icon">🧄</div><div class="inv-name">마늘</div><div class="inv-bar-wrap"><div class="inv-bar"><div class="inv-fill" style="width:55%;background:#2E7D32"></div></div></div><div class="inv-unit" style="color:#2E7D32;font-weight:600">55% 잔여</div></div>
+      <div class="inv-row"><div class="inv-icon">🫙</div><div class="inv-name">된장</div><div class="inv-bar-wrap"><div class="inv-bar"><div class="inv-fill" style="width:90%;background:#2E7D32"></div></div></div><div class="inv-unit" style="color:#2E7D32;font-weight:600">90% 잔여</div></div>
+      <div class="inv-row"><div class="inv-icon">🍅</div><div class="inv-name">토마토</div><div class="inv-bar-wrap"><div class="inv-bar"><div class="inv-fill" style="width:25%;background:#C62828"></div></div></div><div class="inv-unit" style="color:#C62828;font-weight:600">25% 잔여</div></div>
     </div>
   </div>
   <div class="card">
@@ -269,17 +265,18 @@ button{font-family:inherit;cursor:pointer}
     <div class="card-body" style="padding:0;overflow-x:auto">
       <div class="sched-grid">
         <div class="sg-head">직원</div>
-        ${['월','화','수','목','금','토','일'].map(d=>`<div class="sg-head">${d}</div>`).join('')}
-        ${[
-          ['조리장 김OO',['on','on','on','on','on','off','off']],
-          ['부조리 이OO',['on','on','on','on','off','on','off']],
-          ['홀 직원 박OO',['on','off','on','on','on','on','off']],
-          ['홀 직원 최OO',['off','on','on','off','on','on','off']],
-          ['파트타임 정OO',['on','on','off','on','on','off','special']],
-        ].map(([name,days])=>`
-          <div class="sg-role">${name}</div>
-          ${days.map(d=>`<div class="sg-cell"><span class="sg-name ${d==='on'?'sg-on':d==='off'?'sg-off':'sg-special'}">${d==='on'?'근무':d==='off'?'휴무':'교대'}</span></div>`).join('')}
-        `).join('')}
+        <div class="sg-head">월</div><div class="sg-head">화</div><div class="sg-head">수</div>
+        <div class="sg-head">목</div><div class="sg-head">금</div><div class="sg-head">토</div><div class="sg-head">일</div>
+        <div class="sg-role">조리장 김OO</div>
+        <div class="sg-cell"><span class="sg-name sg-on">근무</span></div><div class="sg-cell"><span class="sg-name sg-on">근무</span></div><div class="sg-cell"><span class="sg-name sg-on">근무</span></div><div class="sg-cell"><span class="sg-name sg-on">근무</span></div><div class="sg-cell"><span class="sg-name sg-on">근무</span></div><div class="sg-cell"><span class="sg-name sg-off">휴무</span></div><div class="sg-cell"><span class="sg-name sg-off">휴무</span></div>
+        <div class="sg-role">부조리 이OO</div>
+        <div class="sg-cell"><span class="sg-name sg-on">근무</span></div><div class="sg-cell"><span class="sg-name sg-on">근무</span></div><div class="sg-cell"><span class="sg-name sg-on">근무</span></div><div class="sg-cell"><span class="sg-name sg-on">근무</span></div><div class="sg-cell"><span class="sg-name sg-off">휴무</span></div><div class="sg-cell"><span class="sg-name sg-on">근무</span></div><div class="sg-cell"><span class="sg-name sg-off">휴무</span></div>
+        <div class="sg-role">홀 직원 박OO</div>
+        <div class="sg-cell"><span class="sg-name sg-on">근무</span></div><div class="sg-cell"><span class="sg-name sg-off">휴무</span></div><div class="sg-cell"><span class="sg-name sg-on">근무</span></div><div class="sg-cell"><span class="sg-name sg-on">근무</span></div><div class="sg-cell"><span class="sg-name sg-on">근무</span></div><div class="sg-cell"><span class="sg-name sg-on">근무</span></div><div class="sg-cell"><span class="sg-name sg-off">휴무</span></div>
+        <div class="sg-role">홀 직원 최OO</div>
+        <div class="sg-cell"><span class="sg-name sg-off">휴무</span></div><div class="sg-cell"><span class="sg-name sg-on">근무</span></div><div class="sg-cell"><span class="sg-name sg-on">근무</span></div><div class="sg-cell"><span class="sg-name sg-off">휴무</span></div><div class="sg-cell"><span class="sg-name sg-on">근무</span></div><div class="sg-cell"><span class="sg-name sg-on">근무</span></div><div class="sg-cell"><span class="sg-name sg-off">휴무</span></div>
+        <div class="sg-role">파트타임 정OO</div>
+        <div class="sg-cell"><span class="sg-name sg-on">근무</span></div><div class="sg-cell"><span class="sg-name sg-on">근무</span></div><div class="sg-cell"><span class="sg-name sg-off">휴무</span></div><div class="sg-cell"><span class="sg-name sg-on">근무</span></div><div class="sg-cell"><span class="sg-name sg-on">근무</span></div><div class="sg-cell"><span class="sg-name sg-off">휴무</span></div><div class="sg-cell"><span class="sg-name sg-special">교대</span></div>
       </div>
     </div>
   </div>

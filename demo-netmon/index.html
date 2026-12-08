@@ -314,9 +314,9 @@
       <input  type="text"   class="f-input"  id="f-ip"     placeholder="접속 IP 검색…"    oninput="filterSSH()">
       <select class="f-select" id="f-srv" onchange="filterSSH()">
         <option value="">전체 서버</option>
-        <option value="web-server-01">web-server-01</option>
-        <option value="db-server-01">db-server-01</option>
-        <option value="app-server-01">app-server-01</option>
+        <option value="OOO-서버-01">OOO-서버-01</option>
+        <option value="OOO-서버-02">OOO-서버-02</option>
+        <option value="OOO-서버-03">OOO-서버-03</option>
       </select>
       <select class="f-select" id="f-res" onchange="filterSSH()">
         <option value="">전체 결과</option>
@@ -349,19 +349,19 @@
 <script>
 /* ---- Mock data ---- */
 const SERVERS = [
-  { id:'web-server-01',  role:'웹 서버',         cpu:45, ram:62, disk:55, ip:'192.168.1.10' },
-  { id:'db-server-01',   role:'데이터베이스 서버', cpu:78, ram:85, disk:72, ip:'192.168.1.20' },
-  { id:'app-server-01',  role:'애플리케이션 서버', cpu:23, ram:41, disk:38, ip:'192.168.1.30' },
+  { id:'OOO-서버-01',  role:'웹 서버',         cpu:45, ram:62, disk:55, ip:'OOO.OOO.OOO.OOO' },
+  { id:'OOO-서버-02',  role:'데이터베이스 서버', cpu:78, ram:85, disk:72, ip:'OOO.OOO.OOO.OOO' },
+  { id:'OOO-서버-03',  role:'애플리케이션 서버', cpu:23, ram:41, disk:38, ip:'OOO.OOO.OOO.OOO' },
 ];
 
 /* live values – will fluctuate */
 let live = SERVERS.map(s => ({ cpu: s.cpu, ram: s.ram, disk: s.disk }));
 
 /* SSH log mock */
-const SSH_IPS     = ['192.168.0.15','192.168.0.23','192.168.0.100','192.168.1.5',
-                     '192.168.2.44','192.168.3.11','192.168.10.200','192.168.0.88',
-                     '192.168.5.77','192.168.4.33','192.168.7.12','192.168.6.99'];
-const SSH_USERS   = ['admin','ubuntu','centos','root','deploy','operator','sysadmin'];
+const SSH_IPS     = ['OOO.OOO.OOO.OOO','OOO.OOO.OOO.OOO','OOO.OOO.OOO.OOO','OOO.OOO.OOO.OOO',
+                     'OOO.OOO.OOO.OOO','OOO.OOO.OOO.OOO','OOO.OOO.OOO.OOO','OOO.OOO.OOO.OOO',
+                     'OOO.OOO.OOO.OOO','OOO.OOO.OOO.OOO','OOO.OOO.OOO.OOO','OOO.OOO.OOO.OOO'];
+const SSH_USERS   = ['ooo','ooo','ooo','ooo','ooo','ooo','ooo'];
 const SSH_AUTHS   = ['publickey','password'];
 
 function mkSSHLogs() {

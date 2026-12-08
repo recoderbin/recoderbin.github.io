@@ -3,555 +3,481 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Syslog Viewer — AI 자동 분석 로그 플랫폼 DEMO</title>
+<title>Syslog 분석 뷰어 — DEMO</title>
 <style>
 :root{
-  --bg:#0D1117; --surface:#161B22; --surface2:#1C2330; --surface3:#21293A;
-  --border:#30363D; --border2:#3D444D;
-  --text:#E6EDF3; --muted:#8B949E; --dim:#484F58;
-  --green:#3FB950; --green-bg:rgba(63,185,80,0.12);
-  --yellow:#D29922; --yellow-bg:rgba(210,153,34,0.12);
-  --red:#F85149; --red-bg:rgba(248,81,73,0.12);
-  --blue:#58A6FF; --blue-bg:rgba(88,166,255,0.12);
-  --purple:#BC8CFF; --purple-bg:rgba(188,140,255,0.1);
-  --orange:#E3B341; --orange-bg:rgba(227,179,65,0.1);
-  --accent:#58A6FF;
+  --navy:#1a2340; --navy2:#243049; --navy3:#1e3a6e;
+  --border-dark:#2d3a52; --text-dark:#c8d0e0;
+  --active:#7eb8ff; --accent:#4a90e2;
+  --bg:#f4f6f9; --surface:#fff; --border-light:#eef1f7;
+  --text:#1a2340; --muted:#6b7a99; --dim:#9ca3af;
+  --ok:#166534; --ok-bg:#dcfce7;
+  --warn-col:#92400e; --warn-bg:#fef3c7;
+  --err-col:#991b1b; --err-bg:#fee2e2;
+  --info-col:#1e40af; --info-bg:#dbeafe;
+  --notice-col:#6b21a8; --notice-bg:#f3e8ff;
+  --debug-col:#374151; --debug-bg:#f1f5f9;
 }
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
-html,body{height:100%;background:var(--bg);color:var(--text);font-family:'JetBrains Mono','Cascadia Code','Fira Code',monospace}
-button,select,input{font-family:inherit;font-size:inherit}
+body{font-family:'Apple SD Gothic Neo','Noto Sans KR',system-ui,sans-serif;
+  font-size:14px;background:var(--bg);color:var(--text);min-height:100vh}
+button{font-family:inherit;cursor:pointer}
+code,kbd,td.msg-cell{font-family:'Cascadia Code','JetBrains Mono','Fira Code',monospace;font-size:12px}
 
-/* ── LAYOUT ── */
-.app{display:grid;grid-template-rows:50px 1fr;height:100vh}
-.topbar{background:var(--surface);border-bottom:1px solid var(--border);
-  padding:0 16px;display:flex;align-items:center;gap:12px}
-.tb-logo{font-size:14px;font-weight:700;color:var(--text);letter-spacing:-.3px;
-  display:flex;align-items:center;gap:8px}
-.tb-logo-icon{width:24px;height:24px;background:var(--green);border-radius:5px;
-  display:flex;align-items:center;justify-content:center;font-size:11px;
-  color:#fff;font-weight:900;flex-shrink:0}
-.tb-sep{flex:1}
-.tb-badge{font-size:11px;font-weight:600;padding:2px 8px;border-radius:4px;
-  background:var(--blue-bg);color:var(--blue);border:1px solid rgba(88,166,255,.25)}
-.tb-status{display:flex;align-items:center;gap:5px;font-size:12px;color:var(--muted)}
-.pulse{width:7px;height:7px;border-radius:50%;background:var(--green);
-  animation:pulse 2s infinite}
-@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
-
-.body{display:grid;grid-template-columns:220px 1fr 300px;height:100%;overflow:hidden}
+/* ── WRAPPER ── */
+.wrapper{display:flex;min-height:100vh}
 
 /* ── SIDEBAR ── */
-.sidebar{background:var(--surface);border-right:1px solid var(--border);
-  display:flex;flex-direction:column;overflow-y:auto}
-.sb-sec{padding:10px 10px 4px}
-.sb-sec-label{font-size:10px;font-weight:700;text-transform:uppercase;
-  letter-spacing:.1em;color:var(--dim);padding:0 6px;margin-bottom:4px}
-.sb-item{display:flex;align-items:center;gap:8px;padding:7px 10px;
-  border-radius:5px;cursor:pointer;color:var(--muted);font-size:12px;
-  transition:all .15s;user-select:none;border:none;background:none;width:100%;text-align:left}
-.sb-item:hover{background:var(--surface2);color:var(--text)}
-.sb-item.active{background:rgba(88,166,255,.1);color:var(--blue)}
-.sb-count{margin-left:auto;font-size:10px;padding:1px 5px;border-radius:9px;
-  background:var(--surface3);color:var(--muted)}
-.sev-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
-.severity-filter{padding:0 10px 8px}
-.sev-btn{display:block;width:100%;text-align:left;padding:5px 10px;
-  border-radius:5px;border:none;cursor:pointer;font-size:11px;
-  color:var(--muted);background:none;transition:all .15s;margin-bottom:2px}
-.sev-btn:hover{background:var(--surface2);color:var(--text)}
-.sev-btn.on{background:var(--surface2);color:var(--text)}
-.sev-btn.on .sev-dot{box-shadow:0 0 4px currentColor}
+.sidebar{width:220px;min-width:220px;background:var(--navy);color:var(--text-dark);
+  display:flex;flex-direction:column;position:sticky;top:0;height:100vh;overflow-y:auto}
+.sb-brand{padding:18px 18px 14px;border-bottom:1px solid var(--border-dark);
+  display:flex;align-items:center;gap:10px}
+.sb-brand-icon{width:34px;height:34px;border-radius:8px;background:var(--accent);
+  display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:900;
+  color:#fff;flex-shrink:0}
+.sb-brand-name{font-size:0.9rem;font-weight:700;color:#fff;line-height:1.2}
+.sb-brand-sub{font-size:0.65rem;color:#8a9ab8;margin-top:1px}
+.sb-nav{padding:10px 0;flex:1}
+.sb-section{font-size:0.62rem;font-weight:700;color:#4e6080;letter-spacing:.08em;
+  text-transform:uppercase;padding:10px 16px 4px}
+.sb-item{display:flex;align-items:center;gap:8px;padding:8px 16px;
+  font-size:0.82rem;color:#a0b0c8;cursor:pointer;border:none;background:none;
+  width:100%;text-align:left;border-left:3px solid transparent;transition:all .15s}
+.sb-item:hover{background:var(--navy2);color:#e2eaf6}
+.sb-item.active{background:var(--navy3);color:var(--active);border-left-color:var(--accent);font-weight:600}
+.sb-item .sb-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.sb-item .sb-count{margin-left:auto;font-size:10px;padding:1px 5px;border-radius:9px;
+  background:rgba(255,255,255,.08);color:var(--text-dark)}
+.sb-footer{padding:12px 16px;border-top:1px solid var(--border-dark);font-size:0.72rem;color:#4e6080}
 
-/* ── MAIN LOG AREA ── */
-.main{display:flex;flex-direction:column;overflow:hidden}
-.toolbar{background:var(--surface);border-bottom:1px solid var(--border);
-  padding:8px 12px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;flex-shrink:0}
-.search-box{flex:1;min-width:160px;position:relative}
-.search-box input{width:100%;background:var(--surface2);border:1px solid var(--border);
-  color:var(--text);padding:5px 10px 5px 28px;border-radius:5px;font-size:12px;
-  outline:none;transition:border-color .15s}
-.search-box input:focus{border-color:var(--accent)}
-.search-icon{position:absolute;left:8px;top:50%;transform:translateY(-50%);
-  color:var(--muted);font-size:12px}
-.tb-btn{padding:5px 10px;background:var(--surface2);border:1px solid var(--border);
-  color:var(--muted);border-radius:5px;cursor:pointer;font-size:12px;
-  transition:all .15s;white-space:nowrap}
-.tb-btn:hover{background:var(--surface3);color:var(--text);border-color:var(--border2)}
-.tb-btn.on{background:var(--green-bg);color:var(--green);border-color:rgba(63,185,80,.4)}
-.tb-select{padding:5px 8px;background:var(--surface2);border:1px solid var(--border);
-  color:var(--text);border-radius:5px;font-size:12px;cursor:pointer;outline:none}
-.log-scroll{flex:1;overflow-y:auto;overflow-x:hidden}
-.log-tbl{width:100%;border-collapse:collapse}
-.log-tbl thead{position:sticky;top:0;z-index:10}
-.log-tbl th{background:var(--surface2);padding:7px 10px;text-align:left;
-  font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;
-  color:var(--muted);border-bottom:1px solid var(--border);white-space:nowrap}
-.log-tbl td{padding:5px 10px;font-size:11.5px;border-bottom:1px solid rgba(48,54,61,.5);
-  vertical-align:top;line-height:1.5}
-.log-tbl tr:hover td{background:var(--surface2)}
-.log-tbl tr.selected td{background:rgba(88,166,255,.08)}
-.ts{color:var(--muted);white-space:nowrap;font-variant-numeric:tabular-nums}
-.host{color:var(--purple);white-space:nowrap;max-width:90px;overflow:hidden;text-overflow:ellipsis}
-.facility{color:var(--dim);white-space:nowrap;font-size:10px}
-.msg{word-break:break-all;max-width:340px}
-.sev-badge{display:inline-flex;align-items:center;padding:1px 6px;border-radius:3px;
-  font-size:10px;font-weight:700;white-space:nowrap}
-.sev-emerg,.sev-alert,.sev-crit{background:var(--red-bg);color:var(--red);border:1px solid rgba(248,81,73,.3)}
-.sev-err{background:var(--red-bg);color:#ff7b72;border:1px solid rgba(248,81,73,.2)}
-.sev-warn{background:var(--yellow-bg);color:var(--yellow);border:1px solid rgba(210,153,34,.3)}
-.sev-notice{background:var(--blue-bg);color:var(--blue);border:1px solid rgba(88,166,255,.2)}
-.sev-info{background:var(--green-bg);color:var(--green);border:1px solid rgba(63,185,80,.2)}
-.sev-debug{background:var(--surface3);color:var(--dim);border:1px solid var(--border)}
+/* ── MAIN ── */
+.main{flex:1;min-width:0;display:flex;flex-direction:column}
+.topbar{background:var(--surface);border-bottom:1px solid var(--border-light);
+  padding:11px 20px;display:flex;align-items:center;justify-content:space-between;
+  position:sticky;top:0;z-index:50;box-shadow:0 1px 4px rgba(0,0,0,.06)}
+.tb-left{display:flex;align-items:center;gap:10px}
+.tb-breadcrumb{font-size:0.8rem;color:var(--muted)}
+.tb-breadcrumb a{color:var(--accent);text-decoration:none}
+.tb-right{display:flex;align-items:center;gap:10px;font-size:0.78rem}
+.demo-badge{background:rgba(74,144,226,.1);border:1px solid rgba(74,144,226,.4);
+  color:var(--accent);font-size:0.62rem;font-weight:700;padding:3px 8px;border-radius:4px;letter-spacing:.08em}
+.static-pill{display:flex;align-items:center;gap:5px;font-size:0.72rem;color:var(--dim)}
+.static-dot{width:6px;height:6px;border-radius:50%;background:#9ca3af}
 
-/* ── AI PANEL ── */
-.ai-panel{background:var(--surface);border-left:1px solid var(--border);
-  display:flex;flex-direction:column;overflow:hidden}
-.ai-head{padding:12px 14px;border-bottom:1px solid var(--border);
-  display:flex;align-items:center;gap:8px}
-.ai-head-title{font-size:13px;font-weight:700}
-.ai-badge{font-size:10px;padding:1px 6px;border-radius:9px;
-  background:var(--purple-bg);color:var(--purple);border:1px solid rgba(188,140,255,.3)}
-.ai-body{flex:1;overflow-y:auto;padding:12px 14px;display:flex;flex-direction:column;gap:14px}
-.ai-card{background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:12px}
-.ai-card-label{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;
-  margin-bottom:7px}
-.ai-summary-text{font-size:12px;line-height:1.65;color:var(--muted);
-  font-family:system-ui,sans-serif}
-.ai-tags{display:flex;flex-wrap:wrap;gap:4px;margin-top:8px}
-.ai-tag{padding:2px 7px;border-radius:3px;font-size:10px;font-weight:600}
-.stat-row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.stat-mini{background:var(--surface3);border-radius:6px;padding:9px 10px;text-align:center}
-.stat-num{font-size:18px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
-.stat-label{font-size:10px;color:var(--muted);margin-top:2px}
-.anomaly-item{display:flex;gap:8px;padding:7px 0;border-bottom:1px solid var(--border);font-size:11.5px}
-.anomaly-item:last-child{border-bottom:none;padding-bottom:0}
-.anomaly-sev{flex-shrink:0;font-size:14px}
-.anomaly-text{font-family:system-ui,sans-serif;line-height:1.5;color:var(--muted);flex:1}
-.anomaly-time{font-size:10px;color:var(--dim);white-space:nowrap;margin-top:1px}
+.content{padding:20px;flex:1;display:flex;flex-direction:column;gap:16px}
 
-/* ── STREAMING ── */
-.stream-row{animation:slideIn .2s ease}
-@keyframes slideIn{from{opacity:0;transform:translateX(-6px)}to{opacity:1;transform:none}}
+/* ── STAT ROW ── */
+.stat-row{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.stat-card{background:var(--surface);border:1px solid var(--border-light);border-radius:10px;
+  padding:14px 16px;display:flex;justify-content:space-between;align-items:flex-start}
+.stat-card .label{font-size:0.72rem;color:var(--muted);margin-bottom:6px}
+.stat-card .val{font-size:1.6rem;font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
+.stat-card .icon{width:38px;height:38px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:1rem}
+
+/* ── FILTER BAR ── */
+.filter-bar{background:var(--surface);border:1px solid var(--border-light);border-radius:10px;
+  padding:12px 16px;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.f-input,.f-select{background:#f8f9fb;border:1px solid #d1d9e6;color:var(--text);
+  padding:6px 10px;border-radius:6px;font-size:0.78rem;outline:none;font-family:inherit;
+  transition:border-color .15s}
+.f-input:focus,.f-select:focus{border-color:var(--accent)}
+.f-input{flex:1;min-width:200px}
+.f-btn{padding:6px 14px;background:var(--accent);border:none;color:#fff;
+  border-radius:6px;font-size:0.78rem;font-weight:600;transition:background .15s}
+.f-btn:hover{background:#3a7de6}
+.f-btn.secondary{background:#f1f3f8;color:var(--muted);border:1px solid #d1d9e6}
+.f-btn.secondary:hover{background:#e3e7ef}
+
+/* ── LOG TABLE ── */
+.log-wrap{background:var(--surface);border:1px solid var(--border-light);
+  border-radius:10px;overflow:hidden;flex:1}
+.log-wrap-head{padding:12px 16px;border-bottom:1px solid var(--border-light);
+  display:flex;align-items:center;justify-content:space-between}
+.log-wrap-head h3{font-size:0.85rem;font-weight:700;display:flex;align-items:center;gap:8px}
+.log-count-badge{font-size:0.72rem;color:var(--muted);font-weight:normal}
+.tbl-scroll{overflow-x:auto;max-height:calc(100vh - 380px);overflow-y:auto}
+table{width:100%;border-collapse:collapse}
+thead th{background:#f8f9fb;padding:8px 12px;text-align:left;
+  font-size:0.68rem;font-weight:700;text-transform:uppercase;letter-spacing:.05em;
+  color:var(--muted);border-bottom:2px solid var(--border-light);white-space:nowrap;
+  position:sticky;top:0}
+tbody td{padding:7px 12px;border-bottom:1px solid var(--border-light);font-size:0.8rem;
+  vertical-align:middle}
+tbody tr:last-child td{border-bottom:none}
+tbody tr:hover td{background:#f8f9fb;cursor:pointer}
+tbody tr.selected td{background:rgba(74,144,226,.07)}
+.ts-cell{color:var(--muted);white-space:nowrap;font-variant-numeric:tabular-nums;
+  font-family:'Cascadia Code','Fira Code',monospace;font-size:11px}
+.host-cell{white-space:nowrap;font-weight:600;color:var(--navy);max-width:80px;
+  overflow:hidden;text-overflow:ellipsis}
+.fac-cell{white-space:nowrap;font-size:0.72rem;color:var(--muted)}
+.msg-cell{word-break:break-all;max-width:400px;line-height:1.4;font-size:11.5px}
+
+/* ── SEVERITY BADGES ── */
+.sev{display:inline-flex;align-items:center;padding:2px 7px;border-radius:4px;
+  font-size:0.68rem;font-weight:700;white-space:nowrap}
+.sev-emerg,.sev-alert,.sev-crit,.sev-err{background:var(--err-bg);color:var(--err-col)}
+.sev-warn{background:var(--warn-bg);color:var(--warn-col)}
+.sev-notice{background:var(--notice-bg);color:var(--notice-col)}
+.sev-info{background:var(--ok-bg);color:var(--ok)}
+.sev-debug{background:var(--debug-bg);color:var(--debug-col)}
 
 /* ── DETAIL DRAWER ── */
-.detail-drawer{position:fixed;bottom:0;left:220px;right:300px;
-  background:var(--surface2);border-top:1px solid var(--border);
-  padding:12px 16px;font-size:12px;line-height:1.6;
-  transition:transform .2s;transform:translateY(100%);max-height:200px;overflow-y:auto}
-.detail-drawer.open{transform:none}
-.detail-label{font-size:10px;font-weight:700;text-transform:uppercase;
-  letter-spacing:.07em;color:var(--muted);margin-right:8px}
+.detail-drawer{background:#1e2d4a;border-top:1px solid var(--border-dark);
+  padding:12px 20px;font-size:12px;line-height:1.65;color:#c8d0e0;
+  transition:max-height .2s;max-height:0;overflow:hidden}
+.detail-drawer.open{max-height:160px}
+.detail-label{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;
+  color:#4e6080;margin-right:6px}
+.detail-msg{font-family:'Cascadia Code','Fira Code',monospace;font-size:11.5px;
+  color:#7eb8ff;margin-top:6px;word-break:break-all}
+.drawer-close{float:right;background:none;border:none;color:#4e6080;cursor:pointer;font-size:16px}
 
-@media(max-width:900px){
-  .body{grid-template-columns:1fr}
-  .sidebar,.ai-panel{display:none}
-  .detail-drawer{left:0;right:0}
-}
+/* ── PAGINATION ── */
+.pag-row{display:flex;align-items:center;gap:6px;padding:12px 16px;border-top:1px solid var(--border-light);justify-content:flex-end}
+.pag-btn{padding:4px 10px;border:1px solid #d1d9e6;background:#fff;
+  border-radius:5px;cursor:pointer;font-size:0.76rem;color:var(--muted)}
+.pag-btn:hover{background:#f0f4ff;border-color:var(--accent);color:var(--accent)}
+.pag-btn.active{background:var(--accent);color:#fff;border-color:var(--accent)}
+.pag-btn:disabled{opacity:.4;cursor:not-allowed}
+
+@media(max-width:900px){.sidebar{display:none}.stat-row{grid-template-columns:1fr 1fr}}
 </style>
 </head>
 <body>
-<div class="app">
-  <header class="topbar">
-    <div class="tb-logo">
-      <div class="tb-logo-icon">SL</div>
-      Syslog Viewer
+<div class="wrapper">
+
+<!-- ── SIDEBAR ── -->
+<aside class="sidebar">
+  <div class="sb-brand">
+    <div class="sb-brand-icon">SL</div>
+    <div>
+      <div class="sb-brand-name">Syslog 뷰어</div>
+      <div class="sb-brand-sub">AI 로그 분석 플랫폼</div>
     </div>
-    <span class="tb-sep"></span>
-    <div class="tb-status"><span class="pulse"></span>수신 중</div>
-    <div class="tb-badge">DEMO — 가상 로그 데이터</div>
-  </header>
+  </div>
+  <nav class="sb-nav">
+    <div class="sb-section">소스 장비</div>
+    <button class="sb-item active" id="src-all" onclick="filterHost('',this)">🌐 전체 장비</button>
+    <button class="sb-item" id="src-1" onclick="filterHost('OOO-01',this)">🔥 OOO-01 (방화벽)</button>
+    <button class="sb-item" id="src-2" onclick="filterHost('OOO-02',this)">🔀 OOO-02 (코어)</button>
+    <button class="sb-item" id="src-3" onclick="filterHost('OOO-03',this)">🔀 OOO-03 (액세스)</button>
+    <button class="sb-item" id="src-4" onclick="filterHost('OOO-04',this)">📡 OOO-04 (무선AP)</button>
+    <button class="sb-item" id="src-5" onclick="filterHost('OOO-05',this)">🖥 OOO-05 (서버)</button>
+    <button class="sb-item" id="src-6" onclick="filterHost('OOO-06',this)">🔑 OOO-06 (RADIUS)</button>
 
-  <div class="body">
-    <!-- SIDEBAR -->
-    <aside class="sidebar">
-      <div class="sb-sec">
-        <div class="sb-sec-label">소스</div>
-        <button class="sb-item active" onclick="filterHost('')">🌐 전체 장비</button>
-        <button class="sb-item" onclick="filterHost('fw01')">🔥 fw01 (방화벽)</button>
-        <button class="sb-item" onclick="filterHost('sw-core01')">🔀 sw-core01 (코어)</button>
-        <button class="sb-item" onclick="filterHost('sw-access02')">🔀 sw-access02 (액세스)</button>
-        <button class="sb-item" onclick="filterHost('ap-lobby')">📡 ap-lobby (AP)</button>
-        <button class="sb-item" onclick="filterHost('server01')">🖥 server01 (서버)</button>
-        <button class="sb-item" onclick="filterHost('radius01')">🔑 radius01 (RADIUS)</button>
-      </div>
-      <div class="sb-sec" style="margin-top:4px">
-        <div class="sb-sec-label">심각도</div>
-        <div class="severity-filter" id="sev-filters"></div>
-      </div>
-      <div class="sb-sec" style="margin-top:4px">
-        <div class="sb-sec-label">통계</div>
-        <div style="padding:6px 10px;display:flex;flex-direction:column;gap:5px" id="sev-stat"></div>
-      </div>
-    </aside>
+    <div class="sb-section" style="margin-top:8px">심각도</div>
+    <button class="sb-item active" onclick="filterSev('',this)"><span class="sb-dot" style="background:#9ca3af"></span>전체</button>
+    <button class="sb-item" onclick="filterSev('ERR',this)"><span class="sb-dot" style="background:#ef4444"></span>오류 이상</button>
+    <button class="sb-item" onclick="filterSev('WARN',this)"><span class="sb-dot" style="background:#f59e0b"></span>경고</button>
+    <button class="sb-item" onclick="filterSev('INFO',this)"><span class="sb-dot" style="background:#22c55e"></span>정보</button>
+    <button class="sb-item" onclick="filterSev('DEBUG',this)"><span class="sb-dot" style="background:#6b7a99"></span>디버그</button>
 
-    <!-- MAIN -->
-    <main class="main">
-      <div class="toolbar">
-        <div class="search-box">
-          <span class="search-icon">🔍</span>
-          <input type="text" id="search-inp" placeholder="메시지, 호스트 검색..." oninput="applyFilters()">
-        </div>
-        <select class="tb-select" id="facility-sel" onchange="applyFilters()">
-          <option value="">Facility 전체</option>
-          <option value="kernel">kernel</option>
-          <option value="user">user</option>
-          <option value="auth">auth</option>
-          <option value="syslog">syslog</option>
-          <option value="local0">local0</option>
-        </select>
-        <button class="tb-btn on" id="stream-btn" onclick="toggleStream()">⏸ 스트리밍 중</button>
-        <button class="tb-btn" onclick="clearLogs()">🗑 초기화</button>
-        <span style="font-size:11px;color:var(--muted);white-space:nowrap" id="log-count">0 건</span>
+    <div class="sb-section" style="margin-top:8px">현황</div>
+    <div style="padding:4px 10px;display:flex;flex-direction:column;gap:5px" id="sev-counts"></div>
+  </nav>
+  <div class="sb-footer">DEMO 가상 데이터</div>
+</aside>
+
+<!-- ── MAIN ── -->
+<div class="main">
+  <div class="topbar">
+    <div class="tb-left">
+      <span class="tb-breadcrumb"><a href="#">eduroam</a> / 로그 분석</span>
+    </div>
+    <div class="tb-right">
+      <div class="static-pill"><div class="static-dot"></div>데모 정적 로그</div>
+      <span class="demo-badge">DEMO</span>
+    </div>
+  </div>
+
+  <div class="content">
+    <!-- STAT ROW -->
+    <div class="stat-row">
+      <div class="stat-card">
+        <div><div class="label">총 로그</div><div class="val" id="st-total" style="color:var(--accent)">0</div></div>
+        <div class="icon" style="background:rgba(74,144,226,.1);color:var(--accent)">📋</div>
       </div>
-      <div class="log-scroll">
-        <table class="log-tbl">
-          <thead><tr>
-            <th style="width:120px">타임스탬프</th>
-            <th style="width:70px">심각도</th>
-            <th style="width:90px">호스트</th>
-            <th style="width:70px">Facility</th>
-            <th>메시지</th>
-          </tr></thead>
+      <div class="stat-card">
+        <div><div class="label">오류 이상</div><div class="val" id="st-err" style="color:#dc2626">0</div></div>
+        <div class="icon" style="background:#fee2e2;color:#dc2626">❌</div>
+      </div>
+      <div class="stat-card">
+        <div><div class="label">경고</div><div class="val" id="st-warn" style="color:#d97706">0</div></div>
+        <div class="icon" style="background:#fef3c7;color:#d97706">⚠️</div>
+      </div>
+      <div class="stat-card">
+        <div><div class="label">활성 장비</div><div class="val" id="st-hosts" style="color:#059669">0</div></div>
+        <div class="icon" style="background:#dcfce7;color:#059669">🖥</div>
+      </div>
+    </div>
+
+    <!-- FILTER BAR -->
+    <div class="filter-bar">
+      <input type="text" class="f-input" id="search-inp" placeholder="메시지 검색..." oninput="renderTable()">
+      <select class="f-select" id="rows-sel" onchange="renderTable()">
+        <option value="20">20건씩</option>
+        <option value="50" selected>50건씩</option>
+        <option value="100">100건씩</option>
+      </select>
+      <button class="f-btn secondary" onclick="resetFilters()">초기화</button>
+      <span style="font-size:0.76rem;color:var(--muted)" id="filter-info"></span>
+    </div>
+
+    <!-- LOG TABLE -->
+    <div class="log-wrap">
+      <div class="log-wrap-head">
+        <h3>📄 로그 목록 <span class="log-count-badge" id="log-count-badge"></span></h3>
+      </div>
+      <div class="tbl-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th style="width:130px">타임스탬프</th>
+              <th style="width:70px">심각도</th>
+              <th style="width:80px">호스트</th>
+              <th style="width:60px">Facility</th>
+              <th>메시지</th>
+            </tr>
+          </thead>
           <tbody id="log-tbody"></tbody>
         </table>
       </div>
-    </main>
-
-    <!-- AI PANEL -->
-    <aside class="ai-panel">
-      <div class="ai-head">
-        <div class="ai-head-title">🤖 AI 자동 분석</div>
-        <span class="ai-badge">Gemini</span>
+      <div class="detail-drawer" id="detail-drawer">
+        <button class="drawer-close" onclick="closeDetail()">✕</button>
+        <div id="detail-content"></div>
       </div>
-      <div class="ai-body">
-        <div class="ai-card">
-          <div class="ai-card-label" style="color:var(--blue)">📊 현황 요약</div>
-          <div class="stat-row">
-            <div class="stat-mini">
-              <div class="stat-num" id="stat-total" style="color:var(--blue)">0</div>
-              <div class="stat-label">총 로그</div>
-            </div>
-            <div class="stat-mini">
-              <div class="stat-num" id="stat-err" style="color:var(--red)">0</div>
-              <div class="stat-label">오류 이상</div>
-            </div>
-            <div class="stat-mini">
-              <div class="stat-num" id="stat-warn" style="color:var(--yellow)">0</div>
-              <div class="stat-label">경고</div>
-            </div>
-            <div class="stat-mini">
-              <div class="stat-num" id="stat-hosts" style="color:var(--green)">0</div>
-              <div class="stat-label">활성 장비</div>
-            </div>
-          </div>
-        </div>
-
-        <div class="ai-card">
-          <div class="ai-card-label" style="color:var(--purple)">🧠 AI 요약 분석</div>
-          <div class="ai-summary-text" id="ai-summary">로그가 충분히 쌓이면 자동 분석이 시작됩니다...</div>
-          <div class="ai-tags" id="ai-tags"></div>
-        </div>
-
-        <div class="ai-card">
-          <div class="ai-card-label" style="color:var(--orange)">⚠️ 이상 감지 항목</div>
-          <div id="anomaly-list">
-            <div style="font-size:12px;color:var(--dim);font-family:system-ui,sans-serif">
-              이상 패턴 탐지 중...
-            </div>
-          </div>
-        </div>
-
-        <div class="ai-card">
-          <div class="ai-card-label" style="color:var(--green)">📈 Facility 분포</div>
-          <canvas id="fac-chart" height="80" style="width:100%;display:block"></canvas>
-        </div>
-      </div>
-    </aside>
+      <div class="pag-row" id="pag-row"></div>
+    </div>
   </div>
 </div>
 
-<!-- DETAIL DRAWER -->
-<div class="detail-drawer" id="detail-drawer">
-  <div style="display:flex;justify-content:space-between;margin-bottom:8px">
-    <span style="font-size:12px;font-weight:700">로그 상세</span>
-    <button onclick="closeDetail()" style="background:none;border:none;color:var(--muted);cursor:pointer;font-size:14px">✕</button>
-  </div>
-  <div id="detail-body"></div>
 </div>
 
 <script>
-const HOSTS = ['fw01','sw-core01','sw-access02','ap-lobby','server01','radius01'];
-const FACILITIES = ['kernel','user','auth','syslog','local0','local1'];
+const HOSTS = ['OOO-01','OOO-02','OOO-03','OOO-04','OOO-05','OOO-06'];
+const FACILITY = 'OOO';
+
 const SEV_MAP = [
-  {id:0,name:'EMERG',cls:'sev-emerg',col:'#F85149'},
-  {id:1,name:'ALERT',cls:'sev-alert',col:'#F85149'},
-  {id:2,name:'CRIT', cls:'sev-crit', col:'#F85149'},
-  {id:3,name:'ERR',  cls:'sev-err',  col:'#ff7b72'},
-  {id:4,name:'WARN', cls:'sev-warn', col:'#D29922'},
-  {id:5,name:'NOTICE',cls:'sev-notice',col:'#58A6FF'},
-  {id:6,name:'INFO', cls:'sev-info', col:'#3FB950'},
-  {id:7,name:'DEBUG',cls:'sev-debug',col:'#484F58'},
+  {id:0,name:'EMERG', cls:'sev-emerg', group:'ERR',  color:'#ef4444'},
+  {id:1,name:'ALERT', cls:'sev-alert', group:'ERR',  color:'#ef4444'},
+  {id:2,name:'CRIT',  cls:'sev-crit',  group:'ERR',  color:'#ef4444'},
+  {id:3,name:'ERR',   cls:'sev-err',   group:'ERR',  color:'#f97316'},
+  {id:4,name:'WARN',  cls:'sev-warn',  group:'WARN', color:'#f59e0b'},
+  {id:5,name:'NOTICE',cls:'sev-notice',group:'INFO', color:'#6366f1'},
+  {id:6,name:'INFO',  cls:'sev-info',  group:'INFO', color:'#22c55e'},
+  {id:7,name:'DEBUG', cls:'sev-debug', group:'DEBUG',color:'#6b7a99'},
 ];
 
-const MSG_POOL = {
-  fw01:[
-    [3,'%ASA-3-106014: Deny TCP from 10.5.33.21/4123 to 192.168.1.1/443, ACL:OUTSIDE_IN'],
-    [4,'%ASA-4-106023: Deny tcp src outside:10.5.33.21/58102 dst inside:192.168.1.5/22 by access-group'],
-    [5,'%ASA-5-111008: User admin executed command: show conn count'],
-    [6,'%ASA-6-302013: Built outbound TCP connection 123456 for outside:8.8.8.8/53'],
-    [6,'%ASA-6-302014: Teardown TCP connection for duration 0:00:30 bytes 1024'],
-    [4,'%ASA-4-733100: [ Scanning] drop rate-1 exceeded. Current burst rate is 15/s, max 10/s'],
-  ],
-  'sw-core01':[
-    [5,'%SYS-5-CONFIG_I: Configured from console by admin on vty0'],
-    [3,'%LINEPROTO-3-UPDOWN: Line protocol on Interface GigabitEthernet0/0, changed state to down'],
-    [5,'%LINEPROTO-5-UPDOWN: Line protocol on Interface GigabitEthernet0/1, changed state to up'],
-    [6,'%SYS-6-LOGGINGHOST_STARTSTOP: Logging to host 10.0.0.5 port 514 started'],
-    [4,'%OSPF-4-ADJCHG: Process 1, Nbr 10.1.1.2 on GigabitEthernet0/2 from FULL to DOWN, Dead timer expired'],
-  ],
-  'sw-access02':[
-    [6,'%LINK-6-UPDOWN: Interface FastEthernet0/5, changed state to up'],
-    [6,'%LINK-6-UPDOWN: Interface FastEthernet0/5, changed state to down'],
-    [4,'%STORM_CONTROL-4-SHUTDOWN: A packet storm was detected on Fa0/9. The interface has been disabled'],
-    [5,'%SYS-5-CONFIG_I: Configured from console by admin'],
-    [7,'%CDP-7-DUPLEX_MISMATCH: duplex mismatch discovered on FastEthernet0/12'],
-  ],
-  'ap-lobby':[
-    [6,'APF-6: 802.11 Deauth received from client 7c:21:4a:33:aa:bb reason 3'],
-    [6,'APF-6: 802.11 Auth Req from client 7c:21:4a:33:aa:bb'],
-    [4,'APF-4: 802.11 Association failed for client bc:5f:f4:55:cc:dd - RSN IE mismatch'],
-    [5,'APF-5: Client e8:3a:12:77:dd:ee associated on SSID eduroam channel 36'],
-    [6,'APF-6: Rogue AP detected: BSSID 00:11:22:aa:bb:cc SSID FreeWifi on channel 6'],
-  ],
-  server01:[
-    [6,'kernel: EXT4-fs (sda1): re-mounted. Opts: data=ordered'],
-    [4,'kernel: NOHZ tick-stop error - RCU detected stall in CPU 0'],
-    [3,'systemd[1]: service nginx.service: Failed with result exit-code'],
-    [6,'sshd[12341]: Accepted publickey for admin from 10.0.0.1 port 55123 ssh2'],
-    [4,'sshd[12399]: Failed password for root from 203.0.113.44 port 11211 ssh2'],
-    [5,'cron[11234]: (root) CMD (/usr/bin/logrotate /etc/logrotate.conf)'],
-  ],
-  radius01:[
-    [6,'radiusd[1234]: Login OK: [user01@example.ac.kr] (from client fw01 port 1 via TLS tunnel)'],
-    [4,'radiusd[1234]: Login incorrect (Bad Password): [baduser@test.ac.kr] (from client fw01 port 1)'],
-    [6,'radiusd[1234]: Login OK: [visitor@another.ac.kr] (from client ap-lobby port 0 cli 7c:21:4a:33)'],
-    [3,'radiusd[1234]: TLS Alert write:fatal:unknown CA'],
-    [5,'radiusd[1234]: INFO: EAP/PEAP: TLS established for user01@example.ac.kr'],
-  ],
-};
+const MSG_POOL = [
+  [3,'Deny TCP src:OOO/XXXX dst:OOO/443 by ACL rule'],
+  [4,'Deny tcp src OOO/XXXX dst OOO/22 by access-group policy'],
+  [5,'Executed command: show interface status — user ooo'],
+  [6,'Built outbound TCP connection OOO for external OOO/53'],
+  [6,'Teardown TCP connection — duration 0:00:30 bytes 1024'],
+  [4,'Rate limit exceeded: burst rate 15/s max 10/s — scanning detected'],
+  [5,'Configured from management console by ooo'],
+  [3,'Line protocol on Interface GigabitEthernet0/0 changed state to down'],
+  [5,'Line protocol on Interface GigabitEthernet0/1 changed state to up'],
+  [6,'Logging host OOO port 514 started'],
+  [4,'OSPF adjacency process 1, Nbr OOO.OOO.OOO.OOO from FULL to DOWN, Dead timer expired'],
+  [6,'Interface FastEthernet0/5 changed state to up'],
+  [6,'Interface FastEthernet0/5 changed state to down'],
+  [4,'Storm control: packet storm detected on port Fa0/9 — interface disabled'],
+  [7,'Duplex mismatch discovered on FastEthernet0/12'],
+  [6,'802.11 Deauth received from client OOO:OOO:OOO reason 3'],
+  [6,'802.11 Auth Req received from client OOO:OOO:OOO'],
+  [4,'802.11 Association failed for client OOO:OOO:OOO — RSN IE mismatch'],
+  [5,'Client OOO:OOO:OOO associated on SSID eduroam channel 36'],
+  [6,'Rogue AP detected: BSSID OOO:OOO:OOO SSID Unknown on channel 6'],
+  [6,'EXT4-fs (sda1): re-mounted. Opts: data=ordered'],
+  [4,'NOHZ tick-stop error — RCU detected stall in CPU 0'],
+  [3,'service nginx.service: Failed with result exit-code'],
+  [6,'Accepted publickey for ooo from OOO.OOO.OOO.OOO port OOO ssh2'],
+  [4,'Failed password for ooo from OOO.OOO.OOO.OOO port OOO ssh2'],
+  [5,'(ooo) CMD (/usr/bin/logrotate /etc/logrotate.conf)'],
+  [6,'Login OK: [ooo@ooo.ac.kr] (from client OOO via TLS tunnel)'],
+  [4,'Login incorrect (Bad Password): [ooo@ooo.ac.kr] (from client OOO)'],
+  [6,'Login OK: [ooo@ooo.ac.kr] (from client OOO cli OOO:OOO)'],
+  [3,'TLS Alert write:fatal:unknown CA'],
+  [5,'EAP/PEAP: TLS established for ooo@ooo.ac.kr'],
+  [6,'NAS OOO: Access-Accept for user ooo@ooo.ac.kr'],
+  [4,'NAS OOO: Access-Reject for user ooo@ooo.ac.kr — unknown realm'],
+  [6,'DHCP: OOO.OOO.OOO.OOO leased to client OOO:OOO:OOO for 86400s'],
+  [5,'Backup task completed successfully — 0 errors'],
+  [6,'Scheduled maintenance check passed — all services nominal'],
+  [4,'Certificate expires in 14 days — OOO authority OOO'],
+  [2,'Disk usage on /var/log exceeded 90% — immediate action required'],
+  [6,'Interface tunnel0 keepalive timeout — renegotiating'],
+  [7,'Debug: EAP state machine reset for OOO:OOO:OOO'],
+];
 
-let logs = [];
-let streaming = true;
+let allLogs = [];
 let hostFilter = '';
-let sevFilter = new Set([0,1,2,3,4,5,6,7]);
+let sevGroupFilter = '';
 let searchQ = '';
-let facFilter = '';
-let selectedRow = null;
-let streamTimer = null;
+let currentPage = 1;
+let selectedId = null;
+const PAGE_ROWS = () => parseInt(document.getElementById('rows-sel').value);
 
-// ── SEVERITY FILTERS ──
-(function initSevFilters(){
-  const wrap = document.getElementById('sev-filters');
-  SEV_MAP.forEach(s=>{
-    const btn = document.createElement('button');
-    btn.className = 'sev-btn on';
-    btn.id = 'sev-btn-'+s.id;
-    btn.onclick = ()=>toggleSev(s.id);
-    btn.innerHTML = `<span class="sev-dot" style="background:${s.col}"></span> ${s.name}`;
-    btn.style.display='flex'; btn.style.alignItems='center'; btn.style.gap='6px';
-    wrap.appendChild(btn);
-  });
-})();
-
-function toggleSev(id){
-  if(sevFilter.has(id)) sevFilter.delete(id); else sevFilter.add(id);
-  document.getElementById('sev-btn-'+id).classList.toggle('on', sevFilter.has(id));
-  applyFilters();
-}
-
-// ── LOG GENERATION ──
-function genLog(){
-  const host = HOSTS[Math.floor(Math.random()*HOSTS.length)];
-  const pool = MSG_POOL[host];
-  const [sev, msg] = pool[Math.floor(Math.random()*pool.length)];
-  const fac = FACILITIES[Math.floor(Math.random()*FACILITIES.length)];
-  const now = new Date();
-  return {id: logs.length+1, ts:now, host, sev, fac, msg};
-}
-
-function addLog(log){
-  logs.unshift(log);
-  if(logs.length > 500) logs.pop();
-  applyFilters();
-  updateStats();
-  if(logs.length % 10 === 0) updateAI();
-}
-
-function startStream(){
-  if(streamTimer) clearInterval(streamTimer);
-  streamTimer = setInterval(()=>{
-    const n = Math.random()>0.6?2:1;
-    for(let i=0;i<n;i++) addLog(genLog());
-  }, 800);
-}
-
-function toggleStream(){
-  streaming = !streaming;
-  const btn = document.getElementById('stream-btn');
-  if(streaming){
-    startStream();
-    btn.classList.add('on');
-    btn.textContent='⏸ 스트리밍 중';
-  } else {
-    clearInterval(streamTimer);
-    btn.classList.remove('on');
-    btn.textContent='▶ 재시작';
+// ── GENERATE STATIC LOGS ──
+function generateLogs(n) {
+  const now = new Date('2026-12-08T14:30:00');
+  const logs = [];
+  for (let i = 0; i < n; i++) {
+    const ago = i * 73 + Math.floor(i * 1.4);
+    const ts = new Date(now.getTime() - ago * 1000);
+    const host = HOSTS[Math.floor(Math.random() * HOSTS.length)];
+    const [sev, msg] = MSG_POOL[Math.floor(Math.random() * MSG_POOL.length)];
+    logs.push({ id: i + 1, ts, host, sev, fac: FACILITY, msg });
   }
+  return logs;
 }
 
-function clearLogs(){ logs=[]; applyFilters(); updateStats(); }
-function filterHost(h){ hostFilter=h; document.querySelectorAll('.sb-item').forEach(b=>b.classList.remove('active')); event.currentTarget.classList.add('active'); applyFilters(); }
+// ── FILTERS ──
+function filterHost(h, btn) {
+  hostFilter = h;
+  document.querySelectorAll('.sb-item[id^="src-"]').forEach(b => b.classList.remove('active'));
+  document.getElementById('src-all').classList.remove('active');
+  if (btn) btn.classList.add('active');
+  currentPage = 1;
+  renderTable();
+}
+
+function filterSev(g, btn) {
+  sevGroupFilter = g;
+  document.querySelectorAll('.sb-item:not([id^="src-"])').forEach(b => b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  currentPage = 1;
+  renderTable();
+}
+
+function resetFilters() {
+  hostFilter = '';
+  sevGroupFilter = '';
+  document.getElementById('search-inp').value = '';
+  searchQ = '';
+  document.querySelectorAll('.sb-item').forEach(b => b.classList.remove('active'));
+  document.getElementById('src-all').classList.add('active');
+  currentPage = 1;
+  renderTable();
+}
+
+function getFiltered() {
+  const q = document.getElementById('search-inp').value.toLowerCase();
+  return allLogs.filter(l => {
+    if (hostFilter && l.host !== hostFilter) return false;
+    if (sevGroupFilter && SEV_MAP[l.sev].group !== sevGroupFilter) return false;
+    if (q && !l.msg.toLowerCase().includes(q)) return false;
+    return true;
+  });
+}
 
 // ── RENDER ──
-function applyFilters(){
-  searchQ = document.getElementById('search-inp').value.toLowerCase();
-  facFilter = document.getElementById('facility-sel').value;
+function renderTable() {
+  const filtered = getFiltered();
+  const perPage = PAGE_ROWS();
+  const totalPages = Math.max(1, Math.ceil(filtered.length / perPage));
+  if (currentPage > totalPages) currentPage = 1;
+
+  const slice = filtered.slice((currentPage - 1) * perPage, currentPage * perPage);
   const tbody = document.getElementById('log-tbody');
-  const frag = document.createDocumentFragment();
-  let count = 0;
-  for(const log of logs){
-    if(hostFilter && log.host!==hostFilter) continue;
-    if(!sevFilter.has(log.sev)) continue;
-    if(searchQ && !log.msg.toLowerCase().includes(searchQ) && !log.host.includes(searchQ)) continue;
-    if(facFilter && log.fac!==facFilter) continue;
-    if(count>=200) break;
-    count++;
+  tbody.innerHTML = '';
+
+  slice.forEach(log => {
     const s = SEV_MAP[log.sev];
     const tr = document.createElement('tr');
-    tr.className = 'stream-row'+(selectedRow===log.id?' selected':'');
-    tr.onclick = ()=>showDetail(log, tr);
+    if (log.id === selectedId) tr.classList.add('selected');
+    const hh = String(log.ts.getHours()).padStart(2,'0');
+    const mm = String(log.ts.getMinutes()).padStart(2,'0');
+    const ss = String(log.ts.getSeconds()).padStart(2,'0');
+    const dd = `2026-12-08 ${hh}:${mm}:${ss}`;
+    tr.onclick = () => showDetail(log, tr);
     tr.innerHTML = `
-      <td class="ts">${log.ts.toLocaleTimeString('ko-KR',{hour12:false})}.${String(log.ts.getMilliseconds()).padStart(3,'0')}</td>
-      <td><span class="sev-badge ${s.cls}">${s.name}</span></td>
-      <td class="host" title="${log.host}">${log.host}</td>
-      <td class="facility">${log.fac}</td>
-      <td class="msg">${escHtml(log.msg)}</td>
-    `;
-    frag.appendChild(tr);
-  }
-  tbody.innerHTML=''; tbody.appendChild(frag);
-  document.getElementById('log-count').textContent = count+' 건 표시';
+      <td class="ts-cell">${dd}</td>
+      <td><span class="sev ${s.cls}">${s.name}</span></td>
+      <td class="host-cell" title="${log.host}">${log.host}</td>
+      <td class="fac-cell">${log.fac}</td>
+      <td class="msg-cell">${escHtml(log.msg)}</td>`;
+    tbody.appendChild(tr);
+  });
+
+  document.getElementById('log-count-badge').textContent = `총 ${filtered.length}건 / ${allLogs.length}건`;
+  document.getElementById('filter-info').textContent =
+    (hostFilter || sevGroupFilter || document.getElementById('search-inp').value)
+      ? `필터 적용 중 — ${filtered.length}건 표시`
+      : '';
+
+  renderPagination(totalPages);
+  updateStats();
 }
 
-function escHtml(s){ return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function renderPagination(total) {
+  const row = document.getElementById('pag-row');
+  if (total <= 1) { row.innerHTML = ''; return; }
+  let html = `<button class="pag-btn" onclick="goPage(${currentPage-1})" ${currentPage===1?'disabled':''}>‹</button>`;
+  const start = Math.max(1, currentPage - 2);
+  const end   = Math.min(total, currentPage + 2);
+  for (let p = start; p <= end; p++) {
+    html += `<button class="pag-btn${p===currentPage?' active':''}" onclick="goPage(${p})">${p}</button>`;
+  }
+  html += `<button class="pag-btn" onclick="goPage(${currentPage+1})" ${currentPage===total?'disabled':''}>›</button>`;
+  row.innerHTML = html;
+}
+
+function goPage(p) { currentPage = p; renderTable(); }
+
+function updateStats() {
+  const errCount  = allLogs.filter(l => SEV_MAP[l.sev].group === 'ERR').length;
+  const warnCount = allLogs.filter(l => l.sev === 4).length;
+  const hosts     = new Set(allLogs.map(l => l.host)).size;
+  document.getElementById('st-total').textContent = allLogs.length;
+  document.getElementById('st-err').textContent   = errCount;
+  document.getElementById('st-warn').textContent  = warnCount;
+  document.getElementById('st-hosts').textContent = hosts;
+
+  const sevCounts = Array(8).fill(0);
+  allLogs.forEach(l => sevCounts[l.sev]++);
+  const sc = document.getElementById('sev-counts');
+  sc.innerHTML = SEV_MAP.filter(s => sevCounts[s.id] > 0).map(s => `
+    <div style="display:flex;align-items:center;gap:8px;font-size:11px;padding:2px 6px">
+      <span style="width:7px;height:7px;border-radius:50%;background:${s.color};flex-shrink:0;display:inline-block"></span>
+      <span style="color:#a0b0c8;flex:1">${s.name}</span>
+      <span style="color:#e2eaf6;font-variant-numeric:tabular-nums">${sevCounts[s.id]}</span>
+    </div>`).join('');
+}
+
+function escHtml(s) {
+  return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
 
 // ── DETAIL ──
-function showDetail(log, tr){
-  selectedRow = log.id;
-  document.querySelectorAll('.log-tbl tr').forEach(r=>r.classList.remove('selected'));
+function showDetail(log, tr) {
+  selectedId = log.id;
+  document.querySelectorAll('tbody tr').forEach(r => r.classList.remove('selected'));
   tr.classList.add('selected');
   const s = SEV_MAP[log.sev];
-  document.getElementById('detail-body').innerHTML = `
-    <span class="detail-label">타임스탬프</span>${log.ts.toLocaleString('ko-KR')} &nbsp;|&nbsp;
+  const hh = String(log.ts.getHours()).padStart(2,'0');
+  const mm = String(log.ts.getMinutes()).padStart(2,'0');
+  const ss = String(log.ts.getSeconds()).padStart(2,'0');
+  document.getElementById('detail-content').innerHTML = `
+    <span class="detail-label">타임스탬프</span>2026-12-08 ${hh}:${mm}:${ss} &nbsp;|&nbsp;
     <span class="detail-label">호스트</span>${log.host} &nbsp;|&nbsp;
-    <span class="detail-label">심각도</span><span class="sev-badge ${s.cls}">${s.name}</span> &nbsp;|&nbsp;
-    <span class="detail-label">Facility</span>${log.fac}<br>
-    <span class="detail-label" style="display:inline-block;margin-top:6px">메시지</span>${escHtml(log.msg)}
-  `;
+    <span class="detail-label">심각도</span><span class="sev ${s.cls}">${s.name}</span> &nbsp;|&nbsp;
+    <span class="detail-label">Facility</span>${log.fac}
+    <div class="detail-msg">${escHtml(log.msg)}</div>`;
   document.getElementById('detail-drawer').classList.add('open');
 }
-function closeDetail(){ document.getElementById('detail-drawer').classList.remove('open'); selectedRow=null; }
 
-// ── STATS ──
-function updateStats(){
-  const sevCounts = Array(8).fill(0);
-  const hosts = new Set();
-  logs.forEach(l=>{ sevCounts[l.sev]++; hosts.add(l.host); });
-  document.getElementById('stat-total').textContent = logs.length;
-  document.getElementById('stat-err').textContent = sevCounts[0]+sevCounts[1]+sevCounts[2]+sevCounts[3];
-  document.getElementById('stat-warn').textContent = sevCounts[4];
-  document.getElementById('stat-hosts').textContent = hosts.size;
-  // sidebar sev stats
-  const ss = document.getElementById('sev-stat');
-  ss.innerHTML = SEV_MAP.filter(s=>sevCounts[s.id]>0).map(s=>`
-    <div style="display:flex;align-items:center;gap:6px;font-size:11px">
-      <span style="width:7px;height:7px;border-radius:50%;background:${s.col};flex-shrink:0;display:inline-block"></span>
-      <span style="color:var(--muted);flex:1">${s.name}</span>
-      <span style="color:var(--text);font-variant-numeric:tabular-nums">${sevCounts[s.id]}</span>
-    </div>
-  `).join('');
-  drawFacChart();
+function closeDetail() {
+  document.getElementById('detail-drawer').classList.remove('open');
+  selectedId = null;
+  document.querySelectorAll('tbody tr').forEach(r => r.classList.remove('selected'));
 }
 
-// ── AI SUMMARY ──
-const AI_SUMMARIES = [
-  {text:'전반적으로 정상 운영 중입니다. fw01에서 외부 TCP 연결 차단 이벤트가 간헐적으로 발생하고 있으며, radius01 인증 처리는 정상 범위 내에 있습니다.',tags:['정상 운영','방화벽 차단 감지','RADIUS 정상']},
-  {text:'sw-access02에서 스톰 컨트롤 이벤트가 감지되었습니다. 포트 Fa0/9의 트래픽 급증 원인을 확인하세요. 나머지 장비는 정상입니다.',tags:['스톰 컨트롤 경고','포트 점검 권장']},
-  {text:'ap-lobby에서 로그 AP(Rogue AP)가 감지되었습니다. 주변 무선 환경을 점검하고 불법 AP 여부를 확인하세요. RADIUS 인증 오류도 2건 발생했습니다.',tags:['로그 AP 감지','인증 오류 2건']},
-  {text:'server01에서 nginx 서비스 장애가 감지되었습니다. 즉각적인 조치가 필요합니다. 외부 IP(203.0.113.44)로부터 SSH 로그인 시도가 반복되고 있습니다.',tags:['서비스 장애','SSH 비인가 접근 시도','즉각 조치 필요']},
-  {text:'전체적으로 안정적인 상태입니다. OSPF 인접 관계가 일시적으로 중단되었다가 복구되었습니다. 로그 패턴에서 이상 징후는 발견되지 않았습니다.',tags:['OSPF 일시 중단','복구 완료','정상 운영']},
-];
-
-const ANOMALIES = [
-  {sev:'🔴',text:'server01: nginx 서비스 장애 감지 (exit-code)',time:'방금 전'},
-  {sev:'🟡',text:'sw-access02: Fa0/9 스톰 컨트롤 — 포트 비활성화',time:'1분 전'},
-  {sev:'🟡',text:'radius01: TLS 인증서 오류 (unknown CA)',time:'2분 전'},
-  {sev:'🟠',text:'ap-lobby: Rogue AP 감지 (SSID: FreeWifi)',time:'3분 전'},
-  {sev:'🔴',text:'fw01: 외부에서 SSH(22) 접근 차단 반복',time:'4분 전'},
-];
-
-let aiIdx = 0;
-function updateAI(){
-  const s = AI_SUMMARIES[aiIdx % AI_SUMMARIES.length]; aiIdx++;
-  document.getElementById('ai-summary').textContent = s.text;
-  document.getElementById('ai-tags').innerHTML = s.tags.map(t=>`
-    <span class="ai-tag" style="background:var(--purple-bg);color:var(--purple);border:1px solid rgba(188,140,255,.3)">${t}</span>
-  `).join('');
-  document.getElementById('anomaly-list').innerHTML = ANOMALIES.slice(0,3+Math.min(2,Math.floor(logs.length/20))).map(a=>`
-    <div class="anomaly-item">
-      <div class="anomaly-sev">${a.sev}</div>
-      <div class="anomaly-text">${a.text}<div class="anomaly-time">${a.time}</div></div>
-    </div>
-  `).join('');
-}
-
-// ── FACILITY CHART ──
-function drawFacChart(){
-  const canvas = document.getElementById('fac-chart');
-  const W = canvas.parentElement.clientWidth||250, H = 80;
-  const dpr = window.devicePixelRatio||1;
-  canvas.width = Math.round(W*dpr); canvas.height = H*dpr;
-  canvas.style.width=W+'px'; canvas.style.height=H+'px';
-  const ctx = canvas.getContext('2d'); ctx.scale(dpr,dpr);
-  const facCounts = {};
-  FACILITIES.forEach(f=>facCounts[f]=0);
-  logs.forEach(l=>{ if(facCounts[l.fac]!==undefined) facCounts[l.fac]++; });
-  const entries = Object.entries(facCounts).filter(([,v])=>v>0).sort((a,b)=>b[1]-a[1]);
-  if(!entries.length){ ctx.fillStyle='#484F58'; ctx.font='11px system-ui'; ctx.textAlign='center'; ctx.fillText('데이터 없음',W/2,H/2+4); return; }
-  const max = entries[0][1]; const pad={t:4,b:16,l:4,r:4};
-  const barW = Math.min(32,(W-pad.l-pad.r)/entries.length-6);
-  const cols=['#58A6FF','#3FB950','#BC8CFF','#D29922','#E06C75','#56B6C2'];
-  entries.forEach(([fac,n],i)=>{
-    const x = pad.l+i*(barW+6);
-    const bh = Math.max(3,((n/max))*(H-pad.t-pad.b));
-    const y = H-pad.b-bh;
-    ctx.fillStyle=cols[i%cols.length];
-    ctx.beginPath();
-    ctx.roundRect(x,y,barW,bh,3);
-    ctx.fill();
-    ctx.fillStyle='#8B949E'; ctx.font='9px monospace'; ctx.textAlign='center';
-    ctx.fillText(fac.slice(0,5),x+barW/2,H-3);
-  });
-}
-
-// INIT
-for(let i=0;i<40;i++){
-  const log = genLog();
-  log.ts = new Date(Date.now()-i*15000-Math.random()*8000);
-  logs.push(log);
-}
-applyFilters(); updateStats(); updateAI();
-startStream();
+// ── INIT ──
+allLogs = generateLogs(50);
+renderTable();
 </script>
 </body>
 </html>

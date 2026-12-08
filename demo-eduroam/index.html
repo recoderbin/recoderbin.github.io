@@ -3,247 +3,174 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>eduroam NRO 관리 포털 — DEMO</title>
+<title>eduroam.kr — 역할별 데모</title>
 <style>
 :root{
-  --navy:#0A1628;--navy-lt:#0F2040;--blue:#1565C0;--cyan:#0288D1;
-  --bg:#F0F4F8;--surface:#fff;--border:#D0DAE8;
-  --text:#0D1B2A;--muted:#546E7A;--ok:#2E7D32;--ok-lt:#E8F5E9;
-  --warn:#E65100;--warn-lt:#FFF3E0;--sw:220px;--hh:52px;
+  --navy:#1a2340; --accent:#4a90e2;
+  --bg:#f4f6f9; --surface:#fff; --border:#eef1f7;
+  --text:#1a2340; --muted:#6b7a99;
 }
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
 body{font-family:'Apple SD Gothic Neo','Noto Sans KR',system-ui,sans-serif;
-  font-size:14px;color:var(--text);background:var(--bg);min-height:100vh}
-button{font-family:inherit;cursor:pointer}
+  background:var(--bg);color:var(--text);min-height:100vh}
 
-.sidebar{position:fixed;top:0;left:0;bottom:0;width:var(--sw);
-  background:var(--navy);display:flex;flex-direction:column;z-index:100}
-.sb-logo{padding:16px 16px 12px;border-bottom:1px solid rgba(255,255,255,.08)}
-.sb-logo-row{display:flex;align-items:center;gap:10px}
-.sb-logo-icon{width:30px;height:30px;background:var(--blue);border-radius:7px;
-  display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:900;color:#fff}
-.sb-logo-name{font-size:13.5px;font-weight:700;color:#fff}
-.sb-logo-sub{font-size:10px;color:rgba(255,255,255,.35);margin-top:1px}
-.sb-nav{flex:1;padding:8px 10px}
-.sb-label{font-size:10px;font-weight:700;color:rgba(255,255,255,.28);
-  text-transform:uppercase;letter-spacing:.08em;padding:11px 8px 4px}
-.sb-item{display:flex;align-items:center;gap:9px;padding:9px 10px;border-radius:7px;
-  cursor:pointer;color:rgba(255,255,255,.6);font-size:13px;font-weight:500;
-  transition:all .15s;border:none;background:none;width:100%;text-align:left}
-.sb-item:hover{background:var(--navy-lt);color:rgba(255,255,255,.9)}
-.sb-item.active{background:rgba(21,101,192,.3);color:#fff}
-.sb-dot{width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.2);flex-shrink:0}
-.sb-icon{font-size:14px;width:18px;text-align:center}
-.sb-footer{padding:12px 14px;border-top:1px solid rgba(255,255,255,.08);display:flex;align-items:center;gap:9px}
-.sb-av{width:30px;height:30px;border-radius:50%;background:var(--blue);color:#fff;
-  display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700}
-.sb-name{font-size:12.5px;font-weight:600;color:#fff}
-.sb-role{font-size:10px;color:rgba(255,255,255,.4)}
+/* HEADER */
+.hdr{background:var(--navy);padding:0 32px;height:60px;display:flex;align-items:center;gap:14px;
+  box-shadow:0 2px 8px rgba(0,0,0,.2)}
+.hdr-logo{display:flex;align-items:center;gap:10px}
+.hdr-logo-icon{width:36px;height:36px;background:var(--accent);border-radius:8px;
+  display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:900;color:#fff}
+.hdr-logo-name{font-size:1rem;font-weight:800;color:#fff}
+.hdr-logo-tld{color:var(--accent);font-size:1rem;font-weight:800}
+.hdr-sep{flex:1}
+.demo-badge{background:rgba(74,144,226,.2);border:1px solid rgba(74,144,226,.5);
+  color:#7eb8ff;font-size:.65rem;font-weight:700;padding:4px 10px;border-radius:4px;letter-spacing:.08em}
 
-.topbar{position:fixed;top:0;left:var(--sw);right:0;height:var(--hh);
-  background:var(--surface);border-bottom:1px solid var(--border);
-  display:flex;align-items:center;padding:0 20px;gap:10px;z-index:50}
-.topbar-title{font-size:15px;font-weight:700;flex:1}
-.topbar-badge{padding:2px 9px;border-radius:4px;background:#E3F0FF;color:var(--blue);font-size:11px;font-weight:700}
+/* HERO */
+.hero{background:linear-gradient(135deg,var(--navy) 0%,#1e3a6e 100%);
+  padding:56px 32px 48px;text-align:center;color:#fff}
+.hero h1{font-size:1.8rem;font-weight:800;margin-bottom:12px;line-height:1.3}
+.hero p{font-size:.95rem;color:rgba(255,255,255,.75);max-width:520px;margin:0 auto 10px;line-height:1.7}
+.hero-note{display:inline-block;margin-top:14px;font-size:.78rem;
+  background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);
+  border-radius:6px;padding:6px 16px;color:rgba(255,255,255,.8)}
 
-.content{margin-left:var(--sw);padding-top:var(--hh);min-height:100vh}
-.page{display:none;padding:22px 22px 48px}
-.page.active{display:block}
-
-.card{background:var(--surface);border:1px solid var(--border);border-radius:10px;overflow:hidden;margin-bottom:16px}
-.card-head{padding:12px 16px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;gap:8px}
-.card-head h3{font-size:13.5px;font-weight:700}
-.card-body{padding:16px}
-
-.badge{display:inline-flex;align-items:center;padding:2px 8px;border-radius:12px;font-size:11px;font-weight:600}
-.ok{background:var(--ok-lt);color:var(--ok)}
-.warn{background:var(--warn-lt);color:var(--warn)}
-
-.stat-row{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:18px}
-.stat-card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:18px 20px}
-.stat-top{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin-bottom:10px}
-.stat-icon{font-size:30px;margin-bottom:8px}
-.stat-status{font-size:14px;font-weight:700;margin-top:4px}
-.stat-desc{font-size:12px;color:var(--muted);margin-top:4px}
-
-.map-wrap{position:relative;border-radius:8px;overflow:hidden;background:#E8EEF5;height:320px}
-
-.portal-hero{background:linear-gradient(135deg,var(--blue) 0%,var(--cyan) 100%);
-  color:#fff;border-radius:12px;padding:28px 24px;margin-bottom:20px;display:flex;align-items:center;gap:20px}
-.portal-hero-icon{font-size:44px}
-.portal-hero-name{font-size:22px;font-weight:800;margin-bottom:4px}
-.portal-hero-org{font-size:14px;opacity:.85}
-.portal-hero-btns{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap}
-.portal-btn{padding:9px 18px;border-radius:8px;font-size:13px;font-weight:600;
-  border:2px solid rgba(255,255,255,.8);color:#fff;background:transparent;cursor:pointer;transition:all .15s}
-.portal-btn.primary{background:#fff;color:var(--blue);border-color:#fff}
-.feature-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
-.feature-card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:18px}
-.feature-icon{font-size:28px;margin-bottom:10px}
-.feature-title{font-size:14px;font-weight:700;color:var(--blue);margin-bottom:4px}
-.feature-desc{font-size:12px;color:var(--muted);line-height:1.6}
-
-@media(max-width:900px){.stat-row{grid-template-columns:1fr 1fr}.feature-grid{grid-template-columns:1fr}}
+/* CARDS */
+.cards-wrap{max-width:960px;margin:0 auto;padding:40px 24px}
+.section-title{font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.1em;
+  color:var(--muted);margin-bottom:16px;padding-bottom:8px;border-bottom:2px solid var(--border)}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px;margin-bottom:36px}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:14px;
+  padding:24px 22px;cursor:pointer;text-decoration:none;color:inherit;display:block;
+  transition:all .2s;box-shadow:0 1px 4px rgba(0,0,0,.06)}
+.card:hover{transform:translateY(-3px);box-shadow:0 8px 24px rgba(74,144,226,.12);
+  border-color:var(--accent)}
+.card-top{display:flex;align-items:center;gap:14px;margin-bottom:14px}
+.card-icon{width:46px;height:46px;border-radius:12px;display:flex;align-items:center;
+  justify-content:center;font-size:1.3rem;flex-shrink:0}
+.card-role{font-size:.68rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;
+  color:var(--muted);margin-bottom:3px}
+.card-name{font-size:1rem;font-weight:800;color:var(--text)}
+.card-desc{font-size:.82rem;color:var(--muted);line-height:1.6;margin-bottom:14px}
+.card-features{list-style:none;display:flex;flex-direction:column;gap:4px}
+.card-features li{font-size:.76rem;color:var(--muted);display:flex;align-items:center;gap:6px}
+.card-features li::before{content:'·';color:var(--accent);font-weight:900;font-size:1.1rem;line-height:1}
+.card-arrow{display:flex;align-items:center;justify-content:space-between;margin-top:16px;
+  padding-top:14px;border-top:1px solid var(--border)}
+.card-btn-txt{font-size:.8rem;font-weight:600;color:var(--accent)}
+.card-chev{font-size:.85rem;color:var(--accent)}
 </style>
 </head>
 <body>
 
-<aside class="sidebar">
-  <div class="sb-logo">
-    <div class="sb-logo-row">
-      <div class="sb-logo-icon">edu</div>
-      <div><div class="sb-logo-name">eduroam.kr</div><div class="sb-logo-sub">관리자 포털</div></div>
-    </div>
+<header class="hdr">
+  <div class="hdr-logo">
+    <div class="hdr-logo-icon">e</div>
+    <span><span class="hdr-logo-name">eduroam</span><span class="hdr-logo-tld">.kr</span></span>
   </div>
-  <nav class="sb-nav">
-    <div class="sb-label">메뉴</div>
-    <button class="sb-item active" onclick="showPage('dashboard',this)"><span class="sb-dot"></span><span class="sb-icon">📊</span>대시보드</button>
-    <button class="sb-item" onclick="showPage('coverage',this)"><span class="sb-dot"></span><span class="sb-icon">🗺</span>대한민국 커버리지</button>
-    <div class="sb-label" style="margin-top:8px">서비스</div>
-    <button class="sb-item" onclick="showPage('userportal',this)"><span class="sb-dot"></span><span class="sb-icon">👤</span>사용자 포털</button>
-  </nav>
-  <div class="sb-footer">
-    <div class="sb-av">관</div>
-    <div><div class="sb-name">admin</div><div class="sb-role">시스템 관리자</div></div>
-  </div>
-</aside>
-
-<header class="topbar">
-  <span class="topbar-title" id="topbar-title">대시보드</span>
-  <span class="topbar-badge">DEMO</span>
+  <div class="hdr-sep"></div>
+  <span class="demo-badge">DEMO</span>
 </header>
 
-<main class="content">
+<div class="hero">
+  <h1>eduroam.kr 역할별 데모</h1>
+  <p>eduroam Korea 국가 로밍 오퍼레이터(NRO) 플랫폼의 역할별 화면을 체험할 수 있는 데모입니다.</p>
+  <span class="hero-note">⚠ 모든 데이터는 가상의 더미 데이터입니다. 실제 기관명·IP·계정은 포함되지 않습니다.</span>
+</div>
 
-<div class="page active" id="page-dashboard">
-  <div class="stat-row">
-    <div class="stat-card">
-      <div class="stat-top">참여 기관</div>
-      <div class="stat-icon">🏫</div>
-      <div class="stat-status" style="color:var(--blue)">운영 중</div>
-      <div class="stat-desc">대학 및 연구기관 전국 서비스</div>
-    </div>
-    <div class="stat-card">
-      <div class="stat-top">서비스 지역</div>
-      <div class="stat-icon">🌐</div>
-      <div class="stat-status" style="color:#0288D1">전국 커버리지</div>
-      <div class="stat-desc">17개 시도 전체</div>
-    </div>
-    <div class="stat-card">
-      <div class="stat-top">국제 로밍</div>
-      <div class="stat-icon">🔗</div>
-      <div class="stat-status" style="color:var(--ok)">연결됨</div>
-      <div class="stat-desc">글로벌 eduroam 네트워크 연동</div>
-    </div>
-  </div>
-  <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
-    <div class="card">
-      <div class="card-head"><h3>📡 실시간 인증 현황 (최근 1시간)</h3></div>
-      <div class="card-body"><canvas id="auth-chart" height="160" style="width:100%;display:block"></canvas></div>
-    </div>
-    <div class="card">
-      <div class="card-head"><h3>🌍 국제 로밍 연결 현황</h3></div>
-      <div class="card-body">
-        <div style="display:flex;flex-direction:column;gap:8px">
-          <div style="display:flex;justify-content:space-between;align-items:center;padding:7px 10px;background:var(--bg);border-radius:7px;font-size:13px"><span>🇺🇸 미국 (eduroam US)</span><span class="badge ok">연결됨</span></div>
-          <div style="display:flex;justify-content:space-between;align-items:center;padding:7px 10px;background:var(--bg);border-radius:7px;font-size:13px"><span>🇯🇵 일본 (eduroam JP)</span><span class="badge ok">연결됨</span></div>
-          <div style="display:flex;justify-content:space-between;align-items:center;padding:7px 10px;background:var(--bg);border-radius:7px;font-size:13px"><span>🇩🇪 독일 (DFN-AAI)</span><span class="badge ok">연결됨</span></div>
-          <div style="display:flex;justify-content:space-between;align-items:center;padding:7px 10px;background:var(--bg);border-radius:7px;font-size:13px"><span>🌐 ETLR (flr1/flr2)</span><span class="badge ok">연결됨</span></div>
-          <div style="display:flex;justify-content:space-between;align-items:center;padding:7px 10px;background:var(--bg);border-radius:7px;font-size:13px"><span>🇨🇳 중국 (CERNET)</span><span class="badge warn">지연</span></div>
+<div class="cards-wrap">
+  <div class="section-title">공용 접근</div>
+  <div class="cards" style="grid-template-columns:1fr">
+    <a class="card" href="portal.html">
+      <div class="card-top">
+        <div class="card-icon" style="background:#dbeafe;color:#1e40af">🌐</div>
+        <div>
+          <div class="card-role">Public</div>
+          <div class="card-name">공용 포털</div>
         </div>
       </div>
-    </div>
+      <div class="card-desc">eduroam 서비스 소개 및 대한민국 커버리지 현황, 이용 가이드를 제공하는 공개 포털입니다.</div>
+      <ul class="card-features">
+        <li>eduroam 소개 및 이용 안내</li>
+        <li>대한민국 커버리지 지도</li>
+        <li>역할별 로그인 진입점</li>
+      </ul>
+      <div class="card-arrow"><span class="card-btn-txt">데모 보기</span><span class="card-chev">›</span></div>
+    </a>
   </div>
-</div>
 
-<div class="page" id="page-coverage">
-  <div class="card">
-    <div class="card-head"><h3>🗺 대한민국 eduroam 커버리지</h3></div>
-    <div class="card-body" style="padding:0"><div class="map-wrap"><canvas id="map-canvas" style="width:100%;height:100%;display:block"></canvas></div></div>
-  </div>
-  <div class="card">
-    <div class="card-body" style="font-size:13px;color:var(--muted);line-height:1.8">
-      <strong style="color:var(--text)">📌 서비스 개요</strong><br>
-      eduroam Korea는 전국 17개 시도의 대학 및 연구기관을 대상으로 무선 인터넷 로밍 서비스를 제공합니다.
-      IEEE 802.1X 기반 EAP/TTLS·PEAP 프로토콜로 인증하며 GÉANT을 통해 100개국 이상에서 로밍이 가능합니다.
-    </div>
-  </div>
-</div>
-
-<div class="page" id="page-userportal">
-  <div class="portal-hero">
-    <div class="portal-hero-icon">📶</div>
-    <div>
-      <div class="portal-hero-name">eduroam 사용자 포털</div>
-      <div class="portal-hero-org">언제 어디서나 eduroam으로 연결하세요</div>
-      <div class="portal-hero-btns">
-        <button class="portal-btn primary">👤 내 계정</button>
-        <button class="portal-btn">🔑 비밀번호 설정</button>
+  <div class="section-title">NRO 운영진</div>
+  <div class="cards">
+    <a class="card" href="nro-admin.html">
+      <div class="card-top">
+        <div class="card-icon" style="background:#fef3c7;color:#92400e">👑</div>
+        <div>
+          <div class="card-role">NRO Admin</div>
+          <div class="card-name">NRO 관리자</div>
+        </div>
       </div>
-    </div>
+      <div class="card-desc">전국 eduroam 운영 현황 전체를 관리하는 최상위 관리자 대시보드입니다.</div>
+      <ul class="card-features">
+        <li>전체 인증 통계 대시보드</li>
+        <li>전체 기관 목록 관리</li>
+        <li>로그 조회 및 시스템 설정</li>
+      </ul>
+      <div class="card-arrow"><span class="card-btn-txt">데모 보기</span><span class="card-chev">›</span></div>
+    </a>
+    <a class="card" href="nro-manager.html">
+      <div class="card-top">
+        <div class="card-icon" style="background:#e8f0fe;color:#1a6fd4">🛡</div>
+        <div>
+          <div class="card-role">NRO Manager</div>
+          <div class="card-name">NRO 담당자</div>
+        </div>
+      </div>
+      <div class="card-desc">NRO 운영을 담당하는 직원이 기관 현황 및 인증 로그를 모니터링하는 화면입니다.</div>
+      <ul class="card-features">
+        <li>운영 현황 대시보드</li>
+        <li>기관별 인증 통계 조회</li>
+        <li>장애 및 이상 알림</li>
+      </ul>
+      <div class="card-arrow"><span class="card-btn-txt">데모 보기</span><span class="card-chev">›</span></div>
+    </a>
   </div>
-  <div class="feature-grid">
-    <div class="feature-card"><div class="feature-icon">🔑</div><div class="feature-title">비밀번호 설정·변경</div><div class="feature-desc">eduroam 전용 비밀번호를 셀프로 설정하거나 변경합니다.</div></div>
-    <div class="feature-card"><div class="feature-icon">📋</div><div class="feature-title">인증 로그 조회</div><div class="feature-desc">내 eduroam 접속 기록을 날짜·결과별로 확인합니다.</div></div>
-    <div class="feature-card"><div class="feature-icon">📱</div><div class="feature-title">기기 설정 안내</div><div class="feature-desc">Windows·macOS·iOS·Android별 설정 방법을 안내합니다.</div></div>
-    <div class="feature-card"><div class="feature-icon">🌐</div><div class="feature-title">국제 로밍 안내</div><div class="feature-desc">전 세계 100개국에서 eduroam 사용 방법과 범위를 안내합니다.</div></div>
+
+  <div class="section-title">기관 접근</div>
+  <div class="cards">
+    <a class="card" href="employee.html">
+      <div class="card-top">
+        <div class="card-icon" style="background:#dcfce7;color:#166534">👤</div>
+        <div>
+          <div class="card-role">Institution User</div>
+          <div class="card-name">기관 직원</div>
+        </div>
+      </div>
+      <div class="card-desc">OOO 기관 소속 직원이 자신의 eduroam 이용 현황과 계정을 확인하는 사용자 포털입니다.</div>
+      <ul class="card-features">
+        <li>내 eduroam 접속 이력</li>
+        <li>계정 상태 확인</li>
+        <li>이용 가이드 및 FAQ</li>
+      </ul>
+      <div class="card-arrow"><span class="card-btn-txt">데모 보기</span><span class="card-chev">›</span></div>
+    </a>
+    <a class="card" href="inst-admin.html">
+      <div class="card-top">
+        <div class="card-icon" style="background:#f3e8ff;color:#6b21a8">🔧</div>
+        <div>
+          <div class="card-role">Institution Admin</div>
+          <div class="card-name">기관 관리자</div>
+        </div>
+      </div>
+      <div class="card-desc">OOO 기관의 eduroam 운영을 담당하는 기관 관리자 화면입니다. 사용자 관리와 운영 현황을 확인합니다.</div>
+      <ul class="card-features">
+        <li>기관 eduroam 운영 현황</li>
+        <li>사용자 계정 목록 관리</li>
+        <li>RADIUS 서버 상태 확인</li>
+      </ul>
+      <div class="card-arrow"><span class="card-btn-txt">데모 보기</span><span class="card-chev">›</span></div>
+    </a>
   </div>
 </div>
 
-</main>
-<script>
-const TITLES={dashboard:'대시보드',coverage:'대한민국 커버리지',userportal:'사용자 포털'};
-function showPage(id,btn){
-  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
-  document.querySelectorAll('.sb-item').forEach(b=>b.classList.remove('active'));
-  document.getElementById('page-'+id).classList.add('active');
-  if(btn)btn.classList.add('active');
-  document.getElementById('topbar-title').textContent=TITLES[id]||id;
-  if(id==='coverage')setTimeout(drawMap,50);
-}
-(function(){
-  const canvas=document.getElementById('auth-chart');
-  const dpr=window.devicePixelRatio||1;
-  const W=canvas.parentElement.clientWidth||400,H=160;
-  canvas.width=Math.round(W*dpr);canvas.height=H*dpr;
-  canvas.style.width=W+'px';canvas.style.height=H+'px';
-  const ctx=canvas.getContext('2d');ctx.scale(dpr,dpr);
-  const data=Array.from({length:60},(_,i)=>Math.round(300+Math.sin(i*0.3)*120+Math.random()*80));
-  const max=Math.max(...data);
-  const PAD={t:10,r:10,b:24,l:40},cW=W-PAD.l-PAD.r,cH=H-PAD.t-PAD.b;
-  ctx.strokeStyle='#E8EEF4';ctx.lineWidth=1;
-  for(let i=0;i<=4;i++){const y=PAD.t+cH*i/4;ctx.beginPath();ctx.moveTo(PAD.l,y);ctx.lineTo(PAD.l+cW,y);ctx.stroke();ctx.fillStyle='#90A4AE';ctx.font='10px system-ui';ctx.textAlign='right';ctx.fillText(Math.round(max*(1-i/4)),PAD.l-4,y+3);}
-  const pts=data.map((v,i)=>({x:PAD.l+i/59*cW,y:PAD.t+(1-v/max)*cH}));
-  const grad=ctx.createLinearGradient(0,PAD.t,0,PAD.t+cH);grad.addColorStop(0,'rgba(21,101,192,0.18)');grad.addColorStop(1,'rgba(21,101,192,0.01)');
-  ctx.beginPath();ctx.moveTo(pts[0].x,PAD.t+cH);pts.forEach(p=>ctx.lineTo(p.x,p.y));ctx.lineTo(pts[pts.length-1].x,PAD.t+cH);ctx.fillStyle=grad;ctx.fill();
-  ctx.beginPath();pts.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.strokeStyle='#1565C0';ctx.lineWidth=2;ctx.lineJoin='round';ctx.stroke();
-  ctx.fillStyle='#90A4AE';ctx.textAlign='center';ctx.font='10px system-ui';
-  ['60분 전','45분','30분','15분','지금'].forEach((l,i)=>{ctx.fillText(l,PAD.l+cW*i/4,H-6);});
-})();
-function drawMap(){
-  const canvas=document.getElementById('map-canvas');
-  const W=canvas.parentElement.clientWidth||500,H=320;
-  canvas.width=W;canvas.height=H;
-  const ctx=canvas.getContext('2d');
-  ctx.fillStyle='#E8EEF5';ctx.fillRect(0,0,W,H);
-  const sx=W*0.12,sy=H*0.06,sw=W*0.74,sh=H*0.86;
-  ctx.fillStyle='#C8D8E4';
-  ctx.beginPath();
-  ctx.moveTo(sx+sw*0.35,sy);
-  ctx.bezierCurveTo(sx+sw*0.5,sy+sh*0.05,sx+sw*0.7,sy+sh*0.1,sx+sw*0.75,sy+sh*0.3);
-  ctx.bezierCurveTo(sx+sw*0.8,sy+sh*0.5,sx+sw*0.85,sy+sh*0.65,sx+sw*0.9,sy+sh*0.75);
-  ctx.bezierCurveTo(sx+sw*0.85,sy+sh*0.95,sx+sw*0.6,sy+sh,sx+sw*0.4,sy+sh*0.95);
-  ctx.bezierCurveTo(sx+sw*0.2,sy+sh*0.9,sx+sw*0.1,sy+sh*0.75,sx+sw*0.15,sy+sh*0.55);
-  ctx.bezierCurveTo(sx,sy+sh*0.4,sx+sw*0.05,sy+sh*0.2,sx+sw*0.35,sy);
-  ctx.fill();ctx.strokeStyle='#8CAFC0';ctx.lineWidth=1.5;ctx.stroke();
-  [[.5,.12,.28],[.56,.22,.22],[.74,.35,.18],[.46,.4,.16],[.63,.18,.12],[.69,.5,.11],[.33,.58,.10],[.49,.32,.08],[.6,.3,.08],[.4,.7,.07],[.35,.8,.06],[.65,.7,.07],[.7,.65,.09],[.42,.88,.05]].forEach(([rx,ry,w])=>{
-    const x=sx+sw*rx,y=sy+sh*ry,r=Math.max(12,Math.min(28,w*120));
-    const g=ctx.createRadialGradient(x,y,0,x,y,r);
-    g.addColorStop(0,'rgba(21,101,192,0.4)');g.addColorStop(1,'rgba(21,101,192,0)');
-    ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fillStyle=g;ctx.fill();
-  });
-  ctx.fillStyle='rgba(0,0,0,.5)';ctx.font='11px system-ui';ctx.textAlign='left';ctx.fillText('● 색이 진할수록 eduroam 서비스 밀도 높음',8,H-8);
-}
-</script>
 </body>
 </html>

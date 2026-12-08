@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>NRO 담당자 대시보드 | eduroam.kr Demo</title>
+<style>
+/* ── Reset ── */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{
+  font-family:'Apple SD Gothic Neo','Noto Sans KR','Malgun Gothic',system-ui,sans-serif;
+  font-size:14px;color:#374151;background:#f4f6f9;line-height:1.5;
+}
+
+/* ── Layout ── */
+.wrapper{display:flex;min-height:100vh}
+
+/* ── Sidebar ── */
+.sidebar{
+  width:240px;min-width:240px;background:#1a2340;color:#c8d0e0;
+  display:flex;flex-direction:column;
+  position:sticky;top:0;height:100vh;overflow-y:auto;
+}
+.sidebar-brand{
+  padding:20px 20px 16px;border-bottom:1px solid #2d3a52;
+  display:flex;align-items:center;gap:10px;
+}
+.brand-icon{
+  width:36px;height:36px;background:#4a90e2;border-radius:8px;
+  display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:900;color:#fff;
+  flex-shrink:0;
+}
+.brand-name{font-size:1rem;font-weight:700;color:#fff}
+/* Blue badge for 담당자 (not amber) */
+.brand-sub{
+  font-size:0.7rem;color:#1a6fd4;margin-top:2px;font-weight:600;
+  background:#e8f0fe;border-radius:4px;padding:1px 6px;display:inline-block;
+}
+
+.sidebar-nav{padding:12px 0;flex:1}
+.nav-section{
+  font-size:0.65rem;font-weight:700;color:#4e6080;letter-spacing:0.08em;
+  text-transform:uppercase;padding:12px 20px 4px;
+}
+.sidebar-nav a{
+  display:flex;align-items:center;gap:10px;
+  padding:9px 20px;font-size:0.875rem;color:#a0b0c8;
+  text-decoration:none;transition:background 0.15s,color 0.15s;
+  border-left:3px solid transparent;cursor:pointer;
+}
+.sidebar-nav a:hover{background:#243049;color:#e2eaf6}
+.sidebar-nav a.active{
+  background:#1e3a6e;color:#7eb8ff;
+  border-left-color:#4a90e2;font-weight:600;
+}
+.nav-icon{width:18px;text-align:center;font-size:14px;flex-shrink:0;display:flex;align-items:center;justify-content:center}
+
+.sidebar-footer{
+  padding:14px 20px;border-top:1px solid #2d3a52;font-size:0.78rem;color:#4e6080;
+}
+.sidebar-footer a{color:#4e6080;text-decoration:none;display:flex;align-items:center;gap:5px}
+.sidebar-footer a:hover{color:#7eb8ff}
+.sidebar-user{margin-bottom:8px;color:#8a9ab8;font-size:0.76rem;line-height:1.6}
+.sidebar-user span{color:#a0b0c8}
+
+/* ── Main ── */
+.main{flex:1;min-width:0;background:#f4f6f9;display:flex;flex-direction:column}
+
+/* ── Topbar ── */
+.topbar{
+  background:#fff;border-bottom:1px solid #e3e7ef;
+  padding:0 24px;height:54px;display:flex;align-items:center;justify-content:space-between;
+  position:sticky;top:0;z-index:100;box-shadow:0 1px 4px rgba(0,0,0,0.06);
+  flex-shrink:0;
+}
+.breadcrumb{font-size:0.8rem;color:#6b7a99;display:flex;align-items:center;gap:5px}
+.breadcrumb a{color:#4a90e2;text-decoration:none}
+.breadcrumb a:hover{text-decoration:underline}
+.breadcrumb-sep{color:#cbd5e1}
+.topbar-right{display:flex;align-items:center;gap:10px}
+/* Blue user badge for manager */
+.user-badge{
+  background:#e8f0fe;color:#1a4fa0;border-radius:20px;
+  padding:3px 12px;font-weight:600;font-size:0.78rem;
+}
+.demo-badge{
+  background:#fee2e2;color:#991b1b;border-radius:4px;
+  padding:2px 8px;font-size:0.68rem;font-weight:700;letter-spacing:0.06em;
+  border:1px solid #fca5a5;
+}
+.last-sync{font-size:0.75rem;color:#9ca3af}
+
+/* ── Content ── */
+.content{padding:24px;flex:1}
+.content-title{font-size:1.05rem;font-weight:700;color:#1a2340;margin-bottom:18px;display:flex;align-items:center;gap:8px}
+
+/* ── Stat cards ── */
+.stat-row{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:20px}
+.stat-card{
+  background:#fff;border-radius:10px;padding:20px 22px;
+  box-shadow:0 1px 6px rgba(0,0,0,0.07);
+}
+.stat-top{display:flex;justify-content:space-between;align-items:flex-start}
+.stat-label{font-size:0.78rem;color:#6b7a99;margin-bottom:4px}
+.stat-value{font-size:2rem;font-weight:700;color:#1a2340;line-height:1.2;letter-spacing:-0.01em}
+.stat-sub{font-size:0.72rem;color:#9ca3af;margin-top:6px}
+.stat-trend{font-size:0.72rem;margin-top:6px;display:flex;align-items:center;gap:3px}
+.stat-trend.up{color:#16a34a}
+.stat-trend.down{color:#dc2626}
+.stat-trend.neutral{color:#9ca3af}
+.stat-icon{
+  width:44px;height:44px;border-radius:10px;
+  display:flex;align-items:center;justify-content:center;font-size:1.3rem;flex-shrink:0;
+}
+
+/* ── Two-col grid ── */
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:20px}
+.full-col{margin-bottom:20px}
+
+/* ── Panel ── */
+.panel{
+  background:#fff;border-radius:10px;
+  box-shadow:0 1px 6px rgba(0,0,0,0.07);overflow:hidden;
+}
+.panel-header{
+  padding:14px 20px;border-bottom:1px solid #eef1f7;
+  font-weight:600;font-size:0.9rem;color:#1a2340;
+  display:flex;align-items:center;justify-content:space-between;
+}
+.panel-header-left{display:flex;align-items:center;gap:8px}
+.panel-header-icon{color:#4a90e2;font-size:14px;display:flex;align-items:center}
+.panel-count{
+  font-size:0.72rem;background:#fee2e2;color:#991b1b;
+  border-radius:10px;padding:1px 8px;font-weight:700;
+}
+.panel-body{padding:16px 20px}
+
+/* ── Alert list ── */
+.alert-list{display:flex;flex-direction:column;gap:10px}
+.alert-item{
+  display:flex;align-items:flex-start;gap:12px;
+  border-radius:8px;padding:12px 14px;
+  border:1px solid transparent;
+}
+.alert-item.severity-high{background:#fff5f5;border-color:#fecaca}
+.alert-item.severity-mid {background:#fffbeb;border-color:#fde68a}
+.alert-item.severity-low {background:#f0fdf4;border-color:#bbf7d0}
+.alert-dot{
+  width:8px;height:8px;border-radius:50%;margin-top:4px;flex-shrink:0;
+}
+.alert-dot.high{background:#ef4444}
+.alert-dot.mid {background:#f59e0b}
+.alert-dot.low {background:#22c55e}
+.alert-text{flex:1;min-width:0}
+.alert-title{font-size:0.84rem;font-weight:600;color:#1a2340;margin-bottom:2px}
+.alert-desc{font-size:0.77rem;color:#6b7a99}
+.alert-time{font-size:0.72rem;color:#9ca3af;white-space:nowrap;margin-top:2px}
+.alert-badge{
+  font-size:0.68rem;padding:2px 8px;border-radius:10px;font-weight:700;white-space:nowrap;flex-shrink:0;
+}
+.alert-badge.high{background:#fee2e2;color:#991b1b}
+.alert-badge.mid {background:#fef3c7;color:#92400e}
+.alert-badge.low {background:#dcfce7;color:#166534}
+
+/* ── Chart canvas ── */
+#auth-chart{display:block;width:100%;border-radius:4px}
+.chart-legend{display:flex;gap:16px;margin-top:10px;font-size:0.79rem;color:#6b7a99}
+.legend-dot{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:middle}
+
+/* ── Table ── */
+.table-wrap{overflow-x:auto}
+.data-table{width:100%;font-size:0.82rem;border-collapse:collapse}
+.data-table th{
+  background:#f8f9fb;color:#6b7a99;font-weight:600;
+  padding:9px 14px;border-bottom:2px solid #eef1f7;white-space:nowrap;text-align:left;
+}
+.data-table td{
+  padding:9px 14px;border-bottom:1px solid #f1f3f8;color:#374151;
+  vertical-align:middle;
+}
+.data-table tr:last-child td{border-bottom:none}
+.data-table tbody tr:hover td{background:#f8f9fb}
+.data-table th.num,.data-table td.num{text-align:right;font-variant-numeric:tabular-nums}
+.inst-name{font-weight:500;color:#1a2340}
+.rate-bar-wrap{display:flex;align-items:center;gap:8px}
+.rate-bar-bg{width:70px;height:6px;background:#eef1f7;border-radius:3px;overflow:hidden;flex-shrink:0}
+.rate-bar-fill{height:100%;border-radius:3px}
+
+/* ── Badges ── */
+.badge{font-size:0.71rem;padding:2px 9px;border-radius:10px;font-weight:600;white-space:nowrap;display:inline-block}
+.badge-green{background:#dcfce7;color:#166534}
+.badge-red  {background:#fee2e2;color:#991b1b}
+.badge-warn {background:#fef3c7;color:#92400e}
+
+/* ── Responsive ── */
+@media(max-width:1024px){
+  .two-col{grid-template-columns:1fr}
+}
+@media(max-width:900px){
+  .stat-row{grid-template-columns:1fr 1fr}
+}
+@media(max-width:640px){
+  .sidebar{display:none}
+  .stat-row{grid-template-columns:1fr}
+  .content{padding:16px}
+}
+</style>
+</head>
+<body>
+
+<div class="wrapper">
+
+  <!-- ══════════════════════════════════════
+       SIDEBAR
+  ══════════════════════════════════════ -->
+  <aside class="sidebar">
+
+    <div class="sidebar-brand">
+      <div class="brand-icon">e</div>
+      <div>
+        <div class="brand-name">eduroam.kr</div>
+        <div class="brand-sub">NRO 담당자</div>
+      </div>
+    </div>
+
+    <nav class="sidebar-nav">
+      <div class="nav-section">모니터링</div>
+
+      <a class="active" href="#">
+        <span class="nav-icon">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+        </span>
+        운영 현황
+      </a>
+
+      <a href="#">
+        <span class="nav-icon">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+        </span>
+        인증 로그
+      </a>
+
+      <a href="#">
+        <span class="nav-icon">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        </span>
+        기관 현황
+      </a>
+
+      <a href="#">
+        <span class="nav-icon">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+        </span>
+        알림/장애
+        <span style="margin-left:auto;background:#ef4444;color:#fff;border-radius:9px;font-size:0.65rem;font-weight:700;padding:1px 6px;min-width:18px;text-align:center">2</span>
+      </a>
+
+    </nav>
+
+    <div class="sidebar-footer">
+      <div class="sidebar-user">
+        <div>역할 <span>담당자 (읽기 전용)</span></div>
+        <div>기관 <span>OOO연구재단</span></div>
+      </div>
+      <a href="index.html">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+        데모 홈으로
+      </a>
+    </div>
+
+  </aside>
+
+  <!-- ══════════════════════════════════════
+       MAIN
+  ══════════════════════════════════════ -->
+  <div class="main">
+
+    <!-- Topbar -->
+    <div class="topbar">
+      <div class="breadcrumb">
+        <a href="index.html">데모 홈</a>
+        <span class="breadcrumb-sep">›</span>
+        <span>NRO 담당자</span>
+        <span class="breadcrumb-sep">›</span>
+        <span>운영 현황</span>
+      </div>
+      <div class="topbar-right">
+        <span class="last-sync" id="sync-time">마지막 갱신: —</span>
+        <span class="user-badge">OOO 담당자</span>
+        <span class="demo-badge">DEMO</span>
+      </div>
+    </div>
+
+    <!-- Content -->
+    <div class="content">
+
+      <div class="content-title">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#4a90e2" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+        운영 현황 대시보드
+      </div>
+
+      <!-- ── Stat cards ── -->
+      <div class="stat-row">
+
+        <div class="stat-card">
+          <div class="stat-top">
+            <div>
+              <div class="stat-label">오늘 총 인증</div>
+              <div class="stat-value">24,817<span style="font-size:1rem;font-weight:400;color:#9ca3af">건</span></div>
+            </div>
+            <div class="stat-icon" style="background:#eff6ff">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#4a90e2" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>
+            </div>
+          </div>
+          <div class="stat-trend up">
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="18 15 12 9 6 15"/></svg>
+            전일 대비 +3.2%
+          </div>
+        </div>
+
+        <div class="stat-card">
+          <div class="stat-top">
+            <div>
+              <div class="stat-label">현재 오류율</div>
+              <div class="stat-value">2.4<span style="font-size:1rem;font-weight:400;color:#9ca3af">%</span></div>
+            </div>
+            <div class="stat-icon" style="background:#fff5f5">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#ef4444" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+            </div>
+          </div>
+          <div class="stat-trend down">
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+            전일 대비 +0.8%p (악화)
+          </div>
+        </div>
+
+        <div class="stat-card">
+          <div class="stat-top">
+            <div>
+              <div class="stat-label">활성 기관수</div>
+              <div class="stat-value">73<span style="font-size:1rem;font-weight:400;color:#9ca3af">개</span></div>
+            </div>
+            <div class="stat-icon" style="background:#f0fdf4">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#22c55e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+            </div>
+          </div>
+          <div class="stat-trend neutral">전체 등록 기관 81개 중</div>
+        </div>
+
+      </div>
+
+      <!-- ── Two-col: Alert + Chart ── -->
+      <div class="two-col">
+
+        <!-- Alert panel -->
+        <div class="panel">
+          <div class="panel-header">
+            <div class="panel-header-left">
+              <span class="panel-header-icon">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+              </span>
+              이상 감지 항목
+            </div>
+            <span class="panel-count">3건</span>
+          </div>
+          <div class="panel-body">
+            <div class="alert-list">
+
+              <div class="alert-item severity-high">
+                <span class="alert-dot high"></span>
+                <div class="alert-text">
+                  <div class="alert-title">OOO대학교 RADIUS 응답 지연</div>
+                  <div class="alert-desc">평균 응답 시간 4,200 ms — 임계값(2,000 ms) 초과</div>
+                  <div class="alert-time">오늘 09:14</div>
+                </div>
+                <span class="alert-badge high">긴급</span>
+              </div>
+
+              <div class="alert-item severity-mid">
+                <span class="alert-dot mid"></span>
+                <div class="alert-text">
+                  <div class="alert-title">OOO연구원 인증 실패율 급등</div>
+                  <div class="alert-desc">최근 1시간 실패율 18.3% — 평소 대비 약 4배</div>
+                  <div class="alert-time">오늘 10:02</div>
+                </div>
+                <span class="alert-badge mid">경고</span>
+              </div>
+
+              <div class="alert-item severity-mid">
+                <span class="alert-dot mid"></span>
+                <div class="alert-text">
+                  <div class="alert-title">OOO병원 로밍 세션 단절 반복</div>
+                  <div class="alert-desc">30분 내 비정상 세션 종료 23회 감지</div>
+                  <div class="alert-time">오늘 10:31</div>
+                </div>
+                <span class="alert-badge mid">경고</span>
+              </div>
+
+            </div>
+          </div>
+        </div>
+
+        <!-- Area chart panel -->
+        <div class="panel">
+          <div class="panel-header">
+            <div class="panel-header-left">
+              <span class="panel-header-icon">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="9" y1="21" x2="9" y2="9"/></svg>
+              </span>
+              24시간 인증 추이
+            </div>
+            <span style="font-size:0.75rem;color:#9ca3af">오늘 00:00–현재</span>
+          </div>
+          <div class="panel-body">
+            <canvas id="auth-chart" height="160"></canvas>
+            <div class="chart-legend">
+              <span><span class="legend-dot" style="background:#4a90e2"></span>인증 성공</span>
+              <span><span class="legend-dot" style="background:#ef4444"></span>인증 실패</span>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- ── Institution table ── -->
+      <div class="full-col panel">
+        <div class="panel-header">
+          <div class="panel-header-left">
+            <span class="panel-header-icon">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+            </span>
+            기관별 인증 현황
+          </div>
+          <span style="font-size:0.75rem;color:#9ca3af">오늘 집계 기준</span>
+        </div>
+        <div class="panel-body" style="padding:0">
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>기관명</th>
+                  <th class="num">성공</th>
+                  <th class="num">실패</th>
+                  <th>성공률</th>
+                  <th>상태</th>
+                </tr>
+              </thead>
+              <tbody id="inst-tbody">
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /content -->
+  </div><!-- /main -->
+</div><!-- /wrapper -->
+
+<script>
+/* ── Clock / sync time ── */
+(function(){
+  var el=document.getElementById('sync-time');
+  function fmt(d){
+    var hh=d.getHours().toString().padStart(2,'0');
+    var mm=d.getMinutes().toString().padStart(2,'0');
+    var ss=d.getSeconds().toString().padStart(2,'0');
+    return '마지막 갱신: '+hh+':'+mm+':'+ss;
+  }
+  function tick(){el.textContent=fmt(new Date())}
+  tick();
+  setInterval(tick,30000);
+})();
+
+/* ── Institution table data ── */
+(function(){
+  var rows=[
+    {name:'OOO대학교',    ok:4821, fail:412, status:'warn'},
+    {name:'OOO연구원',    ok:3105, fail:581, status:'error'},
+    {name:'OOO공과대학교',ok:2947, fail:63,  status:'ok'},
+    {name:'OOO의과대학교',ok:1832, fail:38,  status:'ok'},
+    {name:'OOO병원',      ok:1540, fail:195, status:'warn'},
+    {name:'OOO연구소',    ok:1203, fail:21,  status:'ok'},
+    {name:'OOO산업대학교',ok:987,  fail:44,  status:'ok'},
+    {name:'OOO기술원',    ok:842,  fail:17,  status:'ok'},
+  ];
+  var tbody=document.getElementById('inst-tbody');
+  rows.forEach(function(r){
+    var total=r.ok+r.fail;
+    var pct=(r.ok/total*100).toFixed(1);
+    var barColor= r.status==='error'?'#ef4444': r.status==='warn'?'#f59e0b':'#22c55e';
+    var badgeHtml=
+      r.status==='error'?'<span class="badge badge-red">오류</span>':
+      r.status==='warn' ?'<span class="badge badge-warn">주의</span>':
+                         '<span class="badge badge-green">정상</span>';
+    var tr=document.createElement('tr');
+    tr.innerHTML=
+      '<td><span class="inst-name">'+r.name+'</span></td>'+
+      '<td class="num">'+r.ok.toLocaleString()+'</td>'+
+      '<td class="num">'+r.fail.toLocaleString()+'</td>'+
+      '<td><div class="rate-bar-wrap">'+
+        '<div class="rate-bar-bg"><div class="rate-bar-fill" style="width:'+pct+'%;background:'+barColor+'"></div></div>'+
+        '<span style="font-size:0.8rem;font-variant-numeric:tabular-nums;min-width:38px">'+pct+'%</span>'+
+      '</div></td>'+
+      '<td>'+badgeHtml+'</td>';
+    tbody.appendChild(tr);
+  });
+})();
+
+/* ── Area chart ── */
+(function(){
+  var canvas=document.getElementById('auth-chart');
+  var dpr=window.devicePixelRatio||1;
+
+  function draw(){
+    var W=canvas.parentElement.clientWidth-32; // panel-body padding
+    var H=160;
+    canvas.width=W*dpr;
+    canvas.height=H*dpr;
+    canvas.style.width=W+'px';
+    canvas.style.height=H+'px';
+    var ctx=canvas.getContext('2d');
+    ctx.scale(dpr,dpr);
+
+    /* plausible hourly data for 24h (index 0=midnight, current hour highlighted) */
+    var success=[120,80,55,40,38,70,320,780,1180,1340,1250,1300,
+                 1270,1190,1150,1200,1350,1420,1280,1050,820,650,420,280];
+    var fail   =[8,  5, 3, 2,  2, 5, 22, 48,  72,  85,  210, 95,
+                 78,  70, 65,  72,  88,  95,  82,  65,  50,  40,  28,  18];
+
+    var maxV=Math.max.apply(null,success)+120;
+    var padL=36,padR=10,padT=10,padB=24;
+    var cW=W-padL-padR,cH=H-padT-padB;
+
+    function xOf(i){return padL+i/(success.length-1)*cW}
+    function yOf(v){return padT+cH-(v/maxV)*cH}
+
+    /* grid lines */
+    ctx.strokeStyle='#eef1f7';ctx.lineWidth=1;
+    for(var g=0;g<4;g++){
+      var yg=padT+g*(cH/3);
+      ctx.beginPath();ctx.moveTo(padL,yg);ctx.lineTo(padL+cW,yg);ctx.stroke();
+    }
+    /* y-axis labels */
+    ctx.fillStyle='#9ca3af';ctx.font='10px system-ui,sans-serif';ctx.textAlign='right';
+    for(var g=0;g<=3;g++){
+      var val=Math.round(maxV*(1-g/3));
+      var yg=padT+g*(cH/3);
+      ctx.fillText(val>=1000?(val/1000).toFixed(1)+'k':val,padL-4,yg+3);
+    }
+
+    /* success area */
+    ctx.beginPath();
+    ctx.moveTo(xOf(0),yOf(success[0]));
+    for(var i=1;i<success.length;i++) ctx.lineTo(xOf(i),yOf(success[i]));
+    ctx.lineTo(xOf(success.length-1),padT+cH);
+    ctx.lineTo(xOf(0),padT+cH);
+    ctx.closePath();
+    var grad=ctx.createLinearGradient(0,padT,0,padT+cH);
+    grad.addColorStop(0,'rgba(74,144,226,0.28)');
+    grad.addColorStop(1,'rgba(74,144,226,0.02)');
+    ctx.fillStyle=grad;ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(xOf(0),yOf(success[0]));
+    for(var i=1;i<success.length;i++) ctx.lineTo(xOf(i),yOf(success[i]));
+    ctx.strokeStyle='#4a90e2';ctx.lineWidth=2;ctx.stroke();
+
+    /* fail area */
+    ctx.beginPath();
+    ctx.moveTo(xOf(0),yOf(fail[0]));
+    for(var i=1;i<fail.length;i++) ctx.lineTo(xOf(i),yOf(fail[i]));
+    ctx.lineTo(xOf(fail.length-1),padT+cH);
+    ctx.lineTo(xOf(0),padT+cH);
+    ctx.closePath();
+    var grad2=ctx.createLinearGradient(0,padT,0,padT+cH);
+    grad2.addColorStop(0,'rgba(239,68,68,0.20)');
+    grad2.addColorStop(1,'rgba(239,68,68,0.01)');
+    ctx.fillStyle=grad2;ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(xOf(0),yOf(fail[0]));
+    for(var i=1;i<fail.length;i++) ctx.lineTo(xOf(i),yOf(fail[i]));
+    ctx.strokeStyle='#ef4444';ctx.lineWidth=1.5;ctx.stroke();
+
+    /* x-axis hour labels — every 4h */
+    ctx.fillStyle='#9ca3af';ctx.font='10px system-ui,sans-serif';ctx.textAlign='center';
+    var labels=['0시','4시','8시','12시','16시','20시','23시'];
+    var labelIdxs=[0,4,8,12,16,20,23];
+    labelIdxs.forEach(function(idx,k){
+      ctx.fillText(labels[k],xOf(idx),H-6);
+    });
+  }
+
+  draw();
+  var ro=new ResizeObserver(function(){draw()});
+  ro.observe(canvas.parentElement);
+})();
+</script>
+
+</body>
+</html>
