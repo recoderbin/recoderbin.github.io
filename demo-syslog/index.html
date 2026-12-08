@@ -227,17 +227,6 @@ table.log-tbl tbody tr.sev-alert td{background:#fef2f2}
     Syslog 뷰어
     <span class="demo-label">DEMO</span>
   </div>
-  <div class="sev-pills" id="sev-pills">
-    <span class="sev-pill pill-all" onclick="filterBySev('')" title="전체">OOO 전체</span>
-    <span class="sev-pill pill-emerg" onclick="filterBySev('EMERG')" title="EMERG">O EMERG</span>
-    <span class="sev-pill pill-alert" onclick="filterBySev('ALERT')" title="ALERT">O ALERT</span>
-    <span class="sev-pill pill-crit" onclick="filterBySev('CRIT')" title="CRIT">OO CRIT</span>
-    <span class="sev-pill pill-error" onclick="filterBySev('ERROR')" title="ERROR">OOO ERROR</span>
-    <span class="sev-pill pill-warn" onclick="filterBySev('WARN')" title="WARN">OO WARN</span>
-    <span class="sev-pill pill-notice" onclick="filterBySev('NOTICE')" title="NOTICE">OOO NOTICE</span>
-    <span class="sev-pill pill-info" onclick="filterBySev('INFO')" title="INFO">O,OOO INFO</span>
-    <span class="sev-pill pill-debug" onclick="filterBySev('DEBUG')" title="DEBUG">OOO DEBUG</span>
-  </div>
   <div class="hdr-sep"></div>
   <button class="ai-toggle-btn" id="ai-toggle" onclick="toggleAI()">AI ON</button>
 </header>
@@ -288,25 +277,6 @@ table.log-tbl tbody tr.sev-alert td{background:#fef2f2}
             <th style="width:70px">앱</th>
             <th>메시지</th>
           </tr>
-          <tr class="filter-row">
-            <td></td>
-            <td></td>
-            <td>
-              <input type="date" id="f-date-start" onchange="applyFilters()" placeholder="시작" style="margin-bottom:2px">
-              <input type="date" id="f-date-end" onchange="applyFilters()" placeholder="종료">
-            </td>
-            <td><select id="f-sev" onchange="applyFilters()">
-              <option value="">심각도...</option>
-              <option>EMERG</option><option>ALERT</option><option>CRIT</option>
-              <option>ERROR</option><option>WARN</option><option>NOTICE</option>
-              <option>INFO</option><option>DEBUG</option>
-            </select></td>
-            <td><select id="f-fac" onchange="applyFilters()"><option value="">Facility...</option><option>-</option></select></td>
-            <td><input type="text" id="f-host" placeholder="호스트명..." oninput="applyFilters()"></td>
-            <td><input type="text" id="f-ip" placeholder="IP..." oninput="applyFilters()"></td>
-            <td><input type="text" id="f-app" placeholder="앱..." oninput="applyFilters()"></td>
-            <td><input type="text" id="f-msg" placeholder="메시지 검색..." oninput="applyFilters()"></td>
-          </tr>
         </thead>
         <tbody id="log-tbody"></tbody>
       </table>
@@ -316,15 +286,6 @@ table.log-tbl tbody tr.sev-alert td{background:#fef2f2}
   <!-- ════ TAB: 대시보드 ════ -->
   <div id="tab-dash" style="display:none">
     <div class="dash-wrap">
-      <div class="dash-filter-row">
-        <label>날짜 선택</label>
-        <div style="display:flex;align-items:center;gap:5px">
-          <label style="font-size:11px;color:#9ca3af">조회 날짜</label>
-          <input type="date" class="date-input" id="dash-date">
-        </div>
-        <button class="ctrl-btn" onclick="document.getElementById('dash-date').value=''">초기화</button>
-        <span class="dash-info">최근 24시간 기준</span>
-      </div>
       <div class="dash-alert">
         <span class="dot"></span>심각 — 즉각 확인 필요
       </div>
@@ -386,7 +347,6 @@ table.log-tbl tbody tr.sev-alert td{background:#fef2f2}
   <div id="tab-devs" style="display:none">
     <div class="dev-wrap" id="dev-list-wrap">
       <div class="dev-search-row">
-        <input type="text" id="dev-search" placeholder="장비명 검색..." oninput="filterDevices()">
         <span class="dev-total">총 OO개 장비</span>
       </div>
       <div id="dev-groups"></div>
@@ -477,7 +437,6 @@ const DEVICE_GROUPS = [
 ];
 
 // ── STATE ──
-let sevFilter = '';
 let aiVisible = true;
 let currentTab = 'logs';
 
@@ -518,43 +477,12 @@ function renderLogs(data){
   });
 }
 
-function applyFilters(){
-  const fSev = document.getElementById('f-sev').value;
-  const fHost = document.getElementById('f-host').value.toLowerCase();
-  const fMsg = document.getElementById('f-msg').value.toLowerCase();
-  const filtered = LOGS.filter(l=>{
-    if(sevFilter && l.sev !== sevFilter) return false;
-    if(fSev && l.sev !== fSev) return false;
-    if(fHost && !l.host.toLowerCase().includes(fHost)) return false;
-    if(fMsg && !l.msg_en.toLowerCase().includes(fMsg) && !l.msg_ko.includes(fMsg)) return false;
-    return true;
-  });
-  renderLogs(filtered);
-}
-
-function filterBySev(s){
-  sevFilter = s;
-  document.querySelectorAll('.sev-pill').forEach(p=>p.classList.remove('active-filter'));
-  if(s){
-    const map={'EMERG':'pill-emerg','ALERT':'pill-alert','CRIT':'pill-crit',
-               'ERROR':'pill-error','WARN':'pill-warn','NOTICE':'pill-notice',
-               'INFO':'pill-info','DEBUG':'pill-debug'};
-    document.querySelector('.'+map[s])?.classList.add('active-filter');
-    document.getElementById('f-sev').value = s;
-  } else {
-    document.querySelector('.pill-all').classList.add('active-filter');
-    document.getElementById('f-sev').value = '';
-  }
-  applyFilters();
-  switchTab('logs');
-}
-
 function checkAll(el){
   document.querySelectorAll('.row-chk').forEach(c=>c.checked=el.checked);
 }
 
 function clearLogs(){ renderLogs([]); }
-function refreshLogs(){ sevFilter=''; applyFilters(); }
+function refreshLogs(){ renderLogs(LOGS); }
 
 function toggleRealtime(){
   const on = document.getElementById('rt-toggle').checked;
@@ -588,9 +516,7 @@ function renderDevGroups(query=''){
   });
 }
 
-function filterDevices(){
-  renderDevGroups(document.getElementById('dev-search').value);
-}
+
 
 // ── DEVICE DETAIL ──
 function showDevDetail(name, sev){
@@ -734,8 +660,6 @@ function sendChat(){
 // ── INIT ──
 renderLogs(LOGS);
 renderDevGroups();
-document.getElementById('dash-date').valueAsDate = new Date('2026-12-08');
-document.querySelector('.pill-all').classList.add('active-filter');
 </script>
 </body>
 </html>
