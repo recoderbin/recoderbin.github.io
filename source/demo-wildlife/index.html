@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>유해조수 탐지 시스템 — SIFT Demo</title>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden;background:#0F111A}
+body{display:flex}
+#_app{flex:1;height:100vh;overflow:hidden;position:relative}
+#_app iframe{width:100%;height:100%;border:none;display:block}
+</style>
+</head>
+<body>
+<style>
+#_dsb{width:44px;height:100vh;background:#0F111A;border-right:1px solid #1C2130;
+  transition:width .2s cubic-bezier(.4,0,.2,1);overflow:hidden;
+  display:flex;flex-direction:column;flex-shrink:0}
+#_dsb.open{width:224px}
+#_dsb,#_dsb *{box-sizing:border-box;margin:0;padding:0;
+  font-family:'Apple SD Gothic Neo','Noto Sans KR','Malgun Gothic',system-ui,sans-serif}
+#_dsb a{text-decoration:none}
+#_dsb-tog{width:44px;min-height:48px;display:flex;align-items:center;justify-content:center;
+  cursor:pointer;border:none;background:none;color:#9AA3B5;flex-shrink:0;
+  transition:color .1s;position:relative;z-index:1}
+#_dsb-tog:hover{color:#E8EDF8}
+#_dsb-tog svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+#_dsb-brand{position:absolute;top:0;left:0;height:48px;padding-left:52px;
+  display:flex;align-items:center;white-space:nowrap;pointer-events:none}
+#_dsb-brand a{color:#E8EDF8;font-size:13px;font-weight:700;letter-spacing:.04em;pointer-events:all}
+#_dsb hr{border:none;border-top:1px solid #1C2130;margin:4px 10px}
+#_dsb-home{margin:4px 8px 2px}
+#_dsb-home a{display:flex;align-items:center;gap:9px;padding:8px 12px;
+  color:#9AA3B5;font-size:12px;white-space:nowrap;border-radius:7px;
+  transition:background .1s,color .1s}
+#_dsb-home a:hover{background:#1A2030;color:#E8EDF8}
+#_dsb-home svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2;
+  stroke-linecap:round;flex-shrink:0}
+#_dsb-sec{padding:12px 12px 5px;font-size:10px;font-weight:700;letter-spacing:.12em;
+  text-transform:uppercase;color:#3A4255;white-space:nowrap}
+#_dsb-list{flex:1;overflow-y:auto;overflow-x:hidden;padding:0 8px 16px}
+#_dsb-list::-webkit-scrollbar{width:3px}
+#_dsb-list::-webkit-scrollbar-thumb{background:#2A3245;border-radius:3px}
+#_dsb-list a{display:flex;align-items:center;gap:9px;padding:7px 12px;
+  color:#9AA3B5;font-size:12px;white-space:nowrap;border-radius:7px;
+  transition:background .1s,color .1s;margin-bottom:1px}
+#_dsb-list a:hover{background:#1A2030;color:#E8EDF8}
+#_dsb-list a._cur{background:#192240;color:#3B82F6;font-weight:600}
+#_dsb-list .dot{width:6px;height:6px;border-radius:50%;background:#3A4255;flex-shrink:0}
+#_dsb-list a._cur .dot{background:#3B82F6}
+</style>
+<div id="_dsb">
+  <div id="_dsb-brand"><a href="https://recoderbin.github.io/">ChoiYoungJune</a></div>
+  <button id="_dsb-tog" title="메뉴" onclick="_dsbToggle()">
+    <svg viewBox="0 0 24 24"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg>
+  </button>
+  <hr>
+  <div id="_dsb-home">
+    <a href="https://recoderbin.github.io/">
+      <svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9,22 9,12 15,12 15,22"/></svg>
+      블로그 홈
+    </a>
+  </div>
+  <hr>
+  <div id="_dsb-sec">데모 목록</div>
+  <div id="_dsb-list">
+    <a href="/demo-syslog/"><span class="dot"></span>Syslog 뷰어</a>
+    <a href="/demo-eduroam/"><span class="dot"></span>eduroam 포털</a>
+    <a class="_sub" href="/demo-eduroam/portal.html"><span class="dot"></span>공용 포털</a>
+    <a class="_sub" href="/demo-eduroam/employee.html"><span class="dot"></span>기관 직원</a>
+    <a class="_sub" href="/demo-eduroam/inst-admin.html"><span class="dot"></span>기관 관리자</a>
+    <a class="_sub" href="/demo-eduroam/nro-admin.html"><span class="dot"></span>NRO Admin</a>
+    <a class="_sub" href="/demo-eduroam/nro-manager.html"><span class="dot"></span>NRO 담당자</a>
+    <a href="/demo-netmon/"><span class="dot"></span>서버 모니터링</a>
+    <a href="/demo-cardgen/"><span class="dot"></span>명함 생성기</a>
+    <a href="/demo-restaurant/"><span class="dot"></span>사내 식당 관리</a>
+    <a href="/demo-kiosk/"><span class="dot"></span>웹 카페 키오스크</a>
+    <a href="/demo-wildlife/"><span class="dot"></span>유해조수 탐지</a>
+    <a href="/demo-sleep/"><span class="dot"></span>수면장애 판단 AI</a>
+    <a href="/demo-parking/"><span class="dot"></span>주차장 키오스크</a>
+    <a href="/demo-iot/"><span class="dot"></span>IoT 스마트 화분</a>
+    <a href="/demo-trash/"><span class="dot"></span>쓰레기 신고</a>
+    <a href="/demo-cardmanager/"><span class="dot"></span>명함 관리</a>
+    <a href="/demo-bookstore/"><span class="dot"></span>도서 관리 — LibBook</a>
+  </div>
+</div>
+<script>
+(function(){
+  var p=location.pathname.replace(/\/$/,'');
+  document.querySelectorAll('#_dsb-list a').forEach(function(a){
+    if(a.getAttribute('href').replace(/\/$/,'')==p)a.classList.add('_cur');
+  });
+  if(localStorage.getItem('_dsb_open')==='1')document.getElementById('_dsb').classList.add('open');
+})();
+function _dsbToggle(){
+  var el=document.getElementById('_dsb');
+  var nowOpen=el.classList.toggle('open');
+  localStorage.setItem('_dsb_open',nowOpen?'1':'0');
+}
+</script>
+<div id="_app">
+  <iframe src="app.html" title="유해조수 탐지 시스템 — SIFT Demo"></iframe>
+</div>
+</body>
+</html>
