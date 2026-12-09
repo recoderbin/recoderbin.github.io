@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Python 정렬 알고리즘 인터랙티브 시각화</title>
+<style>
+:root{
+  --bg:#1A1A2E;--surface:#16213E;--surface2:#0F3460;
+  --gold:#FFD700;--gold2:#FFC107;--blue:#4FC3F7;--blue2:#29B6F6;
+  --green:#66BB6A;--red:#EF5350;--orange:#FFA726;--purple:#AB47BC;
+  --text:#E8EAF6;--muted:#90A4AE;--dim:#546E7A;
+  --border:rgba(79,195,247,.15);
+  --bar-def:#4FC3F7;--bar-cmp:#EF5350;--bar-swp:#FFD700;--bar-done:#66BB6A;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:var(--bg);color:var(--text);
+  font-family:'JetBrains Mono','Courier New',monospace;overflow:hidden}
+button{font-family:inherit;cursor:pointer}
+
+.app{display:grid;grid-template-rows:56px 1fr;height:100vh}
+
+/* HEADER */
+.header{background:var(--surface);border-bottom:1px solid var(--border);
+  padding:0 20px;display:flex;align-items:center;gap:14px}
+.logo{font-size:16px;font-weight:700;color:var(--gold);letter-spacing:-.3px}
+.logo span{color:var(--blue);font-weight:400}
+.subtitle{font-size:11px;color:var(--muted)}
+.hd-sep{flex:1}
+.py-badge{padding:3px 10px;border-radius:4px;background:rgba(79,195,247,.1);
+  color:var(--blue);border:1px solid rgba(79,195,247,.25);font-size:11px;font-weight:700}
+
+/* BODY */
+.body{display:grid;grid-template-columns:320px 1fr;overflow:hidden}
+
+/* LEFT — CODE PANEL */
+.code-panel{background:var(--surface);border-right:1px solid var(--border);
+  display:flex;flex-direction:column;overflow:hidden}
+.cp-head{padding:10px 14px;border-bottom:1px solid var(--border);
+  display:flex;align-items:center;gap:10px;flex-shrink:0}
+.cp-head-title{font-size:12px;font-weight:700;color:var(--gold)}
+.algo-tabs{display:flex;gap:4px;padding:8px 10px;border-bottom:1px solid var(--border);flex-shrink:0}
+.algo-tab{padding:5px 10px;border-radius:4px;border:1px solid var(--border);
+  background:none;color:var(--muted);font-size:11px;font-weight:600;transition:all .15s}
+.algo-tab:hover{background:rgba(79,195,247,.08);color:var(--blue)}
+.algo-tab.active{background:rgba(79,195,247,.15);color:var(--blue);border-color:rgba(79,195,247,.4)}
+.code-scroll{flex:1;overflow-y:auto;padding:12px}
+pre{font-size:11.5px;line-height:1.65;tab-size:4;white-space:pre}
+.code-wrap{position:relative}
+.line{display:flex;min-height:1.65em}
+.ln{width:28px;color:var(--dim);text-align:right;padding-right:10px;user-select:none;flex-shrink:0}
+.code{flex:1}
+.line.hl{background:rgba(255,215,0,.08);border-left:2px solid var(--gold);padding-left:4px;
+  border-radius:0 3px 3px 0;animation:hlFade .3s ease}
+@keyframes hlFade{from{background:rgba(255,215,0,.25)}to{background:rgba(255,215,0,.08)}}
+/* syntax */
+.kw{color:#E879F9}.fn{color:var(--blue2)}.cm{color:var(--dim);font-style:italic}
+.st{color:var(--green)}.nm{color:var(--orange)}.op{color:var(--muted)}
+.cp-info{padding:10px 14px;border-top:1px solid var(--border);font-size:11px;color:var(--muted);flex-shrink:0}
+
+/* RIGHT — VIZ */
+.viz-panel{display:flex;flex-direction:column;overflow:hidden}
+.controls{background:var(--surface);border-bottom:1px solid var(--border);
+  padding:10px 16px;display:flex;align-items:center;gap:10px;flex-shrink:0;flex-wrap:wrap}
+.ctrl-label{font-size:11px;color:var(--muted);white-space:nowrap}
+.ctrl-range{accent-color:var(--gold);cursor:pointer;width:80px}
+.ctrl-btn{padding:6px 14px;border-radius:5px;border:1px solid var(--border);
+  background:var(--surface2);color:var(--muted);font-size:12px;font-weight:600;transition:all .15s}
+.ctrl-btn:hover{background:rgba(79,195,247,.1);color:var(--blue);border-color:rgba(79,195,247,.3)}
+.ctrl-btn.primary{background:rgba(255,215,0,.12);color:var(--gold);border-color:rgba(255,215,0,.35)}
+.ctrl-btn.primary:hover{background:rgba(255,215,0,.2)}
+.ctrl-btn.stop{background:rgba(239,83,80,.1);color:var(--red);border-color:rgba(239,83,80,.3)}
+.ctrl-sep{flex:1}
+.stat-pill{background:var(--surface);border:1px solid var(--border);border-radius:9px;
+  padding:4px 10px;font-size:11px;white-space:nowrap}
+.stat-pill span{font-weight:700}
+.canvas-wrap{flex:1;position:relative;padding:16px;min-height:0}
+canvas#viz{display:block;width:100%;height:100%;background:var(--surface)}
+.legend{position:absolute;bottom:28px;right:28px;display:flex;gap:12px;
+  background:rgba(22,33,62,.85);border:1px solid var(--border);
+  border-radius:6px;padding:8px 12px;backdrop-filter:blur(4px)}
+.legend-item{display:flex;align-items:center;gap:5px;font-size:11px;color:var(--muted)}
+.legend-dot{width:10px;height:10px;border-radius:2px;flex-shrink:0}
+.phase-banner{position:absolute;top:28px;left:50%;transform:translateX(-50%);
+  background:rgba(22,33,62,.9);border:1px solid var(--gold);border-radius:6px;
+  padding:6px 18px;font-size:13px;font-weight:700;color:var(--gold);
+  letter-spacing:.05em;pointer-events:none;white-space:nowrap;
+  transition:opacity .3s;opacity:0}
+.phase-banner.show{opacity:1}
+.bottom-bar{background:var(--surface);border-top:1px solid var(--border);
+  padding:8px 16px;display:flex;align-items:center;gap:14px;font-size:11px;flex-shrink:0}
+.bb-label{color:var(--muted)}
+.complexity-badge{padding:2px 8px;border-radius:3px;font-size:11px;font-weight:700}
+.prog-bar{flex:1;height:4px;background:var(--surface2);border-radius:2px;overflow:hidden}
+.prog-fill{height:100%;background:var(--gold);border-radius:2px;transition:width .15s}
+</style>
+</head>
+<body>
+<div class="app">
+<header class="header">
+  <div class="logo">Sort<span>.py</span></div>
+  <div class="subtitle">Python 정렬 알고리즘 인터랙티브 시각화</div>
+  <div class="hd-sep"></div>
+  <div class="py-badge">Python 3</div>
+</header>
+
+<div class="body">
+  <!-- CODE PANEL -->
+  <aside class="code-panel">
+    <div class="cp-head">
+      <div class="cp-head-title">📄 Python 코드</div>
+      <span style="font-size:10px;color:var(--dim)">실행 중인 줄이 하이라이트됩니다</span>
+    </div>
+    <div class="algo-tabs" id="algo-tabs">
+      <button class="algo-tab active" data-algo="bubble" onclick="selectAlgo('bubble',this)">Bubble</button>
+      <button class="algo-tab" data-algo="selection" onclick="selectAlgo('selection',this)">Selection</button>
+      <button class="algo-tab" data-algo="merge" onclick="selectAlgo('merge',this)">Merge</button>
+      <button class="algo-tab" data-algo="quick" onclick="selectAlgo('quick',this)">Quick</button>
+    </div>
+    <div class="code-scroll"><div id="code-view" class="code-wrap"></div></div>
+    <div class="cp-info" id="cp-info">알고리즘을 선택하고 실행하세요</div>
+  </aside>
+
+  <!-- VIZ PANEL -->
+  <main class="viz-panel">
+    <div class="controls">
+      <span class="ctrl-label">크기</span>
+      <input type="range" class="ctrl-range" id="size-range" min="10" max="60" value="30" oninput="onSizeChange()">
+      <span style="font-size:11px;color:var(--gold);font-weight:700" id="size-label">30</span>
+      <span class="ctrl-label" style="margin-left:4px">속도</span>
+      <input type="range" class="ctrl-range" id="speed-range" min="1" max="10" value="5">
+      <div class="ctrl-sep"></div>
+      <div class="stat-pill">비교 <span id="cmp-count" style="color:var(--red)">0</span></div>
+      <div class="stat-pill">교환 <span id="swp-count" style="color:var(--gold)">0</span></div>
+      <button class="ctrl-btn primary" id="run-btn" onclick="runSort()">▶ 실행</button>
+      <button class="ctrl-btn stop" id="stop-btn" onclick="stopSort()" disabled>■ 정지</button>
+      <button class="ctrl-btn" onclick="resetArr()">↺ 새 배열</button>
+    </div>
+    <div class="canvas-wrap">
+      <canvas id="viz"></canvas>
+      <div class="legend">
+        <div class="legend-item"><div class="legend-dot" style="background:var(--bar-def)"></div>기본</div>
+        <div class="legend-item"><div class="legend-dot" style="background:var(--bar-cmp)"></div>비교</div>
+        <div class="legend-item"><div class="legend-dot" style="background:var(--bar-swp)"></div>교환</div>
+        <div class="legend-item"><div class="legend-dot" style="background:var(--bar-done)"></div>완료</div>
+      </div>
+      <div class="phase-banner" id="phase-banner"></div>
+    </div>
+    <div class="bottom-bar">
+      <span class="bb-label">알고리즘</span>
+      <span id="bb-algo" style="font-weight:700;color:var(--gold)">Bubble Sort</span>
+      <span class="bb-label" style="margin-left:12px">시간복잡도</span>
+      <span class="complexity-badge" style="background:rgba(79,195,247,.1);color:var(--blue)" id="bb-time">O(n²)</span>
+      <span class="bb-label" style="margin-left:8px">공간</span>
+      <span class="complexity-badge" style="background:rgba(102,187,106,.1);color:var(--green)" id="bb-space">O(1)</span>
+      <div class="ctrl-sep"></div>
+      <div class="prog-bar"><div class="prog-fill" id="prog-fill" style="width:0"></div></div>
+    </div>
+  </main>
+</div>
+</div>
+
+<script>
+// ── ALGORITHMS ──
+const ALGOS = {
+  bubble:{
+    name:'Bubble Sort', time:'O(n²)', space:'O(1)',
+    code:`<span class="kw">def</span> <span class="fn">bubble_sort</span>(arr):
+    n = <span class="fn">len</span>(arr)
+    <span class="kw">for</span> i <span class="kw">in</span> <span class="fn">range</span>(n):
+        swapped = <span class="kw">False</span>
+        <span class="kw">for</span> j <span class="kw">in</span> <span class="fn">range</span>(<span class="nm">0</span>, n - i - <span class="nm">1</span>):
+            <span class="kw">if</span> arr[j] > arr[j + <span class="nm">1</span>]:
+                arr[j], arr[j+<span class="nm">1</span>] = arr[j+<span class="nm">1</span>], arr[j]
+                swapped = <span class="kw">True</span>
+        <span class="kw">if not</span> swapped:
+            <span class="kw">break</span>
+    <span class="kw">return</span> arr
+
+<span class="cm"># 테스트</span>
+arr = [<span class="nm">64</span>, <span class="nm">34</span>, <span class="nm">25</span>, <span class="nm">12</span>, <span class="nm">22</span>, <span class="nm">11</span>, <span class="nm">90</span>]
+<span class="fn">print</span>(<span class="st">"정렬 전:"</span>, arr)
+arr = bubble_sort(arr)
+<span class="fn">print</span>(<span class="st">"정렬 후:"</span>, arr)`,
+    lineMap:[1,2,3,4,5,6,7,8,9,10],
+    async run(arr, step, done){
+      const n=arr.length;
+      for(let i=0;i<n;i++){
+        let swapped=false;
+        await step({hl:3,msg:`패스 ${i+1}/${n} 시작`});
+        for(let j=0;j<n-i-1;j++){
+          await step({hl:5,cmp:[j,j+1],msg:`arr[${j}]=${arr[j]} 와 arr[${j+1}]=${arr[j+1]} 비교`});
+          if(arr[j]>arr[j+1]){
+            await step({hl:6,swp:[j,j+1],msg:`교환: ${arr[j]} ↔ ${arr[j+1]}`});
+            [arr[j],arr[j+1]]=[arr[j+1],arr[j]]; swapped=true;
+          }
+        }
+        await done([...Array(n-(i+1)).fill(null).map((_,k)=>n-1-k)]);
+        if(!swapped){await step({hl:9,msg:'교환 없음 — 조기 종료'}); break;}
+      }
+    }
+  },
+  selection:{
+    name:'Selection Sort', time:'O(n²)', space:'O(1)',
+    code:`<span class="kw">def</span> <span class="fn">selection_sort</span>(arr):
+    n = <span class="fn">len</span>(arr)
+    <span class="kw">for</span> i <span class="kw">in</span> <span class="fn">range</span>(n):
+        min_idx = i
+        <span class="kw">for</span> j <span class="kw">in</span> <span class="fn">range</span>(i + <span class="nm">1</span>, n):
+            <span class="kw">if</span> arr[j] < arr[min_idx]:
+                min_idx = j
+        arr[i], arr[min_idx] = arr[min_idx], arr[i]
+    <span class="kw">return</span> arr
+
+<span class="cm"># 테스트</span>
+arr = [<span class="nm">64</span>, <span class="nm">25</span>, <span class="nm">12</span>, <span class="nm">22</span>, <span class="nm">11</span>]
+<span class="fn">print</span>(selection_sort(arr))`,
+    async run(arr, step, done){
+      const n=arr.length;
+      for(let i=0;i<n;i++){
+        let minIdx=i;
+        await step({hl:3,msg:`i=${i}: 최솟값 위치 탐색`});
+        for(let j=i+1;j<n;j++){
+          await step({hl:5,cmp:[j,minIdx],msg:`arr[${j}]=${arr[j]} 와 최솟값 arr[${minIdx}]=${arr[minIdx]} 비교`});
+          if(arr[j]<arr[minIdx]){ minIdx=j; await step({hl:6,msg:`새 최솟값: ${arr[minIdx]} (인덱스 ${minIdx})`}); }
+        }
+        await step({hl:7,swp:[i,minIdx],msg:`arr[${i}]=${arr[i]} ↔ arr[${minIdx}]=${arr[minIdx]} 교환`});
+        [arr[i],arr[minIdx]]=[arr[minIdx],arr[i]];
+        await done([i]);
+      }
+    }
+  },
+  merge:{
+    name:'Merge Sort', time:'O(n log n)', space:'O(n)',
+    code:`<span class="kw">def</span> <span class="fn">merge_sort</span>(arr):
+    <span class="kw">if</span> <span class="fn">len</span>(arr) <= <span class="nm">1</span>:
+        <span class="kw">return</span> arr
+    mid = <span class="fn">len</span>(arr) // <span class="nm">2</span>
+    left  = merge_sort(arr[:mid])
+    right = merge_sort(arr[mid:])
+    <span class="kw">return</span> merge(left, right)
+
+<span class="kw">def</span> <span class="fn">merge</span>(left, right):
+    result, i, j = [], <span class="nm">0</span>, <span class="nm">0</span>
+    <span class="kw">while</span> i < <span class="fn">len</span>(left) <span class="kw">and</span> j < <span class="fn">len</span>(right):
+        <span class="kw">if</span> left[i] <= right[j]:
+            result.<span class="fn">append</span>(left[i]); i += <span class="nm">1</span>
+        <span class="kw">else</span>:
+            result.<span class="fn">append</span>(right[j]); j += <span class="nm">1</span>
+    <span class="kw">return</span> result + left[i:] + right[j:]`,
+    async run(arr, step, done){
+      let cmpRef={cmp:[], swp:[]};
+      async function ms(a, lo, hi){
+        if(hi-lo<=1) return;
+        const mid=Math.floor((lo+hi)/2);
+        await step({hl:4,msg:`분할: [${lo}..${hi-1}] → [${lo}..${mid-1}] + [${mid}..${hi-1}]`});
+        await ms(a,lo,mid); await ms(a,mid,hi);
+        await mrg(a,lo,mid,hi);
+      }
+      async function mrg(a,lo,mid,hi){
+        const L=a.slice(lo,mid), R=a.slice(mid,hi);
+        let i=0,j=0,k=lo;
+        await step({hl:9,msg:`병합: [${lo}..${mid-1}] + [${mid}..${hi-1}]`});
+        while(i<L.length&&j<R.length){
+          await step({hl:12,cmp:[lo+i,mid+j],msg:`${L[i]} 와 ${R[j]} 비교`});
+          if(L[i]<=R[j]){a[k++]=L[i++];}else{a[k++]=R[j++];}
+          await step({hl:14,swp:[k-1],msg:`위치 ${k-1}에 배치`});
+        }
+        while(i<L.length){a[k++]=L[i++];}
+        while(j<R.length){a[k++]=R[j++];}
+        const doneArr=[]; for(let x=lo;x<hi;x++) doneArr.push(x);
+        await done(doneArr);
+      }
+      await ms(arr,0,arr.length);
+    }
+  },
+  quick:{
+    name:'Quick Sort', time:'O(n log n) avg', space:'O(log n)',
+    code:`<span class="kw">def</span> <span class="fn">quick_sort</span>(arr, low, high):
+    <span class="kw">if</span> low < high:
+        pi = partition(arr, low, high)
+        quick_sort(arr, low, pi - <span class="nm">1</span>)
+        quick_sort(arr, pi + <span class="nm">1</span>, high)
+
+<span class="kw">def</span> <span class="fn">partition</span>(arr, low, high):
+    pivot = arr[high]
+    i = low - <span class="nm">1</span>
+    <span class="kw">for</span> j <span class="kw">in</span> <span class="fn">range</span>(low, high):
+        <span class="kw">if</span> arr[j] <= pivot:
+            i += <span class="nm">1</span>
+            arr[i], arr[j] = arr[j], arr[i]
+    arr[i+<span class="nm">1</span>], arr[high] = arr[high], arr[i+<span class="nm">1</span>]
+    <span class="kw">return</span> i + <span class="nm">1</span>`,
+    async run(arr, step, done){
+      async function qs(a,lo,hi){
+        if(lo<hi){
+          await step({hl:2,msg:`퀵정렬: [${lo}..${hi}] pivot=${a[hi]}`});
+          const pi=await partition(a,lo,hi);
+          await qs(a,lo,pi-1); await qs(a,pi+1,hi);
+          await done([pi]);
+        } else { await done([lo]); }
+      }
+      async function partition(a,lo,hi){
+        const pivot=a[hi];
+        await step({hl:8,cmp:[hi],msg:`피벗: ${pivot} (인덱스 ${hi})`});
+        let i=lo-1;
+        for(let j=lo;j<hi;j++){
+          await step({hl:11,cmp:[j,hi],msg:`${a[j]} <= ${pivot}?`});
+          if(a[j]<=pivot){
+            i++;
+            await step({hl:13,swp:[i,j],msg:`${a[i]} ↔ ${a[j]} 교환`});
+            [a[i],a[j]]=[a[j],a[i]];
+          }
+        }
+        await step({hl:14,swp:[i+1,hi],msg:`피벗 ${pivot} 최종 위치: ${i+1}`});
+        [a[i+1],a[hi]]=[a[hi],a[i+1]];
+        return i+1;
+      }
+      await qs(arr,0,arr.length-1);
+    }
+  }
+};
+
+// ── STATE ──
+let curAlgo = 'bubble';
+let arr = [];
+let cmpCount = 0, swpCount = 0;
+let running = false, stopFlag = false;
+let cmpPair = [], swpPair = [], doneSet = new Set();
+let hlLine = -1;
+
+function getN(){ return parseInt(document.getElementById('size-range').value); }
+function getDelay(){ const v=parseInt(document.getElementById('speed-range').value); return Math.round(500/v); }
+
+function genArr(n){ return Array.from({length:n},()=>Math.round(10+Math.random()*90)); }
+
+function resetArr(){
+  if(running) return;
+  const n=getN();
+  arr=genArr(n); cmpCount=0; swpCount=0;
+  cmpPair=[]; swpPair=[]; doneSet=new Set(); hlLine=-1;
+  document.getElementById('cmp-count').textContent=0;
+  document.getElementById('swp-count').textContent=0;
+  document.getElementById('prog-fill').style.width='0';
+  drawBars();
+}
+
+function onSizeChange(){
+  document.getElementById('size-label').textContent=getN();
+  resetArr();
+}
+
+function selectAlgo(id, btn){
+  curAlgo=id;
+  document.querySelectorAll('.algo-tab').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  const a=ALGOS[id];
+  document.getElementById('bb-algo').textContent=a.name;
+  document.getElementById('bb-time').textContent=a.time;
+  document.getElementById('bb-space').textContent=a.space;
+  renderCode(id);
+  resetArr();
+}
+
+// ── CODE RENDER ──
+function renderCode(id){
+  const a=ALGOS[id];
+  const lines=a.code.split('\n');
+  const cv=document.getElementById('code-view');
+  cv.innerHTML=lines.map((l,i)=>`
+    <div class="line" id="cl-${i}" style="display:flex">
+      <span class="ln">${i+1}</span>
+      <span class="code">${l||'&nbsp;'}</span>
+    </div>`).join('');
+}
+
+function highlightLine(hl){
+  document.querySelectorAll('.line').forEach(el=>el.classList.remove('hl'));
+  if(hl>=0){
+    const el=document.getElementById('cl-'+hl);
+    if(el){el.classList.add('hl');el.scrollIntoView({block:'nearest',behavior:'smooth'});}
+  }
+}
+
+// ── CANVAS ──
+const canvas=document.getElementById('viz');
+const ctx=canvas.getContext('2d');
+function resizeCanvas(){
+  const rect=canvas.parentElement.getBoundingClientRect();
+  canvas.width=rect.width; canvas.height=rect.height;
+  drawBars();
+}
+window.addEventListener('resize',resizeCanvas);
+setTimeout(resizeCanvas,50);
+
+function drawBars(){
+  const W=canvas.width, H=canvas.height;
+  ctx.clearRect(0,0,W,H);
+  if(!arr.length) return;
+  const n=arr.length;
+  const pad={l:12,r:12,t:16,b:16};
+  const avail=W-pad.l-pad.r;
+  const barW=avail/n;
+  const maxH=H-pad.t-pad.b;
+  const maxV=Math.max(...arr,100);
+  const dpr=window.devicePixelRatio||1;
+
+  arr.forEach((v,i)=>{
+    let color;
+    if(doneSet.has(i)) color=getComputedStyle(document.documentElement).getPropertyValue('--bar-done').trim()||'#66BB6A';
+    else if(swpPair.includes(i)) color=getComputedStyle(document.documentElement).getPropertyValue('--bar-swp').trim()||'#FFD700';
+    else if(cmpPair.includes(i)) color=getComputedStyle(document.documentElement).getPropertyValue('--bar-cmp').trim()||'#EF5350';
+    else color=getComputedStyle(document.documentElement).getPropertyValue('--bar-def').trim()||'#4FC3F7';
+
+    const x=pad.l+i*barW;
+    const h=Math.max(4,(v/maxV)*maxH);
+    const y=H-pad.b-h;
+    const bw=Math.max(1,barW-2);
+
+    ctx.fillStyle=color;
+    ctx.beginPath();
+    if(ctx.roundRect) ctx.roundRect(x+1,y,bw,h,barW>8?3:1);
+    else { ctx.rect(x+1,y,bw,h); }
+    ctx.fill();
+
+    if(barW>22){
+      ctx.fillStyle='rgba(255,255,255,0.65)';
+      ctx.font=`${Math.min(10,barW*0.4)}px monospace`;
+      ctx.textAlign='center';
+      ctx.fillText(v,x+barW/2,H-pad.b-2);
+    }
+  });
+}
+
+// ── SORT RUNNER ──
+async function runSort(){
+  if(running) return;
+  running=true; stopFlag=false;
+  cmpCount=0; swpCount=0; doneSet=new Set(); cmpPair=[]; swpPair=[];
+  document.getElementById('run-btn').disabled=true;
+  document.getElementById('stop-btn').disabled=false;
+
+  const a=ALGOS[curAlgo];
+  showPhase(a.name+' 시작');
+  renderCode(curAlgo);
+
+  const workArr=[...arr];
+  const total=workArr.length;
+
+  const step=({hl=-1,cmp=[],swp=[],msg=''}={})=>new Promise(res=>{
+    if(stopFlag){res();return;}
+    hlLine=hl; cmpPair=cmp; swpPair=swp;
+    if(cmp.length) cmpCount++;
+    if(swp.length) swpCount++;
+    document.getElementById('cmp-count').textContent=cmpCount;
+    document.getElementById('swp-count').textContent=swpCount;
+    document.getElementById('cp-info').textContent=msg||'실행 중...';
+    highlightLine(hl);
+    for(let i=0;i<workArr.length;i++) arr[i]=workArr[i];
+    drawBars();
+    document.getElementById('prog-fill').style.width=(doneSet.size/total*100).toFixed(1)+'%';
+    setTimeout(res, getDelay());
+  });
+
+  const done=(indices=[])=>new Promise(res=>{
+    if(stopFlag){res();return;}
+    indices.forEach(i=>doneSet.add(i));
+    for(let i=0;i<workArr.length;i++) arr[i]=workArr[i];
+    cmpPair=[]; swpPair=[];
+    drawBars();
+    document.getElementById('prog-fill').style.width=(doneSet.size/total*100).toFixed(1)+'%';
+    setTimeout(res, getDelay()*0.3);
+  });
+
+  await a.run(workArr, step, done);
+
+  if(!stopFlag){
+    // All done
+    cmpPair=[]; swpPair=[];
+    for(let i=0;i<workArr.length;i++){arr[i]=workArr[i]; doneSet.add(i);}
+    drawBars();
+    document.getElementById('prog-fill').style.width='100%';
+    document.getElementById('cp-info').textContent='정렬 완료!';
+    showPhase('정렬 완료 ✓');
+  }
+
+  running=false;
+  document.getElementById('run-btn').disabled=false;
+  document.getElementById('stop-btn').disabled=true;
+  cmpPair=[]; swpPair=[];
+  drawBars();
+}
+
+function stopSort(){ stopFlag=true; }
+
+function showPhase(msg){
+  const b=document.getElementById('phase-banner');
+  b.textContent=msg; b.classList.add('show');
+  setTimeout(()=>b.classList.remove('show'),1800);
+}
+
+// INIT
+renderCode('bubble');
+resetArr();
+document.getElementById('bb-algo').textContent=ALGOS.bubble.name;
+document.getElementById('bb-time').textContent=ALGOS.bubble.time;
+document.getElementById('bb-space').textContent=ALGOS.bubble.space;
+</script>
+</body>
+</html>

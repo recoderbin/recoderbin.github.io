@@ -2,141 +2,49 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>쓰레기 무단투기 신고 시스템 — DEMO</title>
 <style>
-:root{
-  --bg:#F0F4F0; --surface:#fff; --border:#D4DDD4;
-  --green:#1B6B45; --green-lt:#E8F5EE; --green-mid:#2D8A5A;
-  --red:#C1121F; --red-lt:#FFE8E8; --amber:#D97706; --amber-lt:#FEF3C7;
-  --text:#1A2820; --muted:#5A7265; --light:#9AB5A5;
-  --canvas-bg:#D6E8D6;
-}
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
-body{font-family:'Apple SD Gothic Neo','Noto Sans KR',system-ui,sans-serif;
-  background:var(--bg);color:var(--text);min-height:100vh;
-  font-size:14px;line-height:1.5}
-
-/* ── HEADER ── */
-.hdr{background:var(--green);color:#fff;height:52px;display:flex;
-  align-items:center;padding:0 20px;gap:12px;position:sticky;top:0;z-index:50;
-  box-shadow:0 2px 8px rgba(0,0,0,.2)}
-.hdr-logo{display:flex;align-items:center;gap:8px;font-size:15px;font-weight:700}
-.hdr-badge{margin-left:auto;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.35);
-  border-radius:4px;padding:2px 9px;font-size:11px;font-weight:700;letter-spacing:.08em}
-
-/* ── LAYOUT ── */
-.wrap{max-width:1200px;margin:0 auto;padding:18px 16px 48px;
-  display:grid;grid-template-columns:1fr 340px;gap:16px;align-items:start}
-@media(max-width:900px){.wrap{grid-template-columns:1fr}}
-
-/* ── GAME PANEL ── */
-.game-panel{background:var(--surface);border:1.5px solid var(--border);
-  border-radius:12px;overflow:hidden}
-.game-topbar{padding:12px 16px;border-bottom:1px solid var(--border);
-  display:flex;align-items:center;justify-content:space-between;gap:10px}
-.game-topbar h2{font-size:14px;font-weight:700}
-.game-hint{font-size:12px;color:var(--muted)}
-#game-canvas{display:block;width:100%;height:auto;cursor:default;
-  background:var(--canvas-bg);border-bottom:1px solid var(--border)}
-.game-controls{padding:12px 16px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.g-btn{padding:8px 16px;border-radius:8px;font-size:13px;font-weight:600;
-  border:1.5px solid;cursor:pointer;font-family:inherit;transition:all .15s}
-.g-btn-trash{background:var(--green-lt);color:var(--green);border-color:var(--green);
-  opacity:.4;pointer-events:none}
-.g-btn-trash.enabled{opacity:1;pointer-events:auto}
-.g-btn-trash.enabled:hover{background:var(--green);color:#fff}
-.g-btn-illegal{background:var(--red-lt);color:var(--red);border-color:var(--red)}
-.g-btn-illegal:hover{background:var(--red);color:#fff}
-.arrow-hint{font-size:12px;color:var(--muted);margin-left:auto}
-
-/* ── GAME STATUS ── */
-.proximity-msg{padding:6px 16px;font-size:12px;font-weight:600;color:var(--green);
-  background:var(--green-lt);border-top:1px solid var(--border);min-height:28px;
-  display:flex;align-items:center;gap:5px}
-
-/* ── ADMIN PANEL ── */
-.admin-panel{display:flex;flex-direction:column;gap:12px}
-
-/* ── CARD ── */
-.card{background:var(--surface);border:1.5px solid var(--border);border-radius:12px;overflow:hidden}
-.card-head{padding:11px 15px;border-bottom:1px solid var(--border);
-  display:flex;align-items:center;justify-content:space-between;gap:8px}
-.card-head h3{font-size:13px;font-weight:700}
-.card-body{padding:14px 15px}
-
-/* ── CCTV ── */
-.cctv-wrap{position:relative;border-radius:8px;overflow:hidden;
-  background:#0a0e0a;aspect-ratio:4/3}
-.cctv-overlay{position:absolute;inset:0;display:flex;align-items:center;
-  justify-content:center;flex-direction:column;gap:8px}
-.cctv-label{position:absolute;top:8px;left:8px;font-size:9px;font-weight:700;
-  color:rgba(255,255,255,.65);letter-spacing:.1em;font-family:monospace}
-.cctv-rec{position:absolute;top:8px;right:8px;display:flex;align-items:center;gap:4px;
-  font-size:10px;color:#ff4444;font-weight:700;font-family:monospace}
-.cctv-dot{width:7px;height:7px;border-radius:50%;background:#ff4444;
-  animation:blink 1.2s ease-in-out infinite}
-@keyframes blink{0%,100%{opacity:1}50%{opacity:.2}}
-.cctv-idle-text{color:rgba(255,255,255,.35);font-size:12px}
-#cctv-canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:fill}
-
-.alert-banner{display:none;margin-top:10px;padding:10px 13px;
-  border-radius:8px;background:var(--red-lt);border:1.5px solid var(--red);
-  color:var(--red);font-size:13px;font-weight:600;animation:shake .4s}
-.alert-banner.show{display:flex;align-items:center;gap:8px}
-@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
-
-/* ── FILL GAUGE ── */
-.fill-row{display:flex;align-items:center;gap:10px;margin-bottom:4px}
-.fill-label{font-size:13px;font-weight:600;flex:1}
-.fill-pct{font-size:20px;font-weight:800;font-variant-numeric:tabular-nums;
-  color:var(--green);min-width:52px;text-align:right}
-.fill-track{height:12px;background:var(--border);border-radius:6px;overflow:hidden}
-.fill-bar{height:100%;border-radius:6px;background:var(--green);
-  transition:width .6s cubic-bezier(.4,0,.2,1),background .4s}
-.fill-status{font-size:12px;color:var(--muted);margin-top:5px}
-
-/* ── EVENT LOG ── */
-.event-log{max-height:170px;overflow-y:auto;display:flex;flex-direction:column;gap:4px}
-.ev-item{display:flex;align-items:flex-start;gap:8px;padding:7px 10px;
-  border-radius:7px;background:var(--bg);font-size:12px;animation:fadeIn .3s}
-@keyframes fadeIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
-.ev-icon{flex-shrink:0;font-size:14px}
-.ev-text{flex:1;line-height:1.4}
-.ev-time{flex-shrink:0;color:var(--light);font-variant-numeric:tabular-nums;
-  font-size:11px;margin-top:1px}
-.ev-item.alert{background:var(--red-lt)}
-
-/* ── KEYBOARD GUIDE ── */
-.key-guide{display:flex;gap:6px;flex-wrap:wrap}
-.key{display:inline-flex;align-items:center;justify-content:center;
-  min-width:26px;height:24px;padding:0 6px;border-radius:4px;
-  border:1.5px solid var(--border);background:var(--bg);font-size:12px;
-  font-weight:600;font-family:monospace;color:var(--muted)}
+html,body{height:100%;overflow:hidden;background:#0F111A}
+body{display:flex}
+#_app{flex:1;height:100vh;overflow:hidden;position:relative}
+#_app iframe{width:100%;height:100%;border:none;display:block}
 </style>
 </head>
 <body>
-<!-- ▸ demo-sidebar (fixed overlay – does not affect demo layout) -->
 <style>
-#_dsb{position:fixed;left:0;top:0;bottom:0;z-index:2147483647;width:44px;background:#0F111A;border-right:1px solid #1C2130;transition:width .2s cubic-bezier(.4,0,.2,1);overflow:hidden;display:flex;flex-direction:column}
+#_dsb{width:44px;height:100vh;background:#0F111A;border-right:1px solid #1C2130;
+  transition:width .2s cubic-bezier(.4,0,.2,1);overflow:hidden;
+  display:flex;flex-direction:column;flex-shrink:0}
 #_dsb.open{width:224px}
-#_dsb,#_dsb *{box-sizing:border-box;margin:0;padding:0;font-family:'Apple SD Gothic Neo','Noto Sans KR','Malgun Gothic',system-ui,sans-serif}
+#_dsb,#_dsb *{box-sizing:border-box;margin:0;padding:0;
+  font-family:'Apple SD Gothic Neo','Noto Sans KR','Malgun Gothic',system-ui,sans-serif}
 #_dsb a{text-decoration:none}
-#_dsb-tog{width:44px;min-height:48px;display:flex;align-items:center;justify-content:center;cursor:pointer;border:none;background:none;color:#9AA3B5;flex-shrink:0;transition:color .1s;position:relative;z-index:1}
+#_dsb-tog{width:44px;min-height:48px;display:flex;align-items:center;justify-content:center;
+  cursor:pointer;border:none;background:none;color:#9AA3B5;flex-shrink:0;
+  transition:color .1s;position:relative;z-index:1}
 #_dsb-tog:hover{color:#E8EDF8}
 #_dsb-tog svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
-#_dsb-brand{position:absolute;top:0;left:0;height:48px;padding-left:52px;display:flex;align-items:center;white-space:nowrap;pointer-events:none}
+#_dsb-brand{position:absolute;top:0;left:0;height:48px;padding-left:52px;
+  display:flex;align-items:center;white-space:nowrap;pointer-events:none}
 #_dsb-brand a{color:#E8EDF8;font-size:13px;font-weight:700;letter-spacing:.04em;pointer-events:all}
 #_dsb hr{border:none;border-top:1px solid #1C2130;margin:4px 10px}
 #_dsb-home{margin:4px 8px 2px}
-#_dsb-home a{display:flex;align-items:center;gap:9px;padding:8px 12px;color:#9AA3B5;font-size:12px;white-space:nowrap;border-radius:7px;transition:background .1s,color .1s}
+#_dsb-home a{display:flex;align-items:center;gap:9px;padding:8px 12px;
+  color:#9AA3B5;font-size:12px;white-space:nowrap;border-radius:7px;
+  transition:background .1s,color .1s}
 #_dsb-home a:hover{background:#1A2030;color:#E8EDF8}
-#_dsb-home svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;flex-shrink:0}
-#_dsb-sec{padding:12px 12px 5px;font-size:10px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#3A4255;white-space:nowrap}
+#_dsb-home svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2;
+  stroke-linecap:round;flex-shrink:0}
+#_dsb-sec{padding:12px 12px 5px;font-size:10px;font-weight:700;letter-spacing:.12em;
+  text-transform:uppercase;color:#3A4255;white-space:nowrap}
 #_dsb-list{flex:1;overflow-y:auto;overflow-x:hidden;padding:0 8px 16px}
 #_dsb-list::-webkit-scrollbar{width:3px}
 #_dsb-list::-webkit-scrollbar-thumb{background:#2A3245;border-radius:3px}
-#_dsb-list a{display:flex;align-items:center;gap:9px;padding:7px 12px;color:#9AA3B5;font-size:12px;white-space:nowrap;border-radius:7px;transition:background .1s,color .1s;margin-bottom:1px}
+#_dsb-list a{display:flex;align-items:center;gap:9px;padding:7px 12px;
+  color:#9AA3B5;font-size:12px;white-space:nowrap;border-radius:7px;
+  transition:background .1s,color .1s;margin-bottom:1px}
 #_dsb-list a:hover{background:#1A2030;color:#E8EDF8}
 #_dsb-list a._cur{background:#192240;color:#3B82F6;font-weight:600}
 #_dsb-list .dot{width:6px;height:6px;border-radius:50%;background:#3A4255;flex-shrink:0}
@@ -144,7 +52,7 @@ body{font-family:'Apple SD Gothic Neo','Noto Sans KR',system-ui,sans-serif;
 </style>
 <div id="_dsb">
   <div id="_dsb-brand"><a href="https://recoderbin.github.io/">ChoiYoungJune</a></div>
-  <button id="_dsb-tog" title="데모 메뉴 열기/닫기" onclick="_dsbToggle()">
+  <button id="_dsb-tog" title="메뉴" onclick="_dsbToggle()">
     <svg viewBox="0 0 24 24"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg>
   </button>
   <hr>
@@ -187,440 +95,8 @@ function _dsbToggle(){
   localStorage.setItem('_dsb_open',nowOpen?'1':'0');
 }
 </script>
-<!-- ▸ /demo-sidebar -->
-
-
-<header class="hdr">
-  <div class="hdr-logo">
-    <svg width="22" height="22" viewBox="0 0 22 22" fill="none"><rect width="22" height="22" rx="5" fill="rgba(255,255,255,.15)"/><rect x="6" y="4" width="10" height="13" rx="2" fill="#fff" opacity=".9"/><rect x="8" y="2" width="6" height="3" rx="1" fill="#a3d9b1"/><line x1="8.5" y1="8" x2="8.5" y2="14" stroke="#2D8A5A" stroke-width="1.5" stroke-linecap="round"/><line x1="11" y1="8" x2="11" y2="14" stroke="#2D8A5A" stroke-width="1.5" stroke-linecap="round"/><line x1="13.5" y1="8" x2="13.5" y2="14" stroke="#2D8A5A" stroke-width="1.5" stroke-linecap="round"/></svg>
-    쓰레기 무단투기 신고 시스템
-  </div>
-  <span class="hdr-badge">DEMO</span>
-</header>
-
-<div class="wrap">
-
-  <!-- ── GAME ── -->
-  <div class="game-panel">
-    <div class="game-topbar">
-      <h2>🗺 현장 시뮬레이션</h2>
-      <span class="game-hint">방향키로 사람을 이동시키세요</span>
-    </div>
-    <canvas id="game-canvas" width="720" height="420" tabindex="0" aria-label="쓰레기 무단투기 시뮬레이션 게임 화면"></canvas>
-    <div class="proximity-msg" id="proximity-msg"></div>
-    <div class="game-controls">
-      <button class="g-btn g-btn-trash" id="btn-throw" onclick="throwTrash()">🗑 쓰레기 버리기 (Space)</button>
-      <button class="g-btn g-btn-illegal" onclick="reportIllegal()">🚨 무단 투기 신고</button>
-      <span class="arrow-hint">↑ ↓ ← → 또는 WASD</span>
-    </div>
-  </div>
-
-  <!-- ── ADMIN ── -->
-  <div class="admin-panel">
-
-    <!-- CCTV -->
-    <div class="card">
-      <div class="card-head">
-        <h3>📹 CCTV 화면</h3>
-        <div class="cctv-rec"><div class="cctv-dot"></div>REC</div>
-      </div>
-      <div class="card-body">
-        <div class="cctv-wrap">
-          <canvas id="cctv-canvas"></canvas>
-          <div class="cctv-label">CAM-01 · 쓰레기 구역</div>
-          <div class="cctv-overlay" id="cctv-idle">
-            <div style="font-size:28px">📷</div>
-            <div class="cctv-idle-text">정상 감시 중</div>
-          </div>
-        </div>
-        <div class="alert-banner" id="cctv-alert">
-          🚨 무단 투기 의심 행위 감지! 관리자에게 알림 전송됨
-        </div>
-      </div>
-    </div>
-
-    <!-- FILL -->
-    <div class="card">
-      <div class="card-head"><h3>🗑 쓰레기통 현황</h3></div>
-      <div class="card-body">
-        <div class="fill-row">
-          <span class="fill-label">적재량</span>
-          <span class="fill-pct" id="fill-pct">0%</span>
-        </div>
-        <div class="fill-track"><div class="fill-bar" id="fill-bar" style="width:0%"></div></div>
-        <div class="fill-status" id="fill-status">빈 상태 — 여유 용량 충분</div>
-      </div>
-    </div>
-
-    <!-- EVENT LOG -->
-    <div class="card">
-      <div class="card-head"><h3>📋 최근 이벤트</h3></div>
-      <div class="card-body" style="padding:0">
-        <div class="event-log" id="event-log">
-          <div class="ev-item"><span class="ev-icon">🟢</span><span class="ev-text">시스템 시작 — 정상 감시 중</span><span class="ev-time">지금</span></div>
-        </div>
-      </div>
-    </div>
-
-    <!-- KEY GUIDE -->
-    <div class="card">
-      <div class="card-head"><h3>🎮 조작 안내</h3></div>
-      <div class="card-body">
-        <div class="key-guide" style="margin-bottom:8px">
-          <span class="key">↑</span><span class="key">↓</span><span class="key">←</span><span class="key">→</span>
-          <span style="font-size:12px;color:var(--muted)">또는</span>
-          <span class="key">W</span><span class="key">A</span><span class="key">S</span><span class="key">D</span>
-          <span style="font-size:12px;color:var(--muted)">— 이동</span>
-        </div>
-        <div style="font-size:12px;color:var(--muted);line-height:1.8">
-          🗑 <strong>Space</strong> 또는 버튼 — 쓰레기 버리기<br>
-          🚨 <strong>무단투기 신고</strong> — 경보 발령<br>
-          <span style="color:var(--green)">●</span> 쓰레기통 근처에서 뚜껑이 자동으로 열립니다
-        </div>
-      </div>
-    </div>
-
-  </div>
+<div id="_app">
+  <iframe src="app.html" title="쓰레기 무단투기 신고 시스템 — DEMO"></iframe>
 </div>
-
-<script>
-// ── STATE ──────────────────────────────────────────────
-const canvas = document.getElementById('game-canvas');
-const ctx    = canvas.getContext('2d');
-const W = 720, H = 420;
-canvas.width = W; canvas.height = H;
-
-const BIN_X = 540, BIN_Y = 160, BIN_W = 60, BIN_H = 80;
-const PROX  = 85;
-
-const person = { x: 100, y: 220, w: 24, h: 40, speed: 3 };
-const keys   = {};
-let   fillPct = 0;
-let   binOpen = false;
-let   nearBin = false;
-let   alertShown = false;
-let   lastTime  = 0;
-
-// ── KEY HANDLING ──────────────────────────────────────
-window.addEventListener('keydown', e => {
-  keys[e.key] = true;
-  if (e.key === ' ' || e.key === 'Spacebar') { e.preventDefault(); throwTrash(); }
-  if (['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.key)) e.preventDefault();
-});
-window.addEventListener('keyup', e => { keys[e.key] = false; });
-canvas.addEventListener('click', () => canvas.focus());
-
-// ── HELPERS ───────────────────────────────────────────
-function dist(ax,ay,bx,by){ return Math.sqrt((ax-bx)**2+(ay-by)**2); }
-
-function addEvent(icon, text, alert=false) {
-  const log  = document.getElementById('event-log');
-  const now  = new Date().toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
-  const item = document.createElement('div');
-  item.className = 'ev-item' + (alert ? ' alert' : '');
-  item.innerHTML = `<span class="ev-icon">${icon}</span><span class="ev-text">${text}</span><span class="ev-time">${now}</span>`;
-  log.prepend(item);
-  while (log.children.length > 12) log.removeChild(log.lastChild);
-}
-
-function updateFill() {
-  const pctEl  = document.getElementById('fill-pct');
-  const barEl  = document.getElementById('fill-bar');
-  const statEl = document.getElementById('fill-status');
-  pctEl.textContent = fillPct + '%';
-  barEl.style.width = fillPct + '%';
-  if (fillPct < 40) {
-    barEl.style.background = 'var(--green)';
-    pctEl.style.color = 'var(--green)';
-    statEl.textContent = fillPct === 0 ? '빈 상태 — 여유 용량 충분' : `적재량 ${fillPct}% — 여유`;
-  } else if (fillPct < 75) {
-    barEl.style.background = 'var(--amber)';
-    pctEl.style.color = 'var(--amber)';
-    statEl.textContent = `적재량 ${fillPct}% — 주의`;
-  } else {
-    barEl.style.background = 'var(--red)';
-    pctEl.style.color = 'var(--red)';
-    statEl.textContent = `적재량 ${fillPct}% — 즉시 수거 필요!`;
-  }
-}
-
-// ── ACTIONS ───────────────────────────────────────────
-function throwTrash() {
-  if (!nearBin) return;
-  fillPct = Math.min(100, fillPct + 8);
-  updateFill();
-  addEvent('🗑', `쓰레기 투입 — 적재량 ${fillPct}%`);
-  drawCCTV('throw');
-}
-
-function reportIllegal() {
-  const alertEl = document.getElementById('cctv-alert');
-  alertEl.classList.add('show');
-  alertEl.classList.remove('show');
-  void alertEl.offsetWidth;
-  alertEl.classList.add('show');
-  document.getElementById('cctv-idle').style.display = 'none';
-  drawCCTV('illegal');
-  addEvent('🚨', '⚠ 무단 투기 의심 감지 — 관리자 알림 전송됨', true);
-  setTimeout(() => alertEl.classList.remove('show'), 6000);
-}
-
-// ── CCTV CANVAS ───────────────────────────────────────
-const cctvEl = document.getElementById('cctv-canvas');
-let   cctvMode = 'normal';
-
-function drawCCTV(mode) {
-  cctvMode = mode || cctvMode;
-  const W2 = cctvEl.parentElement.clientWidth;
-  const H2 = Math.round(W2 * 0.75);
-  cctvEl.width  = W2; cctvEl.height = H2;
-  const c = cctvEl.getContext('2d');
-
-  if (cctvMode === 'illegal') {
-    // Red alert overlay
-    const idleEl = document.getElementById('cctv-idle');
-    idleEl.style.display = 'none';
-    c.fillStyle = '#0a0e0a';
-    c.fillRect(0,0,W2,H2);
-    // Red scan lines
-    c.fillStyle = 'rgba(220,30,30,0.07)';
-    for (let y=0; y<H2; y+=4) { c.fillRect(0,y,W2,2); }
-    // Static noise
-    for (let i=0; i<800; i++) {
-      c.fillStyle = `rgba(255,80,80,${Math.random()*0.4})`;
-      c.fillRect(Math.random()*W2, Math.random()*H2, 2, 2);
-    }
-    // Warning text
-    c.fillStyle = '#ff3333';
-    c.font = `bold ${W2*0.055}px monospace`;
-    c.textAlign = 'center';
-    c.fillText('⚠ 무단투기 감지', W2/2, H2*0.4);
-    c.font = `${W2*0.03}px monospace`;
-    c.fillStyle = 'rgba(255,100,100,0.9)';
-    c.fillText('ALERT · CAM-01', W2/2, H2*0.55);
-    c.fillText(new Date().toLocaleTimeString('ko-KR'), W2/2, H2*0.68);
-    setTimeout(() => { cctvMode = 'normal'; drawCCTV(); }, 5000);
-  } else {
-    // Normal green-tinted monitoring view
-    document.getElementById('cctv-idle').style.display = '';
-    c.clearRect(0,0,W2,H2);
-  }
-}
-
-// ── PROXIMITY CHECK ───────────────────────────────────
-function checkProximity() {
-  const px = person.x + person.w/2;
-  const py = person.y + person.h/2;
-  const bx = BIN_X + BIN_W/2;
-  const by = BIN_Y + BIN_H/2;
-  nearBin = dist(px,py,bx,by) < PROX;
-  binOpen = nearBin;
-
-  const msgEl = document.getElementById('proximity-msg');
-  const btn   = document.getElementById('btn-throw');
-  if (nearBin) {
-    msgEl.textContent = '✅ 쓰레기통이 열렸습니다 — Space 또는 버튼으로 쓰레기를 버리세요';
-    btn.classList.add('enabled');
-  } else {
-    msgEl.textContent = nearBin ? '' : '← 쓰레기통에 가까이 이동하세요';
-    btn.classList.remove('enabled');
-  }
-}
-
-// ── DRAWING ───────────────────────────────────────────
-const GROUND_Y = H - 70;
-
-function drawScene() {
-  ctx.clearRect(0, 0, W, H);
-
-  // Sky / ground
-  ctx.fillStyle = '#C8DFC8';
-  ctx.fillRect(0, 0, W, GROUND_Y);
-
-  ctx.fillStyle = '#8BAF7E';
-  ctx.fillRect(0, GROUND_Y, W, H - GROUND_Y);
-
-  // Pavement strip
-  ctx.fillStyle = '#B0C8A8';
-  ctx.fillRect(0, GROUND_Y - 2, W, 60);
-
-  // Dashed road line
-  ctx.strokeStyle = 'rgba(255,255,255,.35)';
-  ctx.lineWidth = 2;
-  ctx.setLineDash([22, 14]);
-  ctx.beginPath();
-  ctx.moveTo(0, GROUND_Y + 29);
-  ctx.lineTo(W, GROUND_Y + 29);
-  ctx.stroke();
-  ctx.setLineDash([]);
-
-  // Trees (background)
-  [[60,GROUND_Y-10],[180,GROUND_Y-5],[360,GROUND_Y-15],[480,GROUND_Y-8],[650,GROUND_Y-12]].forEach(([tx,ty])=>{
-    ctx.fillStyle = '#5A8A5A';
-    ctx.beginPath();
-    ctx.arc(tx, ty-18, 22, 0, Math.PI*2);
-    ctx.fill();
-    ctx.fillStyle = '#3D6B3D';
-    ctx.fillRect(tx-4, ty-2, 8, 20);
-  });
-
-  // ── Trash bin ──
-  const bx = BIN_X, by = BIN_Y;
-  const bw = BIN_W, bh = BIN_H;
-
-  // Shadow
-  ctx.fillStyle = 'rgba(0,0,0,.12)';
-  ctx.beginPath();
-  ctx.ellipse(bx+bw/2, by+bh+6, bw*0.5, 6, 0, 0, Math.PI*2);
-  ctx.fill();
-
-  // Body
-  ctx.fillStyle = '#3A5A3A';
-  ctx.beginPath();
-  ctx.roundRect(bx, by+8, bw, bh-8, [0,0,6,6]);
-  ctx.fill();
-
-  // Rim detail
-  ctx.fillStyle = '#2A4A2A';
-  ctx.fillRect(bx, by+8, bw, 5);
-
-  // Recycle symbol
-  ctx.fillStyle = 'rgba(255,255,255,.25)';
-  ctx.font = '20px serif';
-  ctx.textAlign = 'center';
-  ctx.fillText('♻', bx+bw/2, by+bh/2+16);
-
-  // Fill level visual inside bin
-  if (fillPct > 0) {
-    const fillH = (bh-14) * (fillPct/100);
-    ctx.fillStyle = `rgba(${fillPct>75?'200,60,30':fillPct>40?'200,160,40':'60,160,80'},0.65)`;
-    ctx.beginPath();
-    ctx.roundRect(bx+3, by+8+bh-14-fillH, bw-6, fillH, [2,2,4,4]);
-    ctx.fill();
-  }
-
-  // Lid
-  if (binOpen) {
-    // Open lid (tilted back)
-    ctx.fillStyle = '#4A6E4A';
-    ctx.save();
-    ctx.translate(bx+bw/2, by+10);
-    ctx.rotate(-0.6);
-    ctx.fillRect(-bw/2-2, -6, bw+4, 10);
-    ctx.restore();
-    // Open glow
-    ctx.strokeStyle = 'rgba(70,200,120,.35)';
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.roundRect(bx-3, by+5, bw+6, bh+2, 8);
-    ctx.stroke();
-  } else {
-    // Closed lid
-    ctx.fillStyle = '#4A6E4A';
-    ctx.beginPath();
-    ctx.roundRect(bx-3, by, bw+6, 12, [5,5,0,0]);
-    ctx.fill();
-    ctx.fillStyle = '#5A7E5A';
-    ctx.fillRect(bx+bw/2-5, by-4, 10, 8);
-  }
-
-  // ── Proximity ring ──
-  if (nearBin) {
-    ctx.strokeStyle = 'rgba(45,138,90,.4)';
-    ctx.lineWidth = 2;
-    ctx.setLineDash([6,4]);
-    ctx.beginPath();
-    ctx.arc(bx+bw/2, by+bh/2, PROX, 0, Math.PI*2);
-    ctx.stroke();
-    ctx.setLineDash([]);
-  }
-
-  // ── Person ──
-  const px = person.x, py = person.y;
-  const pw = person.w, ph = person.h;
-
-  // Shadow
-  ctx.fillStyle = 'rgba(0,0,0,.12)';
-  ctx.beginPath();
-  ctx.ellipse(px+pw/2, py+ph+4, pw*0.55, 5, 0, 0, Math.PI*2);
-  ctx.fill();
-
-  // Legs
-  ctx.fillStyle = '#2a4a7a';
-  ctx.fillRect(px+2, py+ph*0.62, pw*0.37, ph*0.38);
-  ctx.fillRect(px+pw*0.47, py+ph*0.62, pw*0.37, ph*0.38);
-
-  // Body (jacket)
-  ctx.fillStyle = '#3366AA';
-  ctx.beginPath();
-  ctx.roundRect(px+1, py+ph*0.33, pw-2, ph*0.32, 2);
-  ctx.fill();
-
-  // Arms
-  ctx.strokeStyle = '#3366AA';
-  ctx.lineWidth = 6;
-  ctx.lineCap = 'round';
-  ctx.beginPath();
-  ctx.moveTo(px+2, py+ph*0.37);
-  ctx.lineTo(px-5, py+ph*0.6);
-  ctx.stroke();
-  ctx.beginPath();
-  ctx.moveTo(px+pw-2, py+ph*0.37);
-  ctx.lineTo(px+pw+5, py+ph*0.6);
-  ctx.stroke();
-
-  // Head
-  ctx.fillStyle = '#F0C898';
-  ctx.beginPath();
-  ctx.arc(px+pw/2, py+pw/2, pw*0.46, 0, Math.PI*2);
-  ctx.fill();
-
-  // Hair
-  ctx.fillStyle = '#3A2A1A';
-  ctx.beginPath();
-  ctx.arc(px+pw/2, py+pw/2-2, pw*0.46, Math.PI, Math.PI*2);
-  ctx.fill();
-
-  // Eyes
-  ctx.fillStyle = '#2A1A0A';
-  ctx.beginPath();
-  ctx.arc(px+pw*0.36, py+pw*0.47, 1.6, 0, Math.PI*2);
-  ctx.arc(px+pw*0.64, py+pw*0.47, 1.6, 0, Math.PI*2);
-  ctx.fill();
-
-  // Fill % HUD
-  ctx.fillStyle = 'rgba(0,0,0,.55)';
-  ctx.font = 'bold 13px system-ui';
-  ctx.textAlign = 'left';
-  ctx.fillText(`적재 ${fillPct}%`, 12, 22);
-
-  ctx.fillStyle = 'rgba(0,0,0,.55)';
-  ctx.font = '11px system-ui';
-  ctx.fillText(nearBin ? '🟢 쓰레기통 근처' : '🔵 이동 가능', 12, 40);
-}
-
-// ── GAME LOOP ──────────────────────────────────────────
-function gameLoop(ts) {
-  const dt = Math.min(ts - lastTime, 50);
-  lastTime = ts;
-
-  // Movement
-  const sp = person.speed;
-  if (keys['ArrowUp']    || keys['w'] || keys['W']) person.y = Math.max(GROUND_Y - H*0.65, person.y - sp);
-  if (keys['ArrowDown']  || keys['s'] || keys['S']) person.y = Math.min(GROUND_Y - person.h + 20, person.y + sp);
-  if (keys['ArrowLeft']  || keys['a'] || keys['A']) person.x = Math.max(10, person.x - sp);
-  if (keys['ArrowRight'] || keys['d'] || keys['D']) person.x = Math.min(W - person.w - 10, person.x + sp);
-
-  checkProximity();
-  drawScene();
-  requestAnimationFrame(gameLoop);
-}
-
-// ── BOOT ──────────────────────────────────────────────
-drawCCTV('normal');
-updateFill();
-requestAnimationFrame(gameLoop);
-canvas.focus();
-</script>
 </body>
 </html>

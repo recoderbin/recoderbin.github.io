@@ -1,0 +1,768 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>수면 장애 판단 AI — Demo</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <style>
+    :root {
+      --bg: #0f1623;
+      --surface: #1a2235;
+      --surface2: #212d42;
+      --border: #2c3a52;
+      --accent: #6c8ef5;
+      --accent2: #a78bfa;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --ok: #34d399;
+      --warn: #fbbf24;
+      --danger: #f87171;
+      --radius: 12px;
+      --shadow: 0 4px 24px rgba(0,0,0,0.4);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    /* ── HEADER ── */
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 1.1rem;
+      letter-spacing: -0.02em;
+    }
+    .logo-icon {
+      width: 36px;
+      height: 36px;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      border-radius: 9px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+    }
+    .logo-sub { font-size: 0.75rem; color: var(--muted); font-weight: 400; }
+    .demo-badge {
+      background: rgba(248,113,113,0.15);
+      color: #f87171;
+      border: 1px solid rgba(248,113,113,0.35);
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 20px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    /* ── LAYOUT ── */
+    main {
+      max-width: 820px;
+      margin: 0 auto;
+      padding: 32px 20px 60px;
+    }
+    .hero {
+      text-align: center;
+      margin-bottom: 36px;
+    }
+    .hero h1 {
+      font-size: clamp(1.6rem, 4vw, 2.2rem);
+      font-weight: 800;
+      background: linear-gradient(90deg, var(--accent), var(--accent2));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 10px;
+    }
+    .hero p {
+      color: var(--muted);
+      font-size: 0.95rem;
+      line-height: 1.6;
+      max-width: 500px;
+      margin: 0 auto 20px;
+    }
+    .stack-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      justify-content: center;
+    }
+    .badge {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 0.72rem;
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-weight: 500;
+      letter-spacing: 0.03em;
+    }
+    .badge.accent { border-color: rgba(108,142,245,0.4); color: var(--accent); }
+
+    /* ── CARD ── */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 28px;
+      box-shadow: var(--shadow);
+      margin-bottom: 20px;
+    }
+    .card-title {
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent);
+      margin-bottom: 20px;
+    }
+
+    /* ── FORM ── */
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 22px;
+    }
+    @media (max-width: 540px) { .form-grid { grid-template-columns: 1fr; } }
+
+    .field { display: flex; flex-direction: column; gap: 10px; }
+    .field-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+    }
+    .field-label {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+    .field-label .unit {
+      font-size: 0.72rem;
+      color: var(--muted);
+      font-weight: 400;
+      margin-left: 4px;
+    }
+    .field-value {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: var(--accent);
+      min-width: 48px;
+      text-align: right;
+    }
+    .field-desc {
+      font-size: 0.72rem;
+      color: var(--muted);
+      line-height: 1.4;
+    }
+    .slider-wrap { position: relative; }
+    input[type=range] {
+      width: 100%;
+      height: 5px;
+      appearance: none;
+      background: var(--border);
+      border-radius: 999px;
+      outline: none;
+      cursor: pointer;
+    }
+    input[type=range]::-webkit-slider-thumb {
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 0 3px rgba(108,142,245,0.25);
+      transition: box-shadow 0.15s;
+    }
+    input[type=range]:hover::-webkit-slider-thumb {
+      box-shadow: 0 0 0 5px rgba(108,142,245,0.3);
+    }
+    .slider-ticks {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 4px;
+    }
+    .tick { font-size: 0.65rem; color: var(--muted); }
+
+    /* ── CRITERIA TABLE ── */
+    .criteria { margin-top: 8px; }
+    .criteria-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 7px 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.8rem;
+    }
+    .criteria-row:last-child { border-bottom: none; }
+    .criteria-key { color: var(--muted); }
+    .criteria-val { font-weight: 600; color: var(--text); }
+    .chip {
+      font-size: 0.68rem;
+      padding: 2px 8px;
+      border-radius: 20px;
+      font-weight: 700;
+    }
+    .chip-ok { background: rgba(52,211,153,0.15); color: var(--ok); }
+    .chip-warn { background: rgba(251,191,36,0.15); color: var(--warn); }
+    .chip-danger { background: rgba(248,113,113,0.15); color: var(--danger); }
+
+    /* ── BUTTON ── */
+    .btn-primary {
+      display: block;
+      width: 100%;
+      padding: 15px;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      color: #fff;
+      font-size: 1rem;
+      font-weight: 700;
+      border: none;
+      border-radius: var(--radius);
+      cursor: pointer;
+      letter-spacing: 0.03em;
+      transition: opacity 0.2s, transform 0.1s;
+    }
+    .btn-primary:hover { opacity: 0.9; }
+    .btn-primary:active { transform: scale(0.98); }
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 10px 20px;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 0.85rem;
+      font-weight: 600;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: color 0.2s, border-color 0.2s;
+    }
+    .btn-secondary:hover { color: var(--text); border-color: var(--accent); }
+
+    /* ── RESULT ── */
+    #result { display: none; }
+    .result-header {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      padding: 10px 0 24px;
+    }
+    .verdict-icon {
+      width: 70px;
+      height: 70px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 32px;
+      margin-bottom: 14px;
+      animation: pop 0.4s cubic-bezier(0.34,1.56,0.64,1);
+    }
+    @keyframes pop {
+      from { transform: scale(0); opacity: 0; }
+      to   { transform: scale(1); opacity: 1; }
+    }
+    .verdict-label {
+      font-size: 1.5rem;
+      font-weight: 800;
+      margin-bottom: 6px;
+    }
+    .verdict-sub { font-size: 0.85rem; color: var(--muted); line-height: 1.5; max-width: 380px; }
+
+    .verdict-ok   .verdict-icon { background: rgba(52,211,153,0.15); }
+    .verdict-warn .verdict-icon { background: rgba(251,191,36,0.15); }
+    .verdict-bad  .verdict-icon { background: rgba(248,113,113,0.15); }
+    .verdict-ok   .verdict-label { color: var(--ok); }
+    .verdict-warn .verdict-label { color: var(--warn); }
+    .verdict-bad  .verdict-label { color: var(--danger); }
+
+    /* ── RADAR ── */
+    .chart-wrap {
+      max-width: 340px;
+      margin: 0 auto;
+      padding: 10px 0;
+    }
+
+    /* ── TIPS ── */
+    .tips-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 14px;
+      margin-top: 4px;
+    }
+    .tip-card {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+    }
+    .tip-num {
+      font-size: 1.3rem;
+      font-weight: 800;
+      color: var(--accent);
+      margin-bottom: 6px;
+    }
+    .tip-title { font-size: 0.85rem; font-weight: 700; margin-bottom: 4px; }
+    .tip-body { font-size: 0.78rem; color: var(--muted); line-height: 1.5; }
+
+    /* ── SUMMARY ROW ── */
+    .summary-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .summary-cell {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 12px 14px;
+    }
+    .summary-cell-label { font-size: 0.68rem; color: var(--muted); margin-bottom: 3px; }
+    .summary-cell-val { font-size: 1rem; font-weight: 700; }
+
+    /* ── DIVIDER ── */
+    .divider { border: none; border-top: 1px solid var(--border); margin: 20px 0; }
+
+    /* ── FOOTER ── */
+    footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.75rem;
+      padding: 24px 20px;
+      border-top: 1px solid var(--border);
+    }
+
+    /* ── SPINNER ── */
+    .spinner {
+      display: inline-block;
+      width: 18px; height: 18px;
+      border: 2px solid rgba(255,255,255,0.3);
+      border-top-color: #fff;
+      border-radius: 50%;
+      animation: spin 0.6s linear infinite;
+      vertical-align: middle;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+  </style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header>
+  <div class="logo">
+    <div class="logo-icon">🌙</div>
+    <div>
+      <div>수면 장애 판단 AI</div>
+      <div class="logo-sub">Sleep Disorder Classifier</div>
+    </div>
+  </div>
+  <div class="demo-badge">DEMO</div>
+</header>
+
+<main>
+
+  <!-- HERO -->
+  <div class="hero">
+    <h1>수면 장애 AI 진단</h1>
+    <p>생체 데이터를 입력하면 Random Forest 모델이<br>수면 장애 여부를 즉시 분석합니다.</p>
+    <div class="stack-badges">
+      <span class="badge accent">Python</span>
+      <span class="badge accent">scikit-learn</span>
+      <span class="badge accent">Random Forest</span>
+      <span class="badge accent">Pandas</span>
+      <span class="badge">NumPy</span>
+      <span class="badge">Chart.js</span>
+    </div>
+  </div>
+
+  <!-- INPUT FORM -->
+  <div id="form-section">
+    <div class="card">
+      <div class="card-title">생체 데이터 입력</div>
+      <div class="form-grid">
+
+        <!-- 수면 시간 -->
+        <div class="field">
+          <div class="field-header">
+            <label class="field-label" for="s_sleep">수면 시간<span class="unit">h/night</span></label>
+            <span class="field-value" id="v_sleep">7.0</span>
+          </div>
+          <div class="slider-wrap">
+            <input type="range" id="s_sleep" min="3" max="12" step="0.5" value="7"
+              oninput="updateVal('s_sleep','v_sleep', 1, 'h')" />
+          </div>
+          <div class="slider-ticks">
+            <span class="tick">3h</span><span class="tick">6h</span>
+            <span class="tick">9h</span><span class="tick">12h</span>
+          </div>
+          <div class="field-desc">권장: 7–9시간 · &lt;6h 수면 부족 · &gt;9h 과다수면</div>
+        </div>
+
+        <!-- BMI -->
+        <div class="field">
+          <div class="field-header">
+            <label class="field-label" for="s_bmi">BMI<span class="unit">kg/m²</span></label>
+            <span class="field-value" id="v_bmi">22.5</span>
+          </div>
+          <div class="slider-wrap">
+            <input type="range" id="s_bmi" min="15" max="45" step="0.5" value="22.5"
+              oninput="updateVal('s_bmi','v_bmi', 1, '')" />
+          </div>
+          <div class="slider-ticks">
+            <span class="tick">15</span><span class="tick">25</span>
+            <span class="tick">35</span><span class="tick">45</span>
+          </div>
+          <div class="field-desc">저체중&lt;18.5 · 정상 18.5–25 · 과체중 25–30 · 비만&gt;30</div>
+        </div>
+
+        <!-- 심박수 -->
+        <div class="field">
+          <div class="field-header">
+            <label class="field-label" for="s_hr">안정 심박수<span class="unit">bpm</span></label>
+            <span class="field-value" id="v_hr">68</span>
+          </div>
+          <div class="slider-wrap">
+            <input type="range" id="s_hr" min="40" max="120" step="1" value="68"
+              oninput="updateVal('s_hr','v_hr', 0, 'bpm')" />
+          </div>
+          <div class="slider-ticks">
+            <span class="tick">40</span><span class="tick">70</span>
+            <span class="tick">95</span><span class="tick">120</span>
+          </div>
+          <div class="field-desc">정상 안정 심박수: 60–100 bpm</div>
+        </div>
+
+        <!-- 활동량 -->
+        <div class="field">
+          <div class="field-header">
+            <label class="field-label" for="s_activity">일일 활동량<span class="unit">점/10</span></label>
+            <span class="field-value" id="v_activity">5</span>
+          </div>
+          <div class="slider-wrap">
+            <input type="range" id="s_activity" min="0" max="10" step="1" value="5"
+              oninput="updateVal('s_activity','v_activity', 0, '')" />
+          </div>
+          <div class="slider-ticks">
+            <span class="tick">0</span><span class="tick">3</span>
+            <span class="tick">7</span><span class="tick">10</span>
+          </div>
+          <div class="field-desc">0=거의 없음 · 5=보통 · 10=매우 활발 (일일 걸음 수 기반)</div>
+        </div>
+
+        <!-- 스트레스 -->
+        <div class="field">
+          <div class="field-header">
+            <label class="field-label" for="s_stress">스트레스 지수<span class="unit">점/10</span></label>
+            <span class="field-value" id="v_stress">4</span>
+          </div>
+          <div class="slider-wrap">
+            <input type="range" id="s_stress" min="0" max="10" step="1" value="4"
+              oninput="updateVal('s_stress','v_stress', 0, '')" />
+          </div>
+          <div class="slider-ticks">
+            <span class="tick">0</span><span class="tick">3</span>
+            <span class="tick">7</span><span class="tick">10</span>
+          </div>
+          <div class="field-desc">0=전혀 없음 · 10=매우 심함 (PSS 기반 자기보고 점수)</div>
+        </div>
+
+        <!-- 수면 효율 -->
+        <div class="field">
+          <div class="field-header">
+            <label class="field-label" for="s_efficiency">수면 효율<span class="unit">%</span></label>
+            <span class="field-value" id="v_efficiency">85</span>
+          </div>
+          <div class="slider-wrap">
+            <input type="range" id="s_efficiency" min="40" max="100" step="1" value="85"
+              oninput="updateVal('s_efficiency','v_efficiency', 0, '%')" />
+          </div>
+          <div class="slider-ticks">
+            <span class="tick">40%</span><span class="tick">65%</span>
+            <span class="tick">85%</span><span class="tick">100%</span>
+          </div>
+          <div class="field-desc">실제 수면시간 / 침대에 있던 시간 × 100. 85% 이상이 정상.</div>
+        </div>
+
+      </div><!-- /form-grid -->
+    </div><!-- /card -->
+
+    <!-- 판단 기준 -->
+    <div class="card">
+      <div class="card-title">모델 판단 기준</div>
+      <div class="criteria">
+        <div class="criteria-row">
+          <span class="criteria-key">수면 시간</span>
+          <span class="criteria-val">
+            <span class="chip chip-danger">&lt; 6h: 부족</span>&nbsp;
+            <span class="chip chip-ok">7–9h: 권장</span>&nbsp;
+            <span class="chip chip-warn">&gt; 9h: 과다</span>
+          </span>
+        </div>
+        <div class="criteria-row">
+          <span class="criteria-key">BMI</span>
+          <span class="criteria-val">
+            <span class="chip chip-ok">&lt; 25: 정상</span>&nbsp;
+            <span class="chip chip-warn">25–30: 과체중</span>&nbsp;
+            <span class="chip chip-danger">&gt; 30: 비만</span>
+          </span>
+        </div>
+        <div class="criteria-row">
+          <span class="criteria-key">수면무호흡 위험</span>
+          <span class="criteria-val">BMI &gt; 30 + 수면효율 &lt; 75% + 심박수 ↑</span>
+        </div>
+        <div class="criteria-row">
+          <span class="criteria-key">불면증 위험</span>
+          <span class="criteria-val">수면 &lt; 6h + 스트레스 &gt; 7 또는 수면효율 &lt; 80%</span>
+        </div>
+        <div class="criteria-row">
+          <span class="criteria-key">분류 모델</span>
+          <span class="criteria-val">Random Forest (n_estimators=100, max_depth=12)</span>
+        </div>
+      </div>
+    </div>
+
+    <button class="btn-primary" onclick="diagnose()">🔍 &nbsp;진단하기</button>
+  </div>
+
+  <!-- RESULT -->
+  <div id="result">
+
+    <div class="card">
+      <div id="verdict-section" class="result-header">
+        <!-- JS로 채워짐 -->
+      </div>
+
+      <hr class="divider" />
+
+      <div class="card-title">입력 데이터 요약</div>
+      <div class="summary-row" id="summary-row"></div>
+    </div>
+
+    <!-- 레이더 차트 -->
+    <div class="card">
+      <div class="card-title">지표 레이더 차트</div>
+      <div class="chart-wrap">
+        <canvas id="radarChart"></canvas>
+      </div>
+    </div>
+
+    <!-- 맞춤 건강 조언 -->
+    <div class="card">
+      <div class="card-title">맞춤 건강 조언</div>
+      <div class="tips-grid" id="tips-grid"></div>
+    </div>
+
+    <div style="text-align:center; margin-top:16px;">
+      <button class="btn-secondary" onclick="reset()">← 다시 진단하기</button>
+    </div>
+  </div>
+
+</main>
+
+<footer>
+  이 페이지는 포트폴리오 목적의 정적 데모입니다. 실제 의료 진단을 대체하지 않습니다.<br>
+  &copy; 2025 choiyoungjune · Python / scikit-learn Random Forest
+</footer>
+
+<script>
+  /* ── 슬라이더 값 업데이트 ── */
+  function updateVal(sliderId, valId, decimals, unit) {
+    const val = parseFloat(document.getElementById(sliderId).value).toFixed(decimals);
+    document.getElementById(valId).textContent = val + (unit ? unit : '');
+  }
+
+  /* ── 차트 인스턴스 보존 ── */
+  let radarInstance = null;
+
+  /* ── 진단 로직 ── */
+  function diagnose() {
+    const btn = document.querySelector('.btn-primary');
+    btn.innerHTML = '<span class="spinner"></span>  분석 중...';
+    btn.disabled = true;
+
+    setTimeout(() => {
+      const sleep      = parseFloat(document.getElementById('s_sleep').value);
+      const bmi        = parseFloat(document.getElementById('s_bmi').value);
+      const hr         = parseFloat(document.getElementById('s_hr').value);
+      const activity   = parseFloat(document.getElementById('s_activity').value);
+      const stress     = parseFloat(document.getElementById('s_stress').value);
+      const efficiency = parseFloat(document.getElementById('s_efficiency').value);
+
+      /* ── 분류 규칙 (Random Forest mock) ── */
+      let result = 'normal';
+      // 수면무호흡: 비만 + 낮은 수면효율 + 높은 심박수
+      if (bmi >= 30 && efficiency < 75 && hr >= 78) result = 'apnea';
+      // 불면증: 수면부족 + (스트레스 높거나 효율 낮음)
+      else if (sleep < 6 || (stress >= 7 && sleep < 7.5) || efficiency < 78) result = 'insomnia';
+      // 과다수면 → 보통 수면 무호흡 연관 (약하게)
+      else if (sleep > 9 && bmi >= 27 && efficiency < 80) result = 'apnea';
+
+      showResult({ sleep, bmi, hr, activity, stress, efficiency, result });
+
+      btn.innerHTML = '🔍 &nbsp;진단하기';
+      btn.disabled = false;
+    }, 900);
+  }
+
+  /* ── 결과 표시 ── */
+  function showResult(d) {
+    document.getElementById('form-section').style.display = 'none';
+    const resultEl = document.getElementById('result');
+    resultEl.style.display = 'block';
+
+    /* verdict */
+    const verdicts = {
+      normal:   { label:'정상',      icon:'✅', cls:'verdict-ok',   sub:'수면 패턴이 양호합니다. 현재 습관을 유지하세요.' },
+      insomnia: { label:'불면증 의심', icon:'⚠️', cls:'verdict-warn', sub:'수면 부족 또는 수면 개시·유지 어려움이 감지되었습니다. 전문가 상담을 권장합니다.' },
+      apnea:    { label:'수면무호흡 의심', icon:'🔴', cls:'verdict-bad',  sub:'수면 중 호흡 장애 위험 인자가 감지되었습니다. 수면 클리닉 방문을 권장합니다.' },
+    };
+    const v = verdicts[d.result];
+    document.getElementById('verdict-section').className = 'result-header ' + v.cls;
+    document.getElementById('verdict-section').innerHTML = `
+      <div class="verdict-icon">${v.icon}</div>
+      <div class="verdict-label">${v.label}</div>
+      <div class="verdict-sub">${v.sub}</div>
+    `;
+
+    /* summary */
+    const cells = [
+      { label:'수면 시간', val: d.sleep + 'h' },
+      { label:'BMI', val: d.bmi.toFixed(1) },
+      { label:'심박수', val: d.hr + ' bpm' },
+      { label:'활동량', val: d.activity + '/10' },
+      { label:'스트레스', val: d.stress + '/10' },
+      { label:'수면 효율', val: d.efficiency + '%' },
+    ];
+    const colorFn = (label, val) => {
+      if (label === '수면 시간') {
+        const n = parseFloat(val);
+        return n < 6 ? 'var(--danger)' : n > 9 ? 'var(--warn)' : 'var(--ok)';
+      }
+      if (label === 'BMI') {
+        const n = parseFloat(val);
+        return n >= 30 ? 'var(--danger)' : n >= 25 ? 'var(--warn)' : 'var(--ok)';
+      }
+      if (label === '스트레스') {
+        const n = parseFloat(val);
+        return n >= 7 ? 'var(--danger)' : n >= 5 ? 'var(--warn)' : 'var(--ok)';
+      }
+      if (label === '수면 효율') {
+        const n = parseFloat(val);
+        return n < 75 ? 'var(--danger)' : n < 85 ? 'var(--warn)' : 'var(--ok)';
+      }
+      return 'var(--text)';
+    };
+    document.getElementById('summary-row').innerHTML = cells.map(c => `
+      <div class="summary-cell">
+        <div class="summary-cell-label">${c.label}</div>
+        <div class="summary-cell-val" style="color:${colorFn(c.label, c.val)}">${c.val}</div>
+      </div>
+    `).join('');
+
+    /* radar chart */
+    if (radarInstance) { radarInstance.destroy(); radarInstance = null; }
+    const normalize = (val, min, max) => ((val - min) / (max - min)) * 10;
+    const sleepScore    = normalize(Math.min(d.sleep, 12), 3, 12);
+    const bmiScore      = 10 - normalize(d.bmi, 15, 45);  // 낮을수록 좋음 (역방향)
+    const hrScore       = 10 - normalize(d.hr, 40, 120);  // 낮을수록 건강
+    const actScore      = normalize(d.activity, 0, 10);
+    const stressScore   = 10 - d.stress;                  // 낮을수록 건강
+    const effScore      = normalize(d.efficiency, 40, 100);
+
+    const radarColor = d.result === 'normal'   ? 'rgba(52,211,153,0.6)'
+                     : d.result === 'insomnia' ? 'rgba(251,191,36,0.6)'
+                     :                           'rgba(248,113,113,0.6)';
+    const radarFill  = d.result === 'normal'   ? 'rgba(52,211,153,0.15)'
+                     : d.result === 'insomnia' ? 'rgba(251,191,36,0.15)'
+                     :                           'rgba(248,113,113,0.1)';
+
+    const ctx = document.getElementById('radarChart').getContext('2d');
+    radarInstance = new Chart(ctx, {
+      type: 'radar',
+      data: {
+        labels: ['수면 시간', 'BMI 양호도', '심박 안정', '활동량', '저스트레스', '수면 효율'],
+        datasets: [{
+          label: '내 지표',
+          data: [sleepScore, bmiScore, hrScore, actScore, stressScore, effScore].map(v => +v.toFixed(1)),
+          borderColor: radarColor,
+          backgroundColor: radarFill,
+          borderWidth: 2,
+          pointBackgroundColor: radarColor,
+          pointRadius: 4,
+        }]
+      },
+      options: {
+        responsive: true,
+        scales: {
+          r: {
+            min: 0, max: 10,
+            ticks: { stepSize: 2, color: '#64748b', font: { size: 10 } },
+            grid:  { color: 'rgba(255,255,255,0.08)' },
+            angleLines: { color: 'rgba(255,255,255,0.08)' },
+            pointLabels: { color: '#94a3b8', font: { size: 11 } },
+          }
+        },
+        plugins: {
+          legend: { labels: { color: '#94a3b8', font: { size: 12 } } }
+        }
+      }
+    });
+
+    /* tips */
+    const tipsMap = {
+      normal: [
+        { title:'규칙적인 수면 습관 유지', body:'매일 같은 시간에 자고 일어나 일주기 리듬을 안정적으로 유지하세요.' },
+        { title:'꾸준한 유산소 운동', body:'주 150분 이상의 중강도 운동이 수면 질을 향상시킵니다.' },
+        { title:'수면 환경 최적화', body:'어둡고 조용한 환경, 18–20°C 실내 온도를 유지하세요.' },
+      ],
+      insomnia: [
+        { title:'자극제 섭취 제한', body:'취침 6시간 전부터 카페인·알코올을 피하고, 취침 1시간 전 스마트폰 사용을 중단하세요.' },
+        { title:'수면 제한 요법 시도', body:'침대는 수면 용도로만 사용하고, 졸릴 때만 누우세요. 인지행동치료(CBT-I)가 효과적입니다.' },
+        { title:'스트레스 관리', body:'명상·심호흡·점진적 근육이완법으로 취침 전 긴장을 풀어 주세요. 전문가 상담도 권장합니다.' },
+      ],
+      apnea: [
+        { title:'체중 관리', body:'BMI를 25 미만으로 낮추면 기도 주변 지방이 감소해 무호흡 빈도가 크게 줄어듭니다.' },
+        { title:'수면 자세 변경', body:'옆으로 누워 자는 측와위 자세가 기도 폐색을 줄이는 데 도움이 됩니다.' },
+        { title:'수면 클리닉 방문', body:'수면 다원검사(PSG)를 통해 정확한 AHI를 측정하고 CPAP 치료 여부를 전문의와 상담하세요.' },
+      ],
+    };
+    const tips = tipsMap[d.result];
+    document.getElementById('tips-grid').innerHTML = tips.map((t, i) => `
+      <div class="tip-card">
+        <div class="tip-num">0${i+1}</div>
+        <div class="tip-title">${t.title}</div>
+        <div class="tip-body">${t.body}</div>
+      </div>
+    `).join('');
+
+    resultEl.scrollIntoView({ behavior: 'smooth' });
+  }
+
+  /* ── 리셋 ── */
+  function reset() {
+    document.getElementById('result').style.display = 'none';
+    document.getElementById('form-section').style.display = 'block';
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+</script>
+</body>
+</html>

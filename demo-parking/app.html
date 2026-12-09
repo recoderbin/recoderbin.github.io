@@ -1,0 +1,1479 @@
+<!doctype html>
+<html lang="ko" data-appearance-mode="auto" data-appearance="auto"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><script src="/js/appearance.js"></script><meta name="color-scheme" content="light dark"><meta><title>ChoiYoungJune</title><link rel="manifest" href="/manifest.json"><meta name="application-name" content="ChoiYoungJune"><meta name="msapplication-TileImage" content="/img/favicon.svg"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="ChoiYoungJune"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="description" content="주차장 무인 키오스크 — Demo *,*::before,*::after{box-sizing:border-box;margin:0;padding:0} :root { --shell: #12151F; --surface: #191D29; --inset: #0C0E15; --border: #242B3B; --stripe: #E8A020; --go: #0CC16D; -"><meta property="og:type" content="website"><meta property="og:title" content="ChoiYoungJune"><meta property="og:url" content="https://recoderbin.github.io/demo-parking/app"><meta property="og:site_name" content="ChoiYoungJune"><meta property="og:description" content="주차장 무인 키오스크 — Demo *,*::before,*::after{box-sizing:border-box;margin:0;padding:0} :root { --shell: #12151F; --surface: #191D29; --inset: #0C0E15; --border: #242B3B; --stripe: #E8A020; --go: #0CC16D; -"><meta property="og:locale" content="ko_KR"><meta property="og:image" content="https://recoderbin.github.io/img/og_image.png"><meta property="article:published_time" content="2026-12-09T08:41:42.921Z"><meta property="article:modified_time" content="2026-12-09T08:41:42.921Z"><meta property="article:author" content="ChoiYoungJune"><meta property="article:tag" content="eduroam, FreeRADIUS, syslog, FastAPI, Docker, network"><meta property="twitter:card" content="summary"><meta property="twitter:image:src" content="https://recoderbin.github.io/img/og_image.png"><script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","mainEntityOfPage":{"@type":"WebPage","@id":"https://recoderbin.github.io/demo-parking/app"},"headline":"ChoiYoungJune","image":["https://recoderbin.github.io/img/og_image.png"],"datePublished":"2026-12-09T08:41:42.921Z","dateModified":"2026-12-09T08:41:42.921Z","author":{"@type":"Person","name":"ChoiYoungJune"},"publisher":{"@type":"Organization","name":"ChoiYoungJune","logo":{"@type":"ImageObject","url":"https://recoderbin.github.io/demo-parking/app"}},"description":"주차장 무인 키오스크 — Demo *,*::before,*::after{box-sizing:border-box;margin:0;padding:0} :root { --shell: #12151F; --surface: #191D29; --inset: #0C0E15; --border: #242B3B; --stripe: #E8A020; --go: #0CC16D; -"}</script><link rel="canonical" href="https://recoderbin.github.io/demo-parking/app"><link rel="icon" href="/img/favicon.svg"><link rel="preconnect" href="https://use.fontawesome.com" crossorigin="anonymous"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous"><link rel="stylesheet" href="https://use.fontawesome.com/releases/v6.0.0/css/all.css"><link rel="stylesheet" href="/css/github-calendar.css"><link data-pjax rel="stylesheet" href="https://cdn.jsdelivr.net/npm/highlight.js@11.11.1/styles/atom-one-light.css" media="(prefers-color-scheme: light)"><link data-pjax rel="stylesheet" href="https://cdn.jsdelivr.net/npm/highlight.js@11.11.1/styles/atom-one-dark.css" media="(prefers-color-scheme: dark)"><script>window.IcarusAppearance.sync();</script><link data-variant rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Ubuntu:wght@400;600&amp;family=Source+Code+Pro&amp;display=swap"><link data-variant rel="stylesheet" href="/css/default.css"><script>if (!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)) {
+    document.documentElement.classList.add('is-animating');
+}</script><style>html.is-animating body>.footer,html.is-animating body>.navbar,html.is-animating body>.section{opacity:0}</style><!--!--><!--!--><!--!--><!--!--><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/cookieconsent@3.1.1/build/cookieconsent.min.css"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/lightgallery@3.0.0/css/lightgallery-bundle.min.css" data-pjax><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/justified-gallery@4.0.2/dist/assets/justified-gallery.css" data-pjax><!--!--><!--!--><!--!--><!--!--><style>.pace{-webkit-pointer-events:none;pointer-events:none;-webkit-user-select:none;-moz-user-select:none;user-select:none}.pace-inactive{display:none}.pace .pace-progress{background:#3273dc;position:fixed;z-index:2000;top:0;right:100%;width:100%;height:3px}</style><script>window.paceOptions = Object.assign({}, window.paceOptions, {
+      restartOnPushState: false,
+      restartOnRequestAfter: false
+    });
+    document.addEventListener('pjax:send', function () {
+      if (window.Pace) window.Pace.restart();
+    });</script><script src="https://cdn.jsdelivr.net/npm/pace-js@1.2.4/pace.min.js"></script><!--!--><!--!--><!--!--><!-- hexo injector head_end start --><script>
+  (function () {
+      function switchTab() {
+          if (!location.hash) {
+            return;
+          }
+
+          let hash = location.hash.substring(1);
+          try {
+            // Non-ASCII IDs are percent-encoded in the URL
+            hash = decodeURIComponent(hash);
+          } catch (e) {}
+          const id = '#' + CSS.escape(hash);
+          const $tabMenu = document.querySelector(`.tabs a[href="${id}"]`);
+          if (!$tabMenu) {
+            return;
+          }
+
+          const $tabMenuContainer = $tabMenu.parentElement.parentElement;
+          Array.from($tabMenuContainer.children).forEach($menu => $menu.classList.remove('is-active'));
+          Array.from($tabMenuContainer.querySelectorAll('a'))
+              .map($menu => document.getElementById($menu.getAttribute("href").substring(1)))
+              .forEach($content => $content.classList.add('is-hidden'));
+
+          if ($tabMenu) {
+              $tabMenu.parentElement.classList.add('is-active');
+          }
+          const $activeTab = document.querySelector(id);
+          if ($activeTab) {
+              $activeTab.classList.remove('is-hidden');
+          }
+      }
+      // The script is in <head>, so wait for the tabs to switch to the tab in the URL
+      if (document.readyState === 'loading') {
+          document.addEventListener('DOMContentLoaded', switchTab);
+      } else {
+          switchTab();
+      }
+      window.addEventListener('hashchange', switchTab, false);
+  })();
+  </script><!-- hexo injector head_end end --><meta name="generator" content="Hexo 8.1.2"></head><body class="is-2-column"><div id="browser-notice" data-pjax></div><nav class="navbar navbar-main"><div class="container navbar-container"><div class="navbar-brand justify-content-center"><a class="navbar-item navbar-logo" href="/">ChoiYoungJune</a></div><div class="navbar-menu"><button class="navbar-item navbar-toggle" type="button" title="메뉴" aria-label="메뉴" aria-expanded="false" aria-controls="navbar-main-menu"><i class="fas fa-bars" aria-hidden="true"></i></button><div class="navbar-start" id="navbar-main-menu"><a class="navbar-item" href="/">Home</a><a class="navbar-item" href="/archives">Archives</a><a class="navbar-item" href="/categories">Categories</a><a class="navbar-item" href="/tags">Tags</a><a class="navbar-item" href="/about">About</a></div><div class="navbar-end"><a class="navbar-item" target="_blank" rel="noopener" title="GitHub" href="https://github.com/recoderbin" aria-label="GitHub"><i class="fab fa-github" aria-hidden="true"></i></a><button class="navbar-item appearance-toggle" type="button" title="다크 모드 전환" aria-label="다크 모드 전환" aria-pressed="false"><i class="fas fa-adjust" aria-hidden="true"></i></button><button class="navbar-item search" type="button" title="검색" aria-label="검색"><i class="fas fa-search" aria-hidden="true"></i></button></div></div></div></nav><section class="section"><div class="container"><div class="columns"><div class="column order-2 column-main is-8-tablet is-8-desktop is-8-widescreen"><div class="card"><article class="card-content article" role="article"><div class="content"><!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>주차장 무인 키오스크 — Demo</title>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+
+:root {
+  --shell:      #12151F;
+  --surface:    #191D29;
+  --inset:      #0C0E15;
+  --border:     #242B3B;
+  --stripe:     #E8A020;
+  --go:         #0CC16D;
+  --go-dark:    #083D24;
+  --go-muted:   #0A2D1C;
+  --stop:       #E63946;
+  --stop-dark:  #4A0A0F;
+  --stop-muted: #330709;
+  --info:       #3B82F6;
+  --info-muted: #0E1E3E;
+  --muted-btn:  #1C2130;
+  --text-hi:    #E8EDF8;
+  --text-md:    #9AA3B5;
+  --text-lo:    #4A5265;
+}
+
+body {
+  background: var(--shell);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  font-family: 'Apple SD Gothic Neo','Noto Sans KR','Malgun Gothic',system-ui,sans-serif;
+  padding: 48px 16px;
+}
+
+/* ── Author badge ── */
+.author-badge {
+  position: fixed;
+  top: 0; left: 0;
+  z-index: 9999;
+  padding: 5px 14px;
+  background: var(--stripe);
+  color: #000;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  text-decoration: none;
+  border-bottom-right-radius: 7px;
+}
+
+/* ── Kiosk shell ── */
+.kiosk {
+  width: 440px;
+  background: var(--surface);
+  border-radius: 16px;
+  box-shadow: 0 32px 96px rgba(0,0,0,.8), 0 0 0 1px var(--border);
+  overflow: hidden;
+  position: relative;
+}
+.kiosk::before {
+  content: '';
+  position: absolute;
+  left: 0; top: 0; bottom: 0;
+  width: 4px;
+  background: var(--stripe);
+  z-index: 10;
+}
+
+/* ── Kiosk header ── */
+.kiosk-header {
+  padding: 14px 20px 14px 28px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.kiosk-name {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: var(--text-lo);
+}
+.hdr-pill {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .06em;
+  padding: 3px 10px;
+  border-radius: 20px;
+}
+.pill-go   { color: var(--go);   background: var(--go-muted); }
+.pill-stop { color: var(--stop); background: var(--stop-muted); }
+
+/* ── Screen toggle ── */
+.screen { display: none; }
+.screen.active { display: block; animation: fadeIn .16s ease; }
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(5px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ── MAIN ── */
+.main-wrap { padding: 24px 20px 28px 28px; }
+.main-heading {
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--text-hi);
+  margin-bottom: 3px;
+  letter-spacing: -.3px;
+}
+.main-sub {
+  font-size: 11px;
+  color: var(--text-lo);
+  margin-bottom: 20px;
+  letter-spacing: .04em;
+}
+.main-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.main-btn {
+  position: relative;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 22px 12px 18px;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 9px;
+  overflow: hidden;
+  transition: filter .12s, transform .1s;
+  font-family: inherit;
+  background: var(--muted-btn);
+}
+.main-btn::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 3px;
+  border-radius: 10px 10px 0 0;
+}
+.btn-entry::before  { background: var(--go); }
+.btn-exit::before   { background: var(--stop); }
+.btn-status::before { background: var(--info); }
+.btn-admin::before  { background: #3A4255; }
+.main-btn:hover  { filter: brightness(1.18); transform: translateY(-1px); }
+.main-btn:active { filter: brightness(.88);  transform: translateY(0); }
+.btn-icon  { font-size: 26px; line-height: 1; }
+.btn-label { font-size: 13px; font-weight: 700; letter-spacing: .08em; }
+.btn-entry  .btn-label { color: var(--go); }
+.btn-exit   .btn-label { color: var(--stop); }
+.btn-status .btn-label { color: var(--info); }
+.btn-admin  .btn-label { color: var(--text-md); }
+
+/* ── KEYPAD ── */
+.kp-wrap {
+  padding: 24px 20px 24px 28px;
+  display: flex;
+  flex-direction: column;
+}
+.screen-label {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: var(--text-lo);
+  margin-bottom: 14px;
+}
+.kp-display {
+  background: var(--inset);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  height: 64px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'Courier New','Consolas',monospace;
+  font-size: 30px;
+  font-weight: 700;
+  letter-spacing: 10px;
+  color: var(--go);
+  margin-bottom: 7px;
+  padding-left: 10px;
+}
+.kp-display.red { color: var(--stop); }
+.kp-hint {
+  font-size: 11px;
+  color: var(--text-lo);
+  margin-bottom: 18px;
+  text-align: center;
+  letter-spacing: .03em;
+}
+.kp-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin-bottom: 14px;
+}
+.kp-btn {
+  height: 54px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--inset);
+  color: var(--text-hi);
+  font-size: 20px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background .08s, box-shadow .08s, transform .07s;
+  font-family: inherit;
+}
+.kp-btn:hover  { background: #161B27; }
+.kp-btn:active { background: var(--shell); box-shadow: inset 0 2px 5px rgba(0,0,0,.6); transform: scale(.96); }
+.kp-btn.del    { color: var(--text-md); font-size: 17px; }
+.kp-btn.go {
+  background: var(--go-dark);
+  border-color: var(--go);
+  color: var(--go);
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: .08em;
+}
+.kp-btn.go:hover { background: var(--go-muted); }
+.kp-btn.go-exit {
+  background: var(--stop-dark);
+  border-color: var(--stop);
+  color: var(--stop);
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: .08em;
+}
+.kp-btn.go-exit:hover { background: var(--stop-muted); }
+.btn-back {
+  align-self: flex-start;
+  background: none;
+  border: none;
+  color: var(--text-lo);
+  font-size: 12px;
+  cursor: pointer;
+  padding: 4px 0;
+  font-family: inherit;
+  letter-spacing: .04em;
+  transition: color .1s;
+}
+.btn-back:hover { color: var(--text-md); }
+
+/* ── STATUS ── */
+.st-wrap { padding: 20px 20px 24px 28px; }
+.st-legend {
+  display: flex;
+  gap: 18px;
+  margin-bottom: 16px;
+}
+.st-legend span {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  color: var(--text-md);
+  letter-spacing: .04em;
+}
+.leg-dot { width: 8px; height: 8px; border-radius: 2px; }
+.st-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 6px;
+  margin-bottom: 18px;
+}
+.slot-cell {
+  border-radius: 6px;
+  padding: 10px 4px 8px;
+  text-align: center;
+  border-bottom: 2px solid;
+}
+.slot-cell.free {
+  background: rgba(12,193,109,.07);
+  border-color: var(--go);
+}
+.slot-cell.used {
+  background: rgba(230,57,70,.07);
+  border-color: var(--stop);
+}
+.slot-num {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: .06em;
+  color: var(--text-md);
+  margin-bottom: 4px;
+}
+.slot-plate      { font-size: 9px; color: var(--stop); font-family: monospace; letter-spacing: .04em; }
+.slot-free-label { font-size: 8px; color: var(--go); font-weight: 700; letter-spacing: .06em; }
+.st-summary {
+  display: flex;
+  gap: 24px;
+  font-size: 12px;
+  color: var(--text-md);
+  padding: 13px 0;
+  border-top: 1px solid var(--border);
+  margin-bottom: 18px;
+  font-variant-numeric: tabular-nums;
+}
+.cnt-free { color: var(--go);  font-weight: 700; }
+.cnt-used { color: var(--stop); font-weight: 700; }
+
+/* ── ADMIN ── */
+.adm-wrap { padding: 20px 20px 24px 28px; }
+.adm-section {
+  background: var(--inset);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 16px 18px;
+  margin-bottom: 12px;
+}
+.adm-section-title {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: var(--text-lo);
+  margin-bottom: 14px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--border);
+}
+.adm-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+.adm-label { font-size: 13px; color: var(--text-md); }
+.adm-unit-wrap { display: flex; align-items: center; gap: 7px; }
+.adm-unit { font-size: 11px; color: var(--text-lo); }
+.adm-input {
+  width: 96px;
+  padding: 6px 10px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  color: var(--text-hi);
+  font-size: 14px;
+  text-align: right;
+  font-family: 'Courier New', monospace;
+  font-variant-numeric: tabular-nums;
+  transition: border-color .1s;
+}
+.adm-input:focus { outline: none; border-color: var(--info); }
+.adm-save {
+  width: 100%;
+  padding: 10px;
+  background: var(--info);
+  color: #fff;
+  border: none;
+  border-radius: 7px;
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  margin-top: 14px;
+  font-family: inherit;
+  transition: filter .1s;
+}
+.adm-save:hover { filter: brightness(1.1); }
+.adm-table-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 11px; }
+th {
+  color: var(--text-lo);
+  font-weight: 700;
+  letter-spacing: .07em;
+  text-transform: uppercase;
+  font-size: 10px;
+  padding: 6px 8px;
+  text-align: left;
+  border-bottom: 1px solid var(--border);
+  white-space: nowrap;
+}
+td {
+  color: var(--text-md);
+  padding: 7px 8px;
+  border-bottom: 1px solid rgba(36,43,59,.5);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+tr:last-child td { border-bottom: none; }
+.adm-reset {
+  width: 100%;
+  padding: 9px;
+  background: none;
+  border: 1px solid var(--border);
+  color: var(--text-lo);
+  border-radius: 7px;
+  font-size: 11px;
+  cursor: pointer;
+  font-family: inherit;
+  margin-top: 10px;
+  letter-spacing: .04em;
+  transition: border-color .12s, color .12s;
+}
+.adm-reset:hover { border-color: var(--stop); color: var(--stop); }
+
+/* ── MODAL ── */
+.modal-bg {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,.72);
+  backdrop-filter: blur(5px);
+  z-index: 1000;
+  align-items: center;
+  justify-content: center;
+}
+.modal-bg.show { display: flex; }
+.modal-box {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 36px 32px;
+  width: 310px;
+  text-align: center;
+  box-shadow: 0 24px 72px rgba(0,0,0,.85);
+  animation: fadeIn .18s ease;
+}
+.modal-icon  { font-size: 38px; margin-bottom: 14px; }
+.modal-title { font-size: 16px; font-weight: 700; color: var(--text-hi); margin-bottom: 10px; }
+.modal-body  { font-size: 13px; color: var(--text-md); line-height: 1.85; margin-bottom: 24px; }
+.modal-body strong { color: var(--text-hi); }
+.modal-btn {
+  padding: 11px 40px;
+  border: none;
+  border-radius: 7px;
+  font-size: 13px;
+  font-weight: 800;
+  cursor: pointer;
+  color: #fff;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  font-family: inherit;
+  transition: filter .1s;
+}
+.modal-btn:hover { filter: brightness(1.1); }
+.modal-btn.ok      { background: var(--go); }
+.modal-btn.ok-exit { background: var(--info); }
+.modal-btn.err     { background: var(--stop); }
+</style>
+</head>
+<body>
+
+<a class="author-badge" href="https://recoderbin.github.io/">ChoiYoungJune</a>
+
+<div class="kiosk">
+
+  <!-- ── MAIN ── -->
+  <div id="scr-main" class="screen active">
+    <div class="kiosk-header">
+      <span class="kiosk-name">주차장 무인 키오스크</span>
+      <span class="hdr-pill pill-go">빈 자리 <span id="main-free">-</span> / 20</span>
+    </div>
+    <div class="main-wrap">
+      <div class="main-heading">서비스를 선택하세요</div>
+      <div class="main-sub">Select a service to continue</div>
+      <div class="main-grid">
+        <button class="main-btn btn-entry" onclick="goEntry()">
+          <span class="btn-icon">🚗</span>
+          <span class="btn-label">입 차</span>
+        </button>
+        <button class="main-btn btn-exit" onclick="goExit()">
+          <span class="btn-icon">🚙</span>
+          <span class="btn-label">출 차</span>
+        </button>
+        <button class="main-btn btn-status" onclick="goStatus()">
+          <span class="btn-icon">📊</span>
+          <span class="btn-label">주차 현황</span>
+        </button>
+        <button class="main-btn btn-admin" onclick="goAdmin()">
+          <span class="btn-icon">🔧</span>
+          <span class="btn-label">관리자</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── ENTRY ── -->
+  <div id="scr-entry" class="screen">
+    <div class="kiosk-header">
+      <span class="kiosk-name">입 차</span>
+      <span class="hdr-pill pill-go">빈 자리 <span id="entry-free">-</span></span>
+    </div>
+    <div class="kp-wrap">
+      <div class="screen-label">번호판 끝 4자리 입력</div>
+      <div class="kp-display" id="entry-display">____</div>
+      <div class="kp-hint">숫자 4자리를 입력 후 확인을 누르세요</div>
+      <div class="kp-grid" id="entry-kp"></div>
+      <button class="btn-back" onclick="goMain()">← 메인으로</button>
+    </div>
+  </div>
+
+  <!-- ── EXIT ── -->
+  <div id="scr-exit" class="screen">
+    <div class="kiosk-header">
+      <span class="kiosk-name">출 차</span>
+      <span class="hdr-pill pill-stop">주차 중 <span id="exit-used">-</span></span>
+    </div>
+    <div class="kp-wrap">
+      <div class="screen-label">번호판 끝 4자리 입력</div>
+      <div class="kp-display red" id="exit-display">____</div>
+      <div class="kp-hint">입차 시 등록한 번호를 입력하세요</div>
+      <div class="kp-grid" id="exit-kp"></div>
+      <button class="btn-back" onclick="goMain()">← 메인으로</button>
+    </div>
+  </div>
+
+  <!-- ── STATUS ── -->
+  <div id="scr-status" class="screen">
+    <div class="kiosk-header">
+      <span class="kiosk-name">주차 현황</span>
+    </div>
+    <div class="st-wrap">
+      <div class="st-legend">
+        <span><div class="leg-dot" style="background:var(--go)"></div>빈 자리</span>
+        <span><div class="leg-dot" style="background:var(--stop)"></div>주차 중</span>
+      </div>
+      <div class="st-grid" id="status-grid"></div>
+      <div class="st-summary">
+        <div>빈 자리 <span class="cnt-free" id="st-free">-</span> 칸</div>
+        <div>주차 중 <span class="cnt-used" id="st-used">-</span> 칸</div>
+      </div>
+      <button class="btn-back" onclick="goMain()">← 메인으로</button>
+    </div>
+  </div>
+
+  <!-- ── ADMIN ── -->
+  <div id="scr-admin" class="screen">
+    <div class="kiosk-header">
+      <span class="kiosk-name">관 리 자</span>
+    </div>
+    <div class="adm-wrap">
+      <div class="adm-section">
+        <div class="adm-section-title">요금 설정</div>
+        <div class="adm-row">
+          <span class="adm-label">기본 무료 시간</span>
+          <div class="adm-unit-wrap">
+            <input class="adm-input" id="cfg-base-min" type="number" min="0">
+            <span class="adm-unit">분</span>
+          </div>
+        </div>
+        <div class="adm-row">
+          <span class="adm-label">기본 요금</span>
+          <div class="adm-unit-wrap">
+            <input class="adm-input" id="cfg-base-fee" type="number" min="0">
+            <span class="adm-unit">원</span>
+          </div>
+        </div>
+        <div class="adm-row">
+          <span class="adm-label">10분당 추가</span>
+          <div class="adm-unit-wrap">
+            <input class="adm-input" id="cfg-extra" type="number" min="0">
+            <span class="adm-unit">원</span>
+          </div>
+        </div>
+        <button class="adm-save" onclick="saveConfig()">저 장</button>
+      </div>
+      <div class="adm-section">
+        <div class="adm-section-title">최근 이용 내역</div>
+        <div class="adm-table-wrap">
+          <table>
+            <thead><tr><th>번호판</th><th>구역</th><th>입차</th><th>출차</th><th>요금</th></tr></thead>
+            <tbody id="adm-records"></tbody>
+          </table>
+        </div>
+        <button class="adm-reset" onclick="resetAll()">⚠ 데이터 초기화 (데모용)</button>
+      </div>
+      <button class="btn-back" style="margin-top:4px" onclick="goMain()">← 메인으로</button>
+    </div>
+  </div>
+
+</div>
+
+<!-- ── MODAL ── -->
+<div class="modal-bg" id="modal">
+  <div class="modal-box">
+    <div class="modal-icon" id="modal-icon">✅</div>
+    <div class="modal-title" id="modal-title"></div>
+    <div class="modal-body"  id="modal-body"></div>
+    <button class="modal-btn" id="modal-btn" onclick="closeModal()">확인</button>
+  </div>
+</div>
+
+<script>
+const K_SLOTS='pk_slots', K_RECORDS='pk_records', K_CFG='pk_cfg';
+const SLOT_NAMES=[];
+['A','B','C','D'].forEach(r=>[1,2,3,4,5].forEach(c=>SLOT_NAMES.push(r+c)));
+
+function initSlots(){return SLOT_NAMES.map((n,i)=>({id:i+1,number:n,is_used:0,plate:null,entry_time:null}));}
+function getSlots()  {return JSON.parse(localStorage.getItem(K_SLOTS)  ||JSON.stringify(initSlots()));}
+function getRecords(){return JSON.parse(localStorage.getItem(K_RECORDS)||'[]');}
+function getCfg()    {return JSON.parse(localStorage.getItem(K_CFG)    ||JSON.stringify({base_minutes:30,base_fee:1000,extra_per_10m:500}));}
+function saveSlots(s){localStorage.setItem(K_SLOTS,  JSON.stringify(s));}
+function saveRec(r)  {localStorage.setItem(K_RECORDS,JSON.stringify(r));}
+function saveCfg(c)  {localStorage.setItem(K_CFG,   JSON.stringify(c));}
+function freeCount(){return getSlots().filter(s=>!s.is_used).length;}
+function usedCount(){return getSlots().filter(s=> s.is_used).length;}
+
+function show(id){
+  document.querySelectorAll('.screen').forEach(el=>el.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+function goMain()  {updateMainFree();show('scr-main');}
+function goEntry() {resetKP('entry');document.getElementById('entry-free').textContent=freeCount();show('scr-entry');}
+function goExit()  {resetKP('exit'); document.getElementById('exit-used').textContent=usedCount(); show('scr-exit');}
+function goStatus(){renderStatus();show('scr-status');}
+function goAdmin() {renderAdmin(); show('scr-admin');}
+function updateMainFree(){document.getElementById('main-free').textContent=freeCount();}
+
+let kpInput={entry:'',exit:''};
+const KP_KEYS=[1,2,3,4,5,6,7,8,9,'←',0,'확인'];
+
+function buildKP(type){
+  const grid=document.getElementById(type+'-kp');
+  grid.innerHTML='';
+  KP_KEYS.forEach(k=>{
+    const btn=document.createElement('button');
+    btn.className='kp-btn';
+    if(k==='←'){btn.className+=' del';btn.textContent='←';btn.onclick=()=>kpDelete(type);}
+    else if(k==='확인'){btn.className+=(type==='entry'?' go':' go-exit');btn.textContent='확인';btn.onclick=()=>kpSubmit(type);}
+    else{btn.textContent=k;btn.onclick=()=>kpPress(type,String(k));}
+    grid.appendChild(btn);
+  });
+}
+function resetKP(type){kpInput[type]='';updateDisplay(type);if(!document.getElementById(type+'-kp').children.length)buildKP(type);}
+function kpPress(type,ch){if(kpInput[type].length>=4)return;kpInput[type]+=ch;updateDisplay(type);}
+function kpDelete(type){kpInput[type]=kpInput[type].slice(0,-1);updateDisplay(type);}
+function updateDisplay(type){document.getElementById(type+'-display').textContent=kpInput[type].padEnd(4,'_');}
+function kpSubmit(type){
+  const plate=kpInput[type];
+  if(plate.length<4){showModal('⚠','입력 오류','번호판 4자리를 모두 입력하세요.','err');return;}
+  if(type==='entry')doEntry(plate);else doExit(plate);
+}
+
+function nowStr(){
+  const d=new Date(),pad=n=>String(n).padStart(2,'0');
+  return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+}
+function doEntry(plate){
+  const slots=getSlots();
+  if(slots.find(s=>s.is_used&&s.plate===plate)){showModal('⚠','이미 입차됨',`번호판 <strong>${plate}</strong>은 이미 주차 중입니다.`,'err');return;}
+  const free=slots.find(s=>!s.is_used);
+  if(!free){showModal('😢','만차','현재 주차 가능한 자리가 없습니다.','err');return;}
+  free.is_used=1;free.plate=plate;free.entry_time=nowStr();
+  saveSlots(slots);
+  showModal('✅','입차 완료',`번호판 <strong>${plate}</strong><br>배정 구역: <strong>${free.number}</strong><br>입차 시각: <strong>${free.entry_time.slice(11)}</strong>`,'ok');
+}
+function doExit(plate){
+  const slots=getSlots(),records=getRecords(),cfg=getCfg();
+  const slot=slots.find(s=>s.is_used&&s.plate===plate);
+  if(!slot){showModal('⚠','차량 없음',`번호판 <strong>${plate}</strong>의 입차 기록이 없습니다.`,'err');return;}
+  const exitTime=nowStr(),fee=calcFee(slot.entry_time,exitTime,cfg);
+  records.unshift({plate,slot_number:slot.number,entry_time:slot.entry_time,exit_time:exitTime,fee});
+  if(records.length>50)records.length=50;
+  const dur=diffMinutes(slot.entry_time,exitTime);
+  slot.is_used=0;slot.plate=null;slot.entry_time=null;
+  saveSlots(slots);saveRec(records);
+  showModal('💳','출차 완료',`번호판 <strong>${plate}</strong><br>주차 시간: <strong>${dur}분</strong><br>납부 요금: <strong>${fee.toLocaleString()}원</strong>`,'ok-exit');
+}
+function calcFee(entryStr,exitStr,cfg){
+  const diff=diffMinutes(entryStr,exitStr);
+  if(diff<=cfg.base_minutes)return cfg.base_fee;
+  return cfg.base_fee+Math.ceil((diff-cfg.base_minutes)/10)*cfg.extra_per_10m;
+}
+function diffMinutes(a,b){return Math.max(0,Math.floor((new Date(b)-new Date(a))/60000));}
+
+function renderStatus(){
+  const slots=getSlots(),grid=document.getElementById('status-grid');
+  grid.innerHTML='';
+  let used=0;
+  slots.forEach(s=>{
+    const cell=document.createElement('div');
+    cell.className='slot-cell '+(s.is_used?'used':'free');
+    cell.innerHTML=`<div class="slot-num">${s.number}</div>`
+      +(s.is_used?`<div class="slot-plate">${s.plate}</div>`:`<div class="slot-free-label">OPEN</div>`);
+    grid.appendChild(cell);
+    if(s.is_used)used++;
+  });
+  document.getElementById('st-free').textContent=20-used;
+  document.getElementById('st-used').textContent=used;
+}
+function renderAdmin(){
+  const cfg=getCfg();
+  document.getElementById('cfg-base-min').value=cfg.base_minutes;
+  document.getElementById('cfg-base-fee').value=cfg.base_fee;
+  document.getElementById('cfg-extra').value=cfg.extra_per_10m;
+  const tbody=document.getElementById('adm-records'),recs=getRecords();
+  if(!recs.length){tbody.innerHTML='<tr><td colspan="5" style="color:var(--text-lo);text-align:center;padding:16px;font-size:12px">이용 내역 없음</td></tr>';return;}
+  tbody.innerHTML=recs.slice(0,20).map(r=>`<tr><td>${r.plate}</td><td>${r.slot_number}</td><td>${r.entry_time.slice(5)}</td><td>${r.exit_time.slice(5)}</td><td>${r.fee.toLocaleString()}원</td></tr>`).join('');
+}
+function saveConfig(){
+  saveCfg({base_minutes:parseInt(document.getElementById('cfg-base-min').value)||30,base_fee:parseInt(document.getElementById('cfg-base-fee').value)||1000,extra_per_10m:parseInt(document.getElementById('cfg-extra').value)||500});
+  showModal('✅','저장 완료','요금 설정이 저장되었습니다.','ok');
+}
+function resetAll(){
+  if(!confirm('데모 데이터를 초기화하시겠습니까?'))return;
+  localStorage.removeItem(K_SLOTS);localStorage.removeItem(K_RECORDS);localStorage.removeItem(K_CFG);
+  renderAdmin();showModal('🔄','초기화 완료','모든 주차 데이터가 초기화되었습니다.','ok');
+}
+function showModal(icon,title,body,type){
+  document.getElementById('modal-icon').textContent=icon;
+  document.getElementById('modal-title').textContent=title;
+  document.getElementById('modal-body').innerHTML=body;
+  document.getElementById('modal-btn').className='modal-btn '+type;
+  document.getElementById('modal').classList.add('show');
+}
+function closeModal(){document.getElementById('modal').classList.remove('show');goMain();}
+
+buildKP('entry');buildKP('exit');updateMainFree();
+</script>
+</body>
+</html>
+</div><div class="article-licensing box"><div class="licensing-title"><p><a href="https://recoderbin.github.io/demo-parking/app">https://recoderbin.github.io/demo-parking/app</a></p></div><div class="licensing-meta level is-mobile"><div class="level-left"><div class="level-item is-narrow"><div><h6>Author</h6><p>ChoiYoungJune</p></div></div><div class="level-item is-narrow"><div><h6>Posted on</h6><p>2026-12-09</p></div></div><div class="level-item is-narrow"><div><h6>Updated on</h6><p>2026-12-09</p></div></div><div class="level-item is-narrow"><div><h6>Licensed under</h6><p><a class="icons" rel="noopener" target="_blank" title="Creative Commons" href="https://creativecommons.org/"><i class="icon fab fa-creative-commons"></i></a><a class="icons" rel="noopener" target="_blank" title="Attribution" href="https://creativecommons.org/licenses/by/4.0/"><i class="icon fab fa-creative-commons-by"></i></a><a class="icons" rel="noopener" target="_blank" title="Noncommercial" href="https://creativecommons.org/licenses/by-nc/4.0/"><i class="icon fab fa-creative-commons-nc"></i></a></p></div></div></div></div></div><!--!--></article></div><!--!--><!--!--></div><div class="column column-left is-4-tablet is-4-desktop is-4-widescreen  order-1"><div class="card widget" data-type="profile"><div class="card-content"><nav class="level"><div class="level-item has-text-centered flex-shrink-1"><div><p class="title is-size-4 is-block" style="line-height:inherit;">ChoiYoungJune</p><p class="is-size-6 is-flex justify-content-center"><i class="fas fa-map-marker-alt mr-1"></i><span>Daejeon, Korea</span></p></div></div></nav><nav class="level is-mobile"><div class="level-item has-text-centered is-marginless"><div><p class="heading">포스트</p><a href="/archives/"><p class="title">15</p></a></div></div><div class="level-item has-text-centered is-marginless"><div><p class="heading">카테고리</p><a href="/categories/"><p class="title">2</p></a></div></div><div class="level-item has-text-centered is-marginless"><div><p class="heading">태그</p><a href="/tags/"><p class="title">54</p></a></div></div></nav><div class="level"><a class="level-item button is-primary is-rounded" href="https://github.com/recoderbin" target="_blank" rel="me noopener">팔로우</a></div><div class="level is-mobile is-multiline"><a class="level-item button is-transparent is-marginless" target="_blank" rel="me noopener" title="Github" href="https://github.com/recoderbin" aria-label="Github"><i class="fab fa-github" aria-hidden="true"></i></a></div></div></div><div class="card widget" data-type="links"><div class="card-content"><div class="menu"><h3 class="menu-label">링크</h3><ul class="menu-list"><li><a class="level is-mobile" href="/eduroam/" target="_blank" rel="noopener"><span class="level-left"><span class="level-item">eduroam 슬라이드</span></span></a></li><li><a class="level is-mobile" href="/syslog/" target="_blank" rel="noopener"><span class="level-left"><span class="level-item">Syslog 슬라이드</span></span></a></li><li><a class="level is-mobile" href="/ml/" target="_blank" rel="noopener"><span class="level-left"><span class="level-item">ML 슬라이드 (통합)</span></span></a></li><li><a class="level is-mobile" href="/card/" target="_blank" rel="noopener"><span class="level-left"><span class="level-item">명함 관리 슬라이드</span></span></a></li><li><a class="level is-mobile" href="/trash/" target="_blank" rel="noopener"><span class="level-left"><span class="level-item">쓰레기 신고 슬라이드</span></span></a></li><li><a class="level is-mobile" href="/bookstore/" target="_blank" rel="noopener"><span class="level-left"><span class="level-item">Arduino 슬라이드</span></span></a></li><li><a class="level is-mobile" href="/algorithm/" target="_blank" rel="noopener"><span class="level-left"><span class="level-item">알고리즘 슬라이드</span></span></a></li><li><a class="level is-mobile" href="/cardgen/" target="_blank" rel="noopener"><span class="level-left"><span class="level-item">명함 생성기 슬라이드</span></span></a></li><li><a class="level is-mobile" href="/restaurant/" target="_blank" rel="noopener"><span class="level-left"><span class="level-item">식당 관리 슬라이드</span></span></a></li><li><a class="level is-mobile" href="/kiosk/" target="_blank" rel="noopener"><span class="level-left"><span class="level-item">Oracle Cafe 슬라이드</span></span></a></li><li><a class="level is-mobile" href="/bookshop/" target="_blank" rel="noopener"><span class="level-left"><span class="level-item">온라인 서점 슬라이드</span></span></a></li></ul></div></div></div><div class="card widget" data-type="categories"><div class="card-content"><div class="menu"><h3 class="menu-label">카테고리</h3><ul class="menu-list"><li><a class="level is-mobile" href="/categories/projects/"><span class="level-start"><span class="level-item">projects</span></span><span class="level-end"><span class="level-item tag">14</span></span></a></li><li><a class="level is-mobile" href="/categories/study/"><span class="level-start"><span class="level-item">study</span></span><span class="level-end"><span class="level-item tag">1</span></span></a></li></ul></div></div></div><div class="card widget" data-type="recent-posts"><div class="card-content"><h3 class="menu-label">최근 글</h3><article class="media"><div class="media-content"><p class="date"><time datetime="2026-12-02T15:00:00.000Z">2026-12-03</time></p><p class="title"><a href="/projects/eduroam-nro-portal/">eduroam Korea NRO Portal 구축</a></p><p class="categories"><a href="/categories/projects/">projects</a></p></div></article><article class="media"><div class="media-content"><p class="date"><time datetime="2026-12-02T15:00:00.000Z">2026-12-03</time></p><p class="title"><a href="/projects/syslog-viewer/">Syslog Viewer — AI 자동 분석 로그 플랫폼</a></p><p class="categories"><a href="/categories/projects/">projects</a></p></div></article><article class="media"><div class="media-content"><p class="date"><time datetime="2026-08-31T15:00:00.000Z">2026-09-01</time></p><p class="title"><a href="/projects/server-monitoring/">서버 실시간 모니터링 — Python 에이전트 + FastAPI + InfluxDB</a></p><p class="categories"><a href="/categories/projects/">projects</a></p></div></article><article class="media"><div class="media-content"><p class="date"><time datetime="2026-06-01T15:00:00.000Z">2026-06-02</time></p><p class="title"><a href="/projects/card-generator/">Business Card Generator — 실시간 명함 이미지 생성기</a></p><p class="categories"><a href="/categories/projects/">projects</a></p></div></article><article class="media"><div class="media-content"><p class="date"><time datetime="2026-05-31T15:00:00.000Z">2026-06-01</time></p><p class="title"><a href="/projects/restaurant-management/">식당 관리 시스템 — Django 기반 사내 식당 운영 도구</a></p><p class="categories"><a href="/categories/projects/">projects</a></p></div></article></div></div><div class="card widget" data-type="archives"><div class="card-content"><div class="menu"><h3 class="menu-label">아카이브</h3><ul class="menu-list"><li><a class="level is-mobile" href="/archives/2026/12/"><span class="level-start"><span class="level-item">12월 2026</span></span><span class="level-end"><span class="level-item tag">2</span></span></a></li><li><a class="level is-mobile" href="/archives/2026/09/"><span class="level-start"><span class="level-item">9월 2026</span></span><span class="level-end"><span class="level-item tag">1</span></span></a></li><li><a class="level is-mobile" href="/archives/2026/06/"><span class="level-start"><span class="level-item">6월 2026</span></span><span class="level-end"><span class="level-item tag">2</span></span></a></li><li><a class="level is-mobile" href="/archives/2025/12/"><span class="level-start"><span class="level-item">12월 2025</span></span><span class="level-end"><span class="level-item tag">1</span></span></a></li><li><a class="level is-mobile" href="/archives/2025/06/"><span class="level-start"><span class="level-item">6월 2025</span></span><span class="level-end"><span class="level-item tag">3</span></span></a></li><li><a class="level is-mobile" href="/archives/2025/03/"><span class="level-start"><span class="level-item">3월 2025</span></span><span class="level-end"><span class="level-item tag">1</span></span></a></li><li><a class="level is-mobile" href="/archives/2025/01/"><span class="level-start"><span class="level-item">1월 2025</span></span><span class="level-end"><span class="level-item tag">1</span></span></a></li><li><a class="level is-mobile" href="/archives/2024/06/"><span class="level-start"><span class="level-item">6월 2024</span></span><span class="level-end"><span class="level-item tag">1</span></span></a></li><li><a class="level is-mobile" href="/archives/2023/06/"><span class="level-start"><span class="level-item">6월 2023</span></span><span class="level-end"><span class="level-item tag">2</span></span></a></li><li><a class="level is-mobile" href="/archives/2023/01/"><span class="level-start"><span class="level-item">1월 2023</span></span><span class="level-end"><span class="level-item tag">1</span></span></a></li></ul></div></div></div><div class="card widget" data-type="tags"><div class="card-content"><div class="menu"><h3 class="menu-label">태그</h3><div class="field is-grouped is-grouped-multiline"><div class="control"><a class="tags has-addons" href="/tags/AJAX/"><span class="tag">AJAX</span><span class="tag">1</span></a></div><div class="control"><a class="tags has-addons" href="/tags/ANN/"><span class="tag">ANN</span><span class="tag">1</span></a></div><div class="control"><a class="tags has-addons" href="/tags/Arduino/"><span class="tag">Arduino</span><span class="tag">1</span></a></div><div class="control"><a class="tags has-addons" href="/tags/Bluetooth/"><span class="tag">Bluetooth</span><span class="tag">1</span></a></div><div class="control"><a class="tags has-addons" href="/tags/C/"><span class="tag">C++</span><span class="tag">1</span></a></div><div class="control"><a class="tags has-addons" href="/tags/Canvas/"><span class="tag">Canvas</span><span class="tag">1</span></a></div><div class="control"><a class="tags has-addons" href="/tags/ClickHouse/"><span class="tag">ClickHouse</span><span class="tag">1</span></a></div><div class="control"><a class="tags has-addons" href="/tags/DNN/"><span class="tag">DNN</span><span class="tag">1</span></a></div><div class="control"><a class="tags has-addons" href="/tags/Django/"><span class="tag">Django</span><span class="tag">1</span></a></div><div class="control"><a class="tags has-addons" href="/tags/Docker/"><span class="tag">Docker</span><span class="tag">2</span></a></div><div class="control"><a class="tags has-addons" href="/tags/FastAPI/"><span class="tag">FastAPI</span><span class="tag">2</span></a></div><div class="control"><a class="tags has-addons" href="/tags/Flask/"><span class="tag">Flask</span><span class="tag">2</span></a></div><div class="control"><a class="tags has-addons" href="/tags/FreeRADIUS/"><span class="tag">FreeRADIUS</span><span class="tag">1</span></a></div><div class="control"><a class="tags has-addons" href="/tags/GUI/"><span class="tag">GUI</span><span class="tag">1</span></a></div><div class="control"><a class="tags has-addons" href="/tags/Gemini/"><span class="tag">Gemini</span><span class="tag">1</span></a></div><div class="control"><a class="tags has-addons" href="/tags/InfluxDB/"><span class="tag">InfluxDB</span><span class="tag">1</span></a></div><div class="control"><a class="tags has-addons" href="/tags/IoT/"><span class="tag">IoT</span><span class="tag">1</span></a></div><div class="control"><a class="tags has-addons" href="/tags/JSP/"><span class="tag">JSP</span><span class="tag">3</span></a></div><div class="control"><a class="tags has-addons" href="/tags/Java/"><span class="tag">Java</span><span class="tag">4</span></a></div><div class="control"><a class="tags has-addons" href="/tags/Loki/"><span class="tag">Loki</span><span class="tag">1</span></a></div><div class="control"><a class="tags has-addons" href="/tags/MySQL/"><span class="tag">MySQL</span><span class="tag">4</span></a></div><div class="control"><a class="tags has-addons" href="/tags/OpenCV/"><span class="tag">OpenCV</span><span class="tag">1</span></a></div><div class="control"><a class="tags has-addons" href="/tags/PIL/"><span class="tag">PIL</span><span class="tag">1</span></a></div><div class="control"><a class="tags has-addons" href="/tags/PostgreSQL/"><span class="tag">PostgreSQL</span><span class="tag">1</span></a></div><div class="control"><a class="tags has-addons" href="/tags/PyQt5/"><span class="tag">PyQt5</span><span class="tag">1</span></a></div><div class="control"><a class="tags has-addons" href="/tags/Python/"><span class="tag">Python</span><span class="tag">9</span></a></div><div class="control"><a class="tags has-addons" href="/tags/RNN/"><span class="tag">RNN</span><span class="tag">1</span></a></div><div class="control"><a class="tags has-addons" href="/tags/RadSec/"><span class="tag">RadSec</span><span class="tag">1</span></a></div><div class="control"><a class="tags has-addons" href="/tags/SIFT/"><span class="tag">SIFT</span><span class="tag">1</span></a></div><div class="control"><a class="tags has-addons" href="/tags/SQLite/"><span class="tag">SQLite</span><span class="tag">2</span></a></div><div class="control"><a class="tags has-addons" href="/tags/SSH/"><span class="tag">SSH</span><span class="tag">1</span></a></div><div class="control"><a class="tags has-addons" href="/tags/Servlet/"><span class="tag">Servlet</span><span class="tag">3</span></a></div><div class="control"><a class="tags has-addons" href="/tags/TensorFlow/"><span class="tag">TensorFlow</span><span class="tag">2</span></a></div><div class="control"><a class="tags has-addons" href="/tags/Tkinter/"><span class="tag">Tkinter</span><span class="tag">1</span></a></div><div class="control"><a class="tags has-addons" href="/tags/asyncio/"><span class="tag">asyncio</span><span class="tag">1</span></a></div><div class="control"><a class="tags has-addons" href="/tags/eduroam/"><span class="tag">eduroam</span><span class="tag">1</span></a></div><div class="control"><a class="tags has-addons" href="/tags/syslog/"><span class="tag">syslog</span><span class="tag">1</span></a></div><div class="control"><a class="tags has-addons" href="/tags/%EB%8D%B0%EC%8A%A4%ED%81%AC%ED%86%B1%EC%95%B1/"><span class="tag">데스크톱앱</span><span class="tag">1</span></a></div><div class="control"><a class="tags has-addons" href="/tags/%EB%8D%B0%EC%9D%B4%ED%84%B0%EB%B6%84%EC%84%9D/"><span class="tag">데이터분석</span><span class="tag">1</span></a></div><div class="control"><a class="tags has-addons" href="/tags/%EB%94%A5%EB%9F%AC%EB%8B%9D/"><span class="tag">딥러닝</span><span class="tag">1</span></a></div><div class="control"><a class="tags has-addons" href="/tags/%EB%A8%B8%EC%8B%A0%EB%9F%AC%EB%8B%9D/"><span class="tag">머신러닝</span><span class="tag">1</span></a></div><div class="control"><a class="tags has-addons" href="/tags/%EB%AA%A8%EB%8B%88%ED%84%B0%EB%A7%81/"><span class="tag">모니터링</span><span class="tag">1</span></a></div><div class="control"><a class="tags has-addons" href="/tags/%EB%B6%84%EB%A5%98/"><span class="tag">분류</span><span class="tag">1</span></a></div><div class="control"><a class="tags has-addons" href="/tags/%EC%84%BC%EC%84%9C/"><span class="tag">센서</span><span class="tag">1</span></a></div><div class="control"><a class="tags has-addons" href="/tags/%EC%8B%9C%EA%B3%84%EC%97%B4/"><span class="tag">시계열</span><span class="tag">1</span></a></div><div class="control"><a class="tags has-addons" href="/tags/%EC%95%8C%EA%B3%A0%EB%A6%AC%EC%A6%98/"><span class="tag">알고리즘</span><span class="tag">1</span></a></div><div class="control"><a class="tags has-addons" href="/tags/%EC%9B%B9%EA%B0%9C%EB%B0%9C/"><span class="tag">웹개발</span><span class="tag">5</span></a></div><div class="control"><a class="tags has-addons" href="/tags/%EC%9E%84%EB%B2%A0%EB%94%94%EB%93%9C/"><span class="tag">임베디드</span><span class="tag">1</span></a></div><div class="control"><a class="tags has-addons" href="/tags/%EC%9E%AC%EA%B3%A0%EA%B4%80%EB%A6%AC/"><span class="tag">재고관리</span><span class="tag">1</span></a></div><div class="control"><a class="tags has-addons" href="/tags/%EC%B0%A8%ED%8A%B8/"><span class="tag">차트</span><span class="tag">1</span></a></div><div class="control"><a class="tags has-addons" href="/tags/%EC%BB%B4%ED%93%A8%ED%84%B0%EB%B9%84%EC%A0%84/"><span class="tag">컴퓨터비전</span><span class="tag">1</span></a></div><div class="control"><a class="tags has-addons" href="/tags/%EC%BD%94%EB%94%A9%ED%85%8C%EC%8A%A4%ED%8A%B8/"><span class="tag">코딩테스트</span><span class="tag">1</span></a></div><div class="control"><a class="tags has-addons" href="/tags/%ED%8C%80%ED%94%84%EB%A1%9C%EC%A0%9D%ED%8A%B8/"><span class="tag">팀프로젝트</span><span class="tag">1</span></a></div><div class="control"><a class="tags has-addons" href="/tags/%ED%97%AC%EC%8A%A4%EC%BC%80%EC%96%B4/"><span class="tag">헬스케어</span><span class="tag">1</span></a></div></div></div></div></div><!--!--><div class="card widget" data-type="subscribe-email"><div class="card-content"><div class="menu"><h3 class="menu-label">follow.it</h3><form action="" method="post" target="_blank"><div class="field has-addons"><div class="control has-icons-left is-expanded"><input class="input" name="email" type="email" placeholder="Email"><span class="icon is-small is-left"><i class="fas fa-envelope"></i></span></div><div class="control"><input class="button" type="submit" value="구독"></div></div></form></div></div></div></div><!--!--></div></div></section><footer class="footer"><div class="container"><div class="level"><div class="level-start"><a class="footer-logo is-block mb-2" href="/">ChoiYoungJune</a><p class="is-size-7"><span>&copy; 2026 ChoiYoungJune</span>  Powered by <a href="https://hexo.io/" target="_blank" rel="noopener">Hexo</a> &amp; <a href="https://github.com/ppoffice/hexo-theme-icarus" target="_blank" rel="noopener">Icarus</a></p><p class="is-size-7">© 2025 ChoiYoungJune</p></div><div class="level-end"><div class="field has-addons"><p class="control"><a class="button is-transparent is-large" target="_blank" rel="noopener" title="GitHub" href="https://github.com/recoderbin" aria-label="GitHub"><i class="fab fa-github" aria-hidden="true"></i></a></p></div></div></div></div></footer><script src="https://cdn.jsdelivr.net/npm/jquery@3.7.1/dist/jquery.min.js"></script><script src="https://cdn.jsdelivr.net/npm/clipboard@2.0.11/dist/clipboard.min.js" defer></script><script>(function installGallery(window) {
+  if (window.HexoGallery) return;
+  const document = window.document;
+  const requests = new Map();
+  const layouts = new Map();
+  const lightboxes = new Map();
+  function destroyLightbox(container) {
+    const state = lightboxes.get(container);
+    if (!state) return;
+    container.removeEventListener('click', state.click);
+    // The SDK removes its container through parentNode, even after a host replaced the body.
+    const dialog = state.instance.$container && state.instance.$container.get();
+    if (dialog && !dialog.parentNode) {
+      dialog.style.display = 'none';
+      document.body.appendChild(dialog);
+    }
+    if (state.instance.lgOpened) {
+      state.instance.settings.startAnimationDuration = 0;
+      state.instance.settings.backdropDuration = 0;
+    }
+    state.instance.destroy();
+    lightboxes.delete(container);
+  }
+  function lightbox(container, enabled) {
+    if (!enabled) {
+      destroyLightbox(container);
+      return;
+    }
+    if (typeof window.lightGallery !== 'function') return;
+    const plugins = (window.HexoGallery.lightGalleryPlugins || []).map(name => window[name]);
+    if (plugins.some(plugin => typeof plugin !== 'function')) return;
+    const items = Array.from(container.querySelectorAll('a.gallery-item[href]'));
+    if (!items.length) {
+      destroyLightbox(container);
+      return;
+    }
+    const elements = items.map(link => {
+      const image = link.querySelector('img');
+      const caption = document.createElement('span');
+      caption.textContent = image ? image.alt : '';
+      return {
+        src: link.href,
+        thumb: image ? image.currentSrc || image.src : link.href,
+        subHtml: caption.innerHTML,
+        alt: caption.innerHTML.replace(/"/g, '&quot;')
+      };
+    });
+    const signature = JSON.stringify(elements);
+    let state = lightboxes.get(container);
+    if (state) {
+      if (!sameItems(state.items, items) || state.signature !== signature) {
+        if (state.instance.lgOpened) {
+          state.instance.updateSlides(elements, Math.min(state.instance.index, elements.length - 1));
+        } else {
+          state.instance.refresh(elements);
+        }
+        state.items = items;
+        state.signature = signature;
+      }
+      return;
+    }
+    const instance = window.lightGallery(container, {
+      dynamic: true,
+      dynamicEl: elements,
+      plugins
+    });
+    state = {
+      instance,
+      items,
+      signature,
+      click: null
+    };
+    state.click = event => {
+      if (event.defaultPrevented || event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+      const link = event.target.closest('a.gallery-item');
+      const index = state.items.indexOf(link);
+      if (index < 0) return;
+      event.preventDefault();
+      instance.openGallery(index, link);
+    };
+    container.addEventListener('click', state.click);
+    lightboxes.set(container, state);
+  }
+  function sameItems(items, current) {
+    return items.length === current.length && Array.from(items).every((item, i) => item === current[i]);
+  }
+  function enhance(container) {
+    container.querySelectorAll('img:not(.not-gallery-item)').forEach(image => {
+      // Third-party SDK icons are controls, not article images. Script-load retries also
+      // scan icons inserted after the article's initial enhancement.
+      if (image.closest('a, .sharethis-inline-share-buttons, .a2a_kit, [data-share-provider]')) return;
+      const link = document.createElement('a');
+      link.className = 'gallery-item';
+      const src = image.getAttribute('src');
+      if (src !== null) link.setAttribute('href', src);
+      image.parentNode.insertBefore(link, image);
+      link.appendChild(image);
+      if (image.alt) {
+        const caption = document.createElement('p');
+        caption.className = 'has-text-centered is-size-6 caption';
+        caption.textContent = image.alt;
+        link.appendChild(caption);
+      }
+    });
+  }
+  function apply(root, options) {
+    const containers = root === document ? root.querySelectorAll('.article') : [root];
+    containers.forEach(enhance);
+    // Do not capture an incomplete article while HTML is still being parsed.
+    if (document.readyState === 'loading') return;
+    containers.forEach(container => lightbox(container, options.lightGallery));
+    if (options.justifiedGallery && typeof window.JustifiedGallery === 'function') {
+      const galleries = Array.from(root.querySelectorAll('.justified-gallery'));
+      if (root !== document && root.matches('.justified-gallery')) galleries.unshift(root);
+      galleries.forEach(gallery => {
+        const paragraphs = new Set(Array.from(gallery.querySelectorAll(':scope > p > .gallery-item'), link => link.parentNode));
+        paragraphs.forEach(paragraph => {
+          paragraph.replaceWith(...paragraph.childNodes);
+        });
+        gallery.querySelectorAll(':scope > .gallery-item > .caption').forEach(caption => {
+          caption.classList.add('jg-caption');
+        });
+        let state = layouts.get(gallery);
+        const items = () => Array.from(gallery.children).filter(item => !item.classList.contains('jg-spinner') && (item.matches(state.instance.settings.selector) || item.matches('div')));
+        if (state) {
+          if (sameItems(state.items, items())) return;
+          // init refreshes entries but starts another width watcher; stop and rewind first.
+          state.instance.widthWatcher.stop();
+          state.instance.stopImgAnalyzerStarter();
+          state.instance.rewind();
+        } else {
+          // The SDK reuses .jg-caption and safely creates captions for pre-existing links.
+          state = {
+            instance: new window.JustifiedGallery(gallery)
+          };
+          layouts.set(gallery, state);
+        }
+        state.instance.init();
+        state.items = items();
+      });
+    }
+  }
+  function prune() {
+    layouts.forEach((state, gallery) => {
+      if (!gallery.isConnected) destroyLayout(gallery);
+    });
+    lightboxes.forEach((state, container) => {
+      if (!container.isConnected) destroyLightbox(container);
+    });
+    requests.forEach((options, root) => {
+      if (root !== document && !root.isConnected) requests.delete(root);
+    });
+  }
+  function destroyLayout(gallery) {
+    const {
+      instance
+    } = layouts.get(gallery);
+    // The SDK's destroy does not stop an active loading spinner.
+    instance.stopLoadingSpinnerAnimation();
+    instance.destroy();
+    layouts.delete(gallery);
+  }
+  function retry() {
+    prune();
+    requests.forEach((options, root) => apply(root, options));
+  }
+  window.HexoGallery = {
+    /**
+     * Enhance images in a content container, optionally initializing the two Gallery SDKs.
+     * Repeated calls reuse existing wrappers, captions and plugin instances. Missing SDKs can be
+     * retried by calling init again; DOM ready, window load and subsequent script loads also retry
+     * connected containers with their latest options. SDK initialization waits for DOM readiness.
+     * Changed item collections refresh their existing SDK instance. Disabling the lightbox destroys
+     * it; the independently managed layout plugin is unchanged.
+     * @param {Document|Element} [root=document] Content container; document targets .article images
+     *     and lightboxes, and all .justified-gallery elements.
+     * @param {Object} [options={}] SDK opt-ins; omitted flags disable plugin initialization.
+     * @param {boolean} [options.lightGallery=false] Initialize lightGallery when available.
+     * @param {boolean} [options.justifiedGallery=false] Initialize justifiedGallery when available.
+     */
+    init: function (root, options) {
+      root = root || document;
+      options = options || {};
+      const enabled = {
+        lightGallery: options.lightGallery === true,
+        justifiedGallery: options.justifiedGallery === true
+      };
+      prune();
+      requests.set(root, enabled);
+      apply(root, enabled);
+    },
+    /** Destroy lightboxes, layouts and pending retries before content is replaced (e.g. PJAX). */
+    destroy: function (root) {
+      root = root || document;
+      lightboxes.forEach((state, container) => {
+        if (root === document || root === container || root.contains(container)) destroyLightbox(container);
+      });
+      layouts.forEach((state, gallery) => {
+        if (root === document || root === gallery || root.contains(gallery)) destroyLayout(gallery);
+      });
+      requests.forEach((options, target) => {
+        if (root === document || root === target || root.contains(target)) requests.delete(target);
+      });
+    }
+  };
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', retry, {
+      once: true
+    });
+  }
+  if (document.readyState !== 'complete') window.addEventListener('load', retry, {
+    once: true
+  });
+  document.addEventListener('hexo:gallery:ready', retry);
+  // Deferred scripts may arrive after init, including on the first enabled page reached by PJAX.
+  // Retry the latest requests, rather than capturing a previous page's enabled configuration.
+  document.addEventListener('load', event => {
+    if (event.target.tagName === 'SCRIPT') retry();
+  }, true);
+})(window);</script><script data-pjax>var IcarusThemeSettings = {"gallery":true,"article":{"highlight":{"clipboard":true,"fold":"unfolded","fold_preview":0}},"i18n":{"copy":"복사","copied":"복사됨!"}};
+if (document.readyState !== 'loading') {
+    window.HexoGallery.init(document, {
+        lightGallery: IcarusThemeSettings.gallery,
+        justifiedGallery: IcarusThemeSettings.gallery
+    });
+}</script><script data-pjax src="/js/column.js"></script><script src="/js/navbar.js" defer></script><script src="/js/github-calendar.js" defer></script><script src="/js/pjax-page.js"></script><script src="/js/pjax-prefetch.js"></script><script src="/js/animation.js" onerror="document.documentElement.classList.remove(&#039;is-animating&#039;)"></script><button type="button" id="back-to-top" title="맨 위로" aria-label="맨 위로"><i class="fas fa-chevron-up" aria-hidden="true"></i></button><script data-pjax src="/js/back_to_top.js" defer></script><!--!--><!--!--><!--!--><script>(function () {
+    var urls = ["https://cdn.jsdelivr.net/npm/cookieconsent@3.1.1/build/cookieconsent.min.js"];
+    var attrs = {};
+    function run() {
+      
+      if (!window.hexoComponentCookieConsentPopup) {
+      window.hexoComponentCookieConsentPopup = true;
+      window.cookieconsent.initialise({
+        type: "info",
+        theme: "edgeless",
+        static: false,
+        position: "bottom-left",
+        
+        content: {
+          message: "이 웹 사이트는 귀하의 경험을 향상시키기 위해 Cookie를 사용합니다.",
+          dismiss: "무시",
+          allow: "허용",
+          deny: "거부",
+          link: "더 알아보기",
+          policy: "Cookie 정책",
+          href: "https://www.cookiesandyou.com/",
+        },
+        palette: {
+          popup: {
+            background: "#edeff5",
+            text: "#838391"
+          },
+          button: {
+            background: "#4b81e8"
+          },
+        },
+      }, function (popup) {
+        window.hexoComponentCookieConsentPopup = popup;
+        
+      });
+      }
+    }
+    function load(i) {
+      if (i >= urls.length) {
+        run();
+        return;
+      }
+      var script = null;
+      for (var j = 0; j < document.scripts.length; j++) {
+        if (document.scripts[j].getAttribute('src') === urls[i]) {
+          script = document.scripts[j];
+          break;
+        }
+      }
+      if (script && script.getAttribute('data-loaded') !== 'false') {
+        load(i + 1);
+        return;
+      }
+      if (!script) {
+        script = document.createElement('script');
+        script.src = urls[i];
+        script.async = true;
+        script.setAttribute('data-loaded', 'false');
+        for (var name in attrs) {
+          script.setAttribute(name, attrs[name]);
+        }
+        script.addEventListener('load', function () {
+          this.setAttribute('data-loaded', 'true');
+        });
+        // Remove a script that fails to load, so that the next run, e.g., after a PJAX page switch,
+        // adds it again instead of waiting for it
+        script.addEventListener('error', function () {
+          this.remove();
+        });
+        document.head.appendChild(script);
+      }
+      script.addEventListener('load', function () {
+        load(i + 1);
+      });
+    }
+    load(0);
+  })();</script><script src="https://cdn.jsdelivr.net/npm/lightgallery@3.0.0/lightgallery.min.js" defer></script><script src="https://cdn.jsdelivr.net/npm/lightgallery@3.0.0/plugins/zoom/lg-zoom.min.js" defer></script><script src="https://cdn.jsdelivr.net/npm/lightgallery@3.0.0/plugins/thumbnail/lg-thumbnail.min.js" defer></script><script src="https://cdn.jsdelivr.net/npm/lightgallery@3.0.0/plugins/fullscreen/lg-fullscreen.min.js" defer></script><script>(function installGallery(window) {
+  if (window.HexoGallery) return;
+  const document = window.document;
+  const requests = new Map();
+  const layouts = new Map();
+  const lightboxes = new Map();
+  function destroyLightbox(container) {
+    const state = lightboxes.get(container);
+    if (!state) return;
+    container.removeEventListener('click', state.click);
+    // The SDK removes its container through parentNode, even after a host replaced the body.
+    const dialog = state.instance.$container && state.instance.$container.get();
+    if (dialog && !dialog.parentNode) {
+      dialog.style.display = 'none';
+      document.body.appendChild(dialog);
+    }
+    if (state.instance.lgOpened) {
+      state.instance.settings.startAnimationDuration = 0;
+      state.instance.settings.backdropDuration = 0;
+    }
+    state.instance.destroy();
+    lightboxes.delete(container);
+  }
+  function lightbox(container, enabled) {
+    if (!enabled) {
+      destroyLightbox(container);
+      return;
+    }
+    if (typeof window.lightGallery !== 'function') return;
+    const plugins = (window.HexoGallery.lightGalleryPlugins || []).map(name => window[name]);
+    if (plugins.some(plugin => typeof plugin !== 'function')) return;
+    const items = Array.from(container.querySelectorAll('a.gallery-item[href]'));
+    if (!items.length) {
+      destroyLightbox(container);
+      return;
+    }
+    const elements = items.map(link => {
+      const image = link.querySelector('img');
+      const caption = document.createElement('span');
+      caption.textContent = image ? image.alt : '';
+      return {
+        src: link.href,
+        thumb: image ? image.currentSrc || image.src : link.href,
+        subHtml: caption.innerHTML,
+        alt: caption.innerHTML.replace(/"/g, '&quot;')
+      };
+    });
+    const signature = JSON.stringify(elements);
+    let state = lightboxes.get(container);
+    if (state) {
+      if (!sameItems(state.items, items) || state.signature !== signature) {
+        if (state.instance.lgOpened) {
+          state.instance.updateSlides(elements, Math.min(state.instance.index, elements.length - 1));
+        } else {
+          state.instance.refresh(elements);
+        }
+        state.items = items;
+        state.signature = signature;
+      }
+      return;
+    }
+    const instance = window.lightGallery(container, {
+      dynamic: true,
+      dynamicEl: elements,
+      plugins
+    });
+    state = {
+      instance,
+      items,
+      signature,
+      click: null
+    };
+    state.click = event => {
+      if (event.defaultPrevented || event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+      const link = event.target.closest('a.gallery-item');
+      const index = state.items.indexOf(link);
+      if (index < 0) return;
+      event.preventDefault();
+      instance.openGallery(index, link);
+    };
+    container.addEventListener('click', state.click);
+    lightboxes.set(container, state);
+  }
+  function sameItems(items, current) {
+    return items.length === current.length && Array.from(items).every((item, i) => item === current[i]);
+  }
+  function enhance(container) {
+    container.querySelectorAll('img:not(.not-gallery-item)').forEach(image => {
+      // Third-party SDK icons are controls, not article images. Script-load retries also
+      // scan icons inserted after the article's initial enhancement.
+      if (image.closest('a, .sharethis-inline-share-buttons, .a2a_kit, [data-share-provider]')) return;
+      const link = document.createElement('a');
+      link.className = 'gallery-item';
+      const src = image.getAttribute('src');
+      if (src !== null) link.setAttribute('href', src);
+      image.parentNode.insertBefore(link, image);
+      link.appendChild(image);
+      if (image.alt) {
+        const caption = document.createElement('p');
+        caption.className = 'has-text-centered is-size-6 caption';
+        caption.textContent = image.alt;
+        link.appendChild(caption);
+      }
+    });
+  }
+  function apply(root, options) {
+    const containers = root === document ? root.querySelectorAll('.article') : [root];
+    containers.forEach(enhance);
+    // Do not capture an incomplete article while HTML is still being parsed.
+    if (document.readyState === 'loading') return;
+    containers.forEach(container => lightbox(container, options.lightGallery));
+    if (options.justifiedGallery && typeof window.JustifiedGallery === 'function') {
+      const galleries = Array.from(root.querySelectorAll('.justified-gallery'));
+      if (root !== document && root.matches('.justified-gallery')) galleries.unshift(root);
+      galleries.forEach(gallery => {
+        const paragraphs = new Set(Array.from(gallery.querySelectorAll(':scope > p > .gallery-item'), link => link.parentNode));
+        paragraphs.forEach(paragraph => {
+          paragraph.replaceWith(...paragraph.childNodes);
+        });
+        gallery.querySelectorAll(':scope > .gallery-item > .caption').forEach(caption => {
+          caption.classList.add('jg-caption');
+        });
+        let state = layouts.get(gallery);
+        const items = () => Array.from(gallery.children).filter(item => !item.classList.contains('jg-spinner') && (item.matches(state.instance.settings.selector) || item.matches('div')));
+        if (state) {
+          if (sameItems(state.items, items())) return;
+          // init refreshes entries but starts another width watcher; stop and rewind first.
+          state.instance.widthWatcher.stop();
+          state.instance.stopImgAnalyzerStarter();
+          state.instance.rewind();
+        } else {
+          // The SDK reuses .jg-caption and safely creates captions for pre-existing links.
+          state = {
+            instance: new window.JustifiedGallery(gallery)
+          };
+          layouts.set(gallery, state);
+        }
+        state.instance.init();
+        state.items = items();
+      });
+    }
+  }
+  function prune() {
+    layouts.forEach((state, gallery) => {
+      if (!gallery.isConnected) destroyLayout(gallery);
+    });
+    lightboxes.forEach((state, container) => {
+      if (!container.isConnected) destroyLightbox(container);
+    });
+    requests.forEach((options, root) => {
+      if (root !== document && !root.isConnected) requests.delete(root);
+    });
+  }
+  function destroyLayout(gallery) {
+    const {
+      instance
+    } = layouts.get(gallery);
+    // The SDK's destroy does not stop an active loading spinner.
+    instance.stopLoadingSpinnerAnimation();
+    instance.destroy();
+    layouts.delete(gallery);
+  }
+  function retry() {
+    prune();
+    requests.forEach((options, root) => apply(root, options));
+  }
+  window.HexoGallery = {
+    /**
+     * Enhance images in a content container, optionally initializing the two Gallery SDKs.
+     * Repeated calls reuse existing wrappers, captions and plugin instances. Missing SDKs can be
+     * retried by calling init again; DOM ready, window load and subsequent script loads also retry
+     * connected containers with their latest options. SDK initialization waits for DOM readiness.
+     * Changed item collections refresh their existing SDK instance. Disabling the lightbox destroys
+     * it; the independently managed layout plugin is unchanged.
+     * @param {Document|Element} [root=document] Content container; document targets .article images
+     *     and lightboxes, and all .justified-gallery elements.
+     * @param {Object} [options={}] SDK opt-ins; omitted flags disable plugin initialization.
+     * @param {boolean} [options.lightGallery=false] Initialize lightGallery when available.
+     * @param {boolean} [options.justifiedGallery=false] Initialize justifiedGallery when available.
+     */
+    init: function (root, options) {
+      root = root || document;
+      options = options || {};
+      const enabled = {
+        lightGallery: options.lightGallery === true,
+        justifiedGallery: options.justifiedGallery === true
+      };
+      prune();
+      requests.set(root, enabled);
+      apply(root, enabled);
+    },
+    /** Destroy lightboxes, layouts and pending retries before content is replaced (e.g. PJAX). */
+    destroy: function (root) {
+      root = root || document;
+      lightboxes.forEach((state, container) => {
+        if (root === document || root === container || root.contains(container)) destroyLightbox(container);
+      });
+      layouts.forEach((state, gallery) => {
+        if (root === document || root === gallery || root.contains(gallery)) destroyLayout(gallery);
+      });
+      requests.forEach((options, target) => {
+        if (root === document || root === target || root.contains(target)) requests.delete(target);
+      });
+    }
+  };
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', retry, {
+      once: true
+    });
+  }
+  if (document.readyState !== 'complete') window.addEventListener('load', retry, {
+    once: true
+  });
+  document.addEventListener('hexo:gallery:ready', retry);
+  // Deferred scripts may arrive after init, including on the first enabled page reached by PJAX.
+  // Retry the latest requests, rather than capturing a previous page's enabled configuration.
+  document.addEventListener('load', event => {
+    if (event.target.tagName === 'SCRIPT') retry();
+  }, true);
+})(window);
+window.HexoGallery.lightGalleryPlugins = ["lgZoom","lgThumbnail","lgFullscreen"];
+window.HexoGallery.init(document, {
+        lightGallery: true,
+        justifiedGallery: true
+    });</script><script type="module">import { JustifiedGallery } from "https://cdn.jsdelivr.net/npm/justified-gallery@4.0.2/dist/justified-gallery.js";
+window.JustifiedGallery = JustifiedGallery;
+document.dispatchEvent(new Event('hexo:gallery:ready'));</script><!--!--><!--!--><!--!--><script src="/js/pjax-core.js"></script><script src="/js/pjax.js"></script><!--!--><!--!--><!--!--><!--!--><script data-pjax src="/js/main.js" defer></script><div class="searchbox"><div class="searchbox-container"><div class="searchbox-header"><div class="searchbox-input-container"><input class="searchbox-input" type="text" placeholder="입력 하세요..."></div><a class="searchbox-close" href="javascript:;">×</a></div><div class="searchbox-body"></div></div></div><script data-pjax>(function installSearchbox(window) {
+  if (window.loadSearchbox) return;
+  const document = window.document;
+  let current;
+  window.loadSearchbox = function ($main, options) {
+    const $ = window.jQuery;
+    options = options || {};
+    // Preserve focus state only when replacing the controller for the same open DOM element.
+    let opener = current ? current.destroy($main[0]) : null;
+    let touch = false;
+    const $document = $(document);
+    const namespace = '.hexoSearchbox';
+    const controller = {
+      isCurrent: function () {
+        return current === controller && document.contains($main[0]);
+      },
+      destroy: function (nextMain) {
+        if (current !== controller) return null;
+        const nextOpener = nextMain === $main[0] && $main.hasClass('show') ? opener : null;
+        $document.off(namespace);
+        opener = null;
+        current = null;
+        if (options.onDestroy) options.onDestroy();
+        return nextOpener;
+      }
+    };
+    current = controller;
+    function open() {
+      if (!controller.isCurrent()) return;
+      if (!$main.hasClass('show')) {
+        opener = document.activeElement;
+        $main.addClass('show');
+      }
+      $main.find('.searchbox-input').focus();
+    }
+    function close(restoreFocus) {
+      $main.removeClass('show');
+      if (restoreFocus !== false && opener && document.contains(opener)) opener.focus();
+      opener = null;
+    }
+    function isSearchShortcut(e) {
+      if (e.altKey) return false;
+      if (e.ctrlKey || e.metaKey) {
+        return !e.shiftKey && typeof e.key === 'string' && e.key.toLowerCase() === 'k';
+      }
+      // e.key already accounts for the keyboard layout (including Shift).
+      const target = e.target;
+      const typing = target.isContentEditable || /^(input|textarea|select)$/i.test(target.tagName);
+      return e.key === '/' && !typing;
+    }
+    $document.on('click' + namespace, '.navbar-main .search', open).on('click' + namespace + (options.touch ? ' touchend' + namespace : ''), '.searchbox-close, .searchbox .searchbox-mask', e => {
+      if (!controller.isCurrent()) return;
+      if (e.type !== 'click' && !touch) return;
+      if (options.touch) {
+        $('.navbar-main').css('pointer-events', 'none');
+        setTimeout(() => {
+          $('.navbar-main').css('pointer-events', 'auto');
+        }, 400);
+      }
+      close();
+      touch = false;
+    }).on('focusin' + namespace, e => {
+      if (controller.isCurrent() && $main.hasClass('show') && !$main[0].contains(e.target)) {
+        close(false);
+      }
+    }).on('keydown' + namespace, e => {
+      if (!controller.isCurrent()) return;
+      if (isSearchShortcut(e)) {
+        e.preventDefault();
+        open();
+        return;
+      }
+      if (!$main.hasClass('show')) return;
+      if (e.keyCode === 27) close();else if (options.onKeyDown) options.onKeyDown(e);
+    }).on('touchstart' + namespace, () => {
+      touch = true;
+    }).on('touchmove' + namespace, () => {
+      touch = false;
+    });
+    return controller;
+  };
+})(window);
+window.searchInsight = (function createInsightSearch() {
+  const content = {
+    fields: ['title', 'text'],
+    weights: [3, 1]
+  };
+  const taxonomy = {
+    fields: ['name', 'slug'],
+    weights: [1, 1]
+  };
+  const sections = {
+    posts: content,
+    pages: content,
+    categories: taxonomy,
+    tags: taxonomy
+  };
+  function parseKeywords(query) {
+    return query.split(' ').filter(keyword => {
+      return !!keyword;
+    }).map(keyword => {
+      return keyword.toLowerCase();
+    });
+  }
+
+  // Every keyword must occur in at least one own field; keywords may span different fields.
+  function filter(keywords, obj, fields) {
+    const containKeywords = keywords.filter(keyword => {
+      const containFields = fields.filter(field => {
+        if (!Object.prototype.hasOwnProperty.call(obj, field)) {
+          return false;
+        }
+        if (obj[field].toLowerCase().indexOf(keyword) > -1) {
+          return true;
+        }
+        return false;
+      });
+      if (containFields.length > 0) {
+        return true;
+      }
+      return false;
+    });
+    return containKeywords.length === keywords.length;
+  }
+
+  // Count non-overlapping occurrences of a literal lowercase keyword, not a regular expression.
+  function countMatches(text, keyword) {
+    let count = 0;
+    for (let i = text.indexOf(keyword); i !== -1; i = text.indexOf(keyword, i + keyword.length)) {
+      count++;
+    }
+    return count;
+  }
+  function weight(keywords, obj, fields, weights) {
+    let value = 0;
+    keywords.forEach(keyword => {
+      fields.forEach((field, index) => {
+        if (Object.prototype.hasOwnProperty.call(obj, field)) {
+          value += countMatches(obj[field].toLowerCase(), keyword) * weights[index];
+        }
+      });
+    });
+    return value;
+  }
+
+  // Weigh each matching item once. Equal weights retain the input order, including an empty query.
+  function topItems(items, keywords, config) {
+    return items.filter(item => {
+      return filter(keywords, item, config.fields);
+    }).map(item => {
+      return {
+        item,
+        weight: weight(keywords, item, config.fields, config.weights)
+      };
+    }).sort((a, b) => {
+      return b.weight - a.weight;
+    }).slice(0, 5).map(result => {
+      return result.item;
+    });
+  }
+  return function search(json, query) {
+    const keywords = parseKeywords(query);
+    const results = {};
+    Object.keys(sections).forEach(section => {
+      results[section] = topItems(json[section], keywords, sections[section]);
+    });
+    return {
+      keywords,
+      results
+    };
+  };
+})();</script><script data-pjax src="/js/insight.js" defer></script><script data-pjax>function initInsight() {
+            loadInsight({"contentUrl":"/content.json"}, {"hint":"입력 하세요...","untitled":"(제목 없음)","posts":"포스트","pages":"페이지","categories":"카테고리","tags":"태그"});
+        }
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', initInsight, { once: true });
+        } else {
+            initInsight();
+        }</script></body></html>
