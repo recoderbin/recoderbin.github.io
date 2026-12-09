@@ -1,0 +1,591 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>eduroam.kr — 기관 직원 포털 (데모)</title>
+<style>
+/* ── 토큰 ── */
+:root{
+  --navy:#1a2340; --accent:#4a90e2; --accent-lt:#eaf2fd;
+  --bg:#f4f6f9; --surface:#fff; --border:#e8ecf4;
+  --text:#1a2340; --muted:#6b7a99; --success:#27ae60;
+  --warn:#f39c12; --radius:12px;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Apple SD Gothic Neo','Noto Sans KR',system-ui,sans-serif;
+  background:var(--bg);color:var(--text);min-height:100vh;line-height:1.5}
+
+/* ── HEADER ── */
+.hdr{
+  background:var(--navy);height:56px;
+  display:flex;align-items:center;padding:0 28px;gap:14px;
+  box-shadow:0 2px 8px rgba(0,0,0,.22);position:sticky;top:0;z-index:100
+}
+.hdr-logo{display:flex;align-items:center;gap:9px;text-decoration:none}
+.hdr-logo-icon{
+  width:32px;height:32px;background:var(--accent);border-radius:7px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:15px;font-weight:900;color:#fff;letter-spacing:-.02em
+}
+.hdr-logo-name{font-size:.95rem;font-weight:800;color:#fff}
+.hdr-logo-tld{color:var(--accent)}
+.hdr-sep{flex:1}
+.hdr-right{display:flex;align-items:center;gap:10px}
+.demo-badge{
+  background:rgba(74,144,226,.18);border:1px solid rgba(74,144,226,.45);
+  color:#8ec7ff;font-size:.62rem;font-weight:700;padding:3px 9px;
+  border-radius:4px;letter-spacing:.08em
+}
+.user-avatar{
+  width:32px;height:32px;border-radius:50%;
+  background:linear-gradient(135deg,#4a90e2,#1e6fc5);
+  display:flex;align-items:center;justify-content:center;
+  font-size:.8rem;font-weight:700;color:#fff;cursor:pointer;
+  border:2px solid rgba(255,255,255,.25)
+}
+
+/* ── TOPBAR ── */
+.topbar{
+  background:#fff;border-bottom:1px solid var(--border);
+  padding:0 28px;height:40px;display:flex;align-items:center;gap:10px
+}
+.breadcrumb{display:flex;align-items:center;gap:6px;font-size:.78rem;color:var(--muted)}
+.breadcrumb a{color:var(--muted);text-decoration:none}
+.breadcrumb a:hover{color:var(--accent)}
+.breadcrumb span{color:#c5cde3}
+.breadcrumb .cur{color:var(--text);font-weight:600}
+.topbar-sep{flex:1}
+.role-badge{
+  background:#e8f4ff;color:#2d78c8;border:1px solid #c3ddf5;
+  font-size:.68rem;font-weight:700;padding:3px 10px;border-radius:4px
+}
+
+/* ── LAYOUT ── */
+.page{max-width:960px;margin:0 auto;padding:28px 20px 60px}
+
+/* ── WELCOME BANNER ── */
+.welcome{
+  background:linear-gradient(135deg,#2155a3 0%,#4a90e2 100%);
+  border-radius:var(--radius);padding:28px 32px;
+  display:flex;align-items:center;gap:24px;margin-bottom:24px;
+  box-shadow:0 4px 20px rgba(74,144,226,.2)
+}
+.welcome-avatar{
+  width:62px;height:62px;border-radius:50%;
+  background:rgba(255,255,255,.18);border:3px solid rgba(255,255,255,.35);
+  display:flex;align-items:center;justify-content:center;
+  font-size:1.6rem;flex-shrink:0
+}
+.welcome-text h2{font-size:1.3rem;font-weight:800;color:#fff;margin-bottom:4px}
+.welcome-text p{font-size:.85rem;color:rgba(255,255,255,.8)}
+.welcome-sep{flex:1}
+.conn-pill{
+  display:flex;align-items:center;gap:7px;
+  background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.3);
+  border-radius:24px;padding:8px 18px;color:#fff;font-size:.85rem;font-weight:600;
+  white-space:nowrap
+}
+.conn-dot{
+  width:9px;height:9px;border-radius:50%;background:#4ade80;
+  box-shadow:0 0 0 3px rgba(74,222,128,.3);flex-shrink:0;
+  animation:pulse 2s ease-in-out infinite
+}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 3px rgba(74,222,128,.3)}50%{box-shadow:0 0 0 6px rgba(74,222,128,.12)}}
+
+/* ── STAT CARDS ── */
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:24px}
+@media(max-width:620px){.stats{grid-template-columns:1fr}}
+.stat-card{
+  background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);
+  padding:22px 22px 18px;box-shadow:0 1px 4px rgba(0,0,0,.05);
+  display:flex;flex-direction:column;gap:6px
+}
+.stat-icon{
+  width:40px;height:40px;border-radius:10px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:1.1rem;margin-bottom:4px
+}
+.stat-icon.blue{background:#eaf2fd;color:#2d78c8}
+.stat-icon.teal{background:#e6f7f4;color:#1a9e80}
+.stat-icon.orange{background:#fff4e6;color:#c77c14}
+.stat-label{font-size:.75rem;color:var(--muted);font-weight:600}
+.stat-value{font-size:1.6rem;font-weight:800;color:var(--text);letter-spacing:-.02em}
+.stat-sub{font-size:.72rem;color:var(--muted)}
+
+/* ── SECTION ── */
+.section{margin-bottom:24px}
+.section-head{
+  display:flex;align-items:center;gap:10px;margin-bottom:14px
+}
+.section-title{
+  font-size:.78rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;
+  color:var(--muted)
+}
+.section-title-bar{flex:1;height:1px;background:var(--border)}
+
+/* ── CARD CONTAINER ── */
+.card{
+  background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);
+  box-shadow:0 1px 4px rgba(0,0,0,.05);overflow:hidden
+}
+
+/* ── TABLE ── */
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:.84rem}
+thead th{
+  background:#f8fafd;color:var(--muted);font-size:.72rem;font-weight:700;
+  text-transform:uppercase;letter-spacing:.06em;
+  padding:12px 20px;text-align:left;border-bottom:1px solid var(--border)
+}
+tbody tr{border-bottom:1px solid var(--border);transition:background .15s}
+tbody tr:last-child{border-bottom:none}
+tbody tr:hover{background:#f8fafd}
+tbody td{padding:13px 20px;color:var(--text)}
+.td-time{color:var(--muted);font-size:.8rem}
+.country-flag{
+  display:inline-flex;align-items:center;gap:5px;
+  font-size:.8rem
+}
+.country-kr{color:#1a9e80}
+.country-int{color:#8b6914}
+.conn-type{
+  display:inline-block;font-size:.68rem;font-weight:600;padding:2px 8px;
+  border-radius:4px;background:#eaf2fd;color:#2d78c8
+}
+
+/* ── ACCOUNT INFO ── */
+.info-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:0}
+@media(max-width:560px){.info-grid{grid-template-columns:1fr}}
+.info-item{
+  padding:18px 24px;border-bottom:1px solid var(--border);
+  display:flex;flex-direction:column;gap:4px
+}
+.info-item:nth-child(odd){border-right:1px solid var(--border)}
+.info-item:nth-last-child(-n+2){border-bottom:none}
+@media(max-width:560px){.info-item{border-right:none!important}}
+.info-label{font-size:.72rem;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.info-value{font-size:.9rem;font-weight:600;color:var(--text)}
+.status-active{
+  display:inline-flex;align-items:center;gap:5px;
+  color:var(--success);font-weight:700
+}
+.status-dot{width:7px;height:7px;border-radius:50%;background:var(--success)}
+
+/* ── FAQ ACCORDION ── */
+.faq-list{display:flex;flex-direction:column}
+.faq-item{border-bottom:1px solid var(--border)}
+.faq-item:last-child{border-bottom:none}
+.faq-q{
+  width:100%;background:none;border:none;cursor:pointer;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:16px 22px;text-align:left;font-size:.87rem;font-weight:600;
+  color:var(--text);transition:color .15s
+}
+.faq-q:hover{color:var(--accent)}
+.faq-chev{
+  font-size:.75rem;color:var(--muted);transition:transform .22s;flex-shrink:0;margin-left:10px
+}
+.faq-q[aria-expanded="true"] .faq-chev{transform:rotate(180deg)}
+.faq-q[aria-expanded="true"]{color:var(--accent)}
+.faq-a{
+  display:none;padding:0 22px 18px;font-size:.83rem;color:var(--muted);
+  line-height:1.75
+}
+.faq-a.open{display:block}
+
+/* ── QUICK HELP ── */
+.help-row{display:flex;gap:12px;flex-wrap:wrap}
+.help-btn{
+  display:flex;align-items:center;gap:8px;
+  background:var(--surface);border:1px solid var(--border);border-radius:10px;
+  padding:14px 20px;font-size:.85rem;font-weight:600;color:var(--text);
+  cursor:pointer;text-decoration:none;transition:all .18s;
+  box-shadow:0 1px 4px rgba(0,0,0,.05)
+}
+.help-btn:hover{border-color:var(--accent);color:var(--accent);
+  box-shadow:0 4px 16px rgba(74,144,226,.12);transform:translateY(-1px)}
+.help-icon{
+  width:34px;height:34px;border-radius:8px;
+  display:flex;align-items:center;justify-content:center;font-size:1rem;flex-shrink:0
+}
+.help-icon.pw{background:#eaf2fd}
+.help-icon.profile{background:#e8f7f0}
+.help-icon.support{background:#fef3e2}
+.help-desc{font-size:.72rem;color:var(--muted);font-weight:400;margin-top:1px}
+
+/* ── TAB NAV ── */
+.tab-nav{
+  background:#fff;border-bottom:2px solid var(--border);
+  display:flex;overflow-x:auto;padding:0 20px;gap:0;
+}
+.tab-btn{
+  padding:12px 22px;font-size:.87rem;font-weight:600;
+  color:var(--muted);cursor:pointer;border:none;background:none;
+  border-bottom:3px solid transparent;margin-bottom:-2px;white-space:nowrap;
+  transition:color .15s,border-color .15s;
+}
+.tab-btn:hover{color:var(--navy)}
+.tab-btn.active{color:var(--accent);border-bottom-color:var(--accent)}
+.page-section{display:none}
+.page-section.active{display:block}
+
+/* ── FOOTER ── */
+.footer{
+  text-align:center;padding:24px;font-size:.75rem;color:var(--muted);
+  border-top:1px solid var(--border);margin-top:16px
+}
+</style>
+<script>
+(function(){
+  if(window.self!==window.top)return;
+  var s=document.createElement('style');
+  s.textContent="#_dsb-host{display:flex;width:100%;height:100vh;overflow:hidden}\n#_dsb-pg{flex:1;height:100vh;overflow-y:auto;overflow-x:hidden;min-width:0}\n#_dsb{width:44px;height:100vh;background:#0F111A;border-right:1px solid #1C2130;transition:width .2s cubic-bezier(.4,0,.2,1);overflow:hidden;display:flex;flex-direction:column;flex-shrink:0}\n#_dsb.open{width:224px}\n#_dsb,#_dsb *{box-sizing:border-box;margin:0;padding:0;font-family:'Apple SD Gothic Neo','Noto Sans KR','Malgun Gothic',system-ui,sans-serif}\n#_dsb a{text-decoration:none}\n#_dsb-tog{width:44px;min-height:48px;display:flex;align-items:center;justify-content:center;cursor:pointer;border:none;background:none;color:#9AA3B5;flex-shrink:0;transition:color .1s;position:relative;z-index:1}\n#_dsb-tog:hover{color:#E8EDF8}\n#_dsb-tog svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}\n#_dsb-brand{position:absolute;top:0;left:0;height:48px;padding-left:52px;display:flex;align-items:center;white-space:nowrap;pointer-events:none}\n#_dsb-brand a{color:#E8EDF8;font-size:13px;font-weight:700;letter-spacing:.04em;pointer-events:all}\n#_dsb hr{border:none;border-top:1px solid #1C2130;margin:4px 10px}\n#_dsb-home{margin:4px 8px 2px}\n#_dsb-home a{display:flex;align-items:center;gap:9px;padding:8px 12px;color:#9AA3B5;font-size:12px;white-space:nowrap;border-radius:7px;transition:background .1s,color .1s}\n#_dsb-home a:hover{background:#1A2030;color:#E8EDF8}\n#_dsb-home svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;flex-shrink:0}\n#_dsb-sec{padding:12px 12px 5px;font-size:10px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#3A4255;white-space:nowrap}\n#_dsb-list{flex:1;overflow-y:auto;overflow-x:hidden;padding:0 8px 16px}\n#_dsb-list::-webkit-scrollbar{width:3px}\n#_dsb-list::-webkit-scrollbar-thumb{background:#2A3245;border-radius:3px}\n#_dsb-list a{display:flex;align-items:center;gap:9px;padding:7px 12px;color:#9AA3B5;font-size:12px;white-space:nowrap;border-radius:7px;transition:background .1s,color .1s;margin-bottom:1px}\n#_dsb-list a:hover{background:#1A2030;color:#E8EDF8}\n#_dsb-list a._cur{background:#192240;color:#3B82F6;font-weight:600}\n#_dsb-list .dot{width:6px;height:6px;border-radius:50%;background:#3A4255;flex-shrink:0}\n#_dsb-list a._cur .dot{background:#3B82F6}";
+  document.head.appendChild(s);
+  document.addEventListener('DOMContentLoaded',function(){
+    var host=document.createElement('div');host.id='_dsb-host';
+    var nav=document.createElement('div');nav.id='_dsb';
+    nav.innerHTML='<div id="_dsb-brand"><a href="https://recoderbin.github.io/">ChoiYoungJune</a></div>\n<button id="_dsb-tog" title="메뉴" onclick="_dsbToggle()">\n<svg viewBox="0 0 24 24"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg>\n</button>\n<hr>\n<div id="_dsb-home"><a href="https://recoderbin.github.io/"><svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9,22 9,12 15,12 15,22"/></svg>블로그 홈</a></div>\n<hr>\n<div id="_dsb-sec">데모 목록</div>\n<div id="_dsb-list">\n<a href="/demo-bookstore/"><span class="dot"></span>도서 관리 — LibBook</a>\n<a href="/demo-cardgen/"><span class="dot"></span>명함 생성기</a>\n<a href="/demo-cardmanager/"><span class="dot"></span>명함 관리</a>\n<a href="/demo-eduroam/"><span class="dot"></span>eduroam 포털</a>\n<a href="/demo-iot/"><span class="dot"></span>IoT 스마트 화분</a>\n<a href="/demo-kiosk/"><span class="dot"></span>웹 카페 키오스크</a>\n<a href="/demo-netmon/"><span class="dot"></span>서버 모니터링</a>\n<a href="/demo-parking/"><span class="dot"></span>주차장 키오스크</a>\n<a href="/demo-restaurant/"><span class="dot"></span>사내 식당 관리</a>\n<a href="/demo-sleep/"><span class="dot"></span>수면장애 판단 AI</a>\n<a href="/demo-syslog/"><span class="dot"></span>Syslog 뷰어</a>\n<a href="/demo-trash/"><span class="dot"></span>쓰레기 신고</a>\n<a href="/demo-wildlife/"><span class="dot"></span>유해조수 탐지</a>\n</div>';
+    var pg=document.createElement('div');pg.id='_dsb-pg';
+    while(document.body.firstChild)pg.appendChild(document.body.firstChild);
+    host.appendChild(nav);host.appendChild(pg);
+    document.body.appendChild(host);
+    document.body.style.cssText='margin:0;padding:0;overflow:hidden;height:100vh';
+    var p=location.pathname.replace(/\/$/,'');
+    document.querySelectorAll('#_dsb-list a').forEach(function(a){
+      var h=a.getAttribute('href').replace(/\/$/,'');
+      if(h===p||p.startsWith(h+'/'))a.classList.add('_cur');
+    });
+    if(localStorage.getItem('_dsb_open')==='1')document.getElementById('_dsb').classList.add('open');
+  });
+})();
+function _dsbToggle(){
+  var el=document.getElementById('_dsb');
+  localStorage.setItem('_dsb_open',el.classList.toggle('open')?'1':'0');
+}
+</script>
+</head>
+<body>
+
+
+<!-- ── HEADER ── -->
+<header class="hdr">
+  <a class="hdr-logo" href="index.html">
+    <div class="hdr-logo-icon">e</div>
+    <span class="hdr-logo-name">eduroam<span class="hdr-logo-tld">.kr</span></span>
+  </a>
+  <div class="hdr-sep"></div>
+  <div class="hdr-right">
+    <span class="demo-badge">DEMO</span>
+    <div class="user-avatar" title="OOO님">O</div>
+  </div>
+</header>
+
+<!-- ── TOPBAR ── -->
+<div class="topbar">
+  <nav class="breadcrumb" aria-label="breadcrumb">
+    <a href="index.html">데모 홈</a>
+    <span>›</span>
+    <span class="cur">기관 직원 포털</span>
+  </nav>
+  <div class="topbar-sep"></div>
+  <span class="role-badge">일반 사용자</span>
+  <span class="demo-badge">DEMO</span>
+</div>
+
+<!-- ── TAB NAV ── -->
+<nav class="tab-nav" aria-label="섹션 탭">
+  <button class="tab-btn active" data-tab="dashboard" onclick="showPage('dashboard')">나의 현황</button>
+  <button class="tab-btn" data-tab="history" onclick="showPage('history')">접속 이력</button>
+  <button class="tab-btn" data-tab="account" onclick="showPage('account')">계정 정보</button>
+  <button class="tab-btn" data-tab="help" onclick="showPage('help')">도움말</button>
+</nav>
+
+<!-- ── PAGE CONTENT ── -->
+<main class="page" aria-label="기관 직원 포털">
+
+  <div id="page-dashboard" class="page-section active">
+  <!-- Welcome Banner -->
+  <div class="welcome" role="banner">
+    <div class="welcome-avatar" aria-hidden="true">👤</div>
+    <div class="welcome-text">
+      <h2>안녕하세요, OOO님</h2>
+      <p>OOO 기관 · eduroam 사용자 포털에 오신 것을 환영합니다.</p>
+    </div>
+    <div class="welcome-sep"></div>
+    <div class="conn-pill" role="status" aria-label="접속 상태">
+      <div class="conn-dot" aria-hidden="true"></div>
+      eduroam 연결됨
+    </div>
+  </div>
+
+  <!-- Stat Cards -->
+  <div class="stats" role="region" aria-label="이용 현황 요약">
+    <div class="stat-card">
+      <div class="stat-icon blue" aria-hidden="true">📶</div>
+      <div class="stat-label">이번달 접속</div>
+      <div class="stat-value">OO회</div>
+      <div class="stat-sub">12월 기준 (2026)</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon teal" aria-hidden="true">🏛️</div>
+      <div class="stat-label">이용 기관수</div>
+      <div class="stat-value">OO개</div>
+      <div class="stat-sub">방문한 eduroam 기관</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon orange" aria-hidden="true">🕐</div>
+      <div class="stat-label">마지막 접속</div>
+      <div class="stat-value" style="font-size:1.1rem;padding-top:4px">오늘 OO:OO</div>
+      <div class="stat-sub">2026-12-08</div>
+    </div>
+  </div>
+  </div><!-- /page-dashboard -->
+
+  <div id="page-history" class="page-section">
+  <!-- Recent Access History -->
+  <section class="section" aria-labelledby="history-title">
+    <div class="section-head">
+      <span class="section-title" id="history-title">최근 접속 이력</span>
+      <div class="section-title-bar" aria-hidden="true"></div>
+    </div>
+    <div class="card">
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">날짜 / 시각</th>
+              <th scope="col">접속 장소 (기관명)</th>
+              <th scope="col">국가</th>
+              <th scope="col">접속 유형</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>2026-12-08<br><span class="td-time">OO:OO</span></td>
+              <td>OOO기관 (OOO)</td>
+              <td><span class="country-flag country-kr">🇰🇷 대한민국</span></td>
+              <td><span class="conn-type">Wi-Fi</span></td>
+            </tr>
+            <tr>
+              <td>2026-12-07<br><span class="td-time">OO:OO</span></td>
+              <td>OOO기관 (OOO)</td>
+              <td><span class="country-flag country-kr">🇰🇷 대한민국</span></td>
+              <td><span class="conn-type">Wi-Fi</span></td>
+            </tr>
+            <tr>
+              <td>2026-12-06<br><span class="td-time">OO:OO</span></td>
+              <td>OOO기관 (OOO)</td>
+              <td><span class="country-flag country-int">🌐 OOO</span></td>
+              <td><span class="conn-type">Wi-Fi</span></td>
+            </tr>
+            <tr>
+              <td>2026-12-05<br><span class="td-time">OO:OO</span></td>
+              <td>OOO기관 (OOO)</td>
+              <td><span class="country-flag country-int">🌐 OOO</span></td>
+              <td><span class="conn-type">Wi-Fi</span></td>
+            </tr>
+            <tr>
+              <td>2026-12-04<br><span class="td-time">OO:OO</span></td>
+              <td>OOO기관 (OOO)</td>
+              <td><span class="country-flag country-kr">🇰🇷 대한민국</span></td>
+              <td><span class="conn-type">Wi-Fi</span></td>
+            </tr>
+            <tr>
+              <td>2026-12-03<br><span class="td-time">OO:OO</span></td>
+              <td>OOO기관 (OOO)</td>
+              <td><span class="country-flag country-kr">🇰🇷 대한민국</span></td>
+              <td><span class="conn-type">Wi-Fi</span></td>
+            </tr>
+            <tr>
+              <td>2026-12-02<br><span class="td-time">OO:OO</span></td>
+              <td>OOO기관 (OOO)</td>
+              <td><span class="country-flag country-int">🌐 OOO</span></td>
+              <td><span class="conn-type">Wi-Fi</span></td>
+            </tr>
+            <tr>
+              <td>2026-12-01<br><span class="td-time">OO:OO</span></td>
+              <td>OOO기관 (OOO)</td>
+              <td><span class="country-flag country-kr">🇰🇷 대한민국</span></td>
+              <td><span class="conn-type">Wi-Fi</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+  </div><!-- /page-history -->
+
+  <div id="page-account" class="page-section">
+  <!-- Account Info -->
+  <section class="section" aria-labelledby="account-title">
+    <div class="section-head">
+      <span class="section-title" id="account-title">계정 정보</span>
+      <div class="section-title-bar" aria-hidden="true"></div>
+    </div>
+    <div class="card">
+      <div class="info-grid">
+        <div class="info-item">
+          <span class="info-label">사용자 ID (이메일)</span>
+          <span class="info-value">ooo@ooo.ac.kr</span>
+        </div>
+        <div class="info-item">
+          <span class="info-label">소속 기관</span>
+          <span class="info-value">OOO 기관</span>
+        </div>
+        <div class="info-item">
+          <span class="info-label">계정 상태</span>
+          <span class="info-value">
+            <span class="status-active">
+              <span class="status-dot" aria-hidden="true"></span>
+              정상 (활성)
+            </span>
+          </span>
+        </div>
+        <div class="info-item">
+          <span class="info-label">가입일</span>
+          <span class="info-value">OOO년 OO월</span>
+        </div>
+        <div class="info-item">
+          <span class="info-label">eduroam 프로파일</span>
+          <span class="info-value">OOO.ac.kr (기본)</span>
+        </div>
+        <div class="info-item">
+          <span class="info-label">비밀번호 만료일</span>
+          <span class="info-value">OOO일 후</span>
+        </div>
+      </div>
+    </div>
+  </section>
+  </div><!-- /page-account -->
+
+  <div id="page-help" class="page-section">
+  <!-- FAQ Accordion -->
+  <section class="section" aria-labelledby="faq-title">
+    <div class="section-head">
+      <span class="section-title" id="faq-title">자주 묻는 질문</span>
+      <div class="section-title-bar" aria-hidden="true"></div>
+    </div>
+    <div class="card">
+      <ul class="faq-list" role="list">
+
+        <li class="faq-item">
+          <button class="faq-q" aria-expanded="false" aria-controls="faq-a1" id="faq-q1">
+            eduroam이란 무엇이고, 어떻게 사용하나요?
+            <span class="faq-chev" aria-hidden="true">▾</span>
+          </button>
+          <div class="faq-a" id="faq-a1" role="region" aria-labelledby="faq-q1">
+            eduroam(Education Roaming)은 교육·연구 기관 소속 구성원이 별도 가입 절차 없이 국내외 참여 기관의 Wi-Fi를 자신의 소속 기관 계정으로 이용할 수 있는 국제 로밍 서비스입니다.
+            스마트폰·노트북 등 기기에 eduroam 프로파일을 설치하고 소속 기관의 계정(ID/비밀번호)으로 인증하면 자동으로 접속됩니다.
+            참여 기관 목록은 eduroam.kr 웹사이트에서 확인할 수 있습니다.
+          </div>
+        </li>
+
+        <li class="faq-item">
+          <button class="faq-q" aria-expanded="false" aria-controls="faq-a2" id="faq-q2">
+            해외에서도 eduroam을 사용할 수 있나요?
+            <span class="faq-chev" aria-hidden="true">▾</span>
+          </button>
+          <div class="faq-a" id="faq-a2" role="region" aria-labelledby="faq-q2">
+            네, eduroam은 전 세계 100개국 이상의 교육·연구 기관에서 이용 가능한 글로벌 서비스입니다.
+            해외 출장·방문 시 현지 참여 기관의 eduroam 네트워크에 소속 기관 계정으로 접속하면 별도 등록 없이 인터넷을 사용할 수 있습니다.
+            단, 접속 국가·기관에 따라 이용 가능한 서비스 범위가 다를 수 있으니 현지 담당자에게 확인하시기 바랍니다.
+          </div>
+        </li>
+
+        <li class="faq-item">
+          <button class="faq-q" aria-expanded="false" aria-controls="faq-a3" id="faq-q3">
+            접속이 안 될 때 어떻게 해야 하나요?
+            <span class="faq-chev" aria-hidden="true">▾</span>
+          </button>
+          <div class="faq-a" id="faq-a3" role="region" aria-labelledby="faq-q3">
+            먼저 아래 사항을 순서대로 확인해 주세요.
+            <br><br>
+            1) <strong>계정 정보 확인</strong> — ID와 비밀번호가 올바른지, 비밀번호가 만료되지 않았는지 확인합니다.<br>
+            2) <strong>프로파일 재설치</strong> — 기기에 설치된 eduroam 프로파일을 삭제 후 최신 버전으로 재설치합니다.<br>
+            3) <strong>기관 담당자 문의</strong> — 위 조치 후에도 문제가 지속되면 소속 기관 IT 담당자 또는 eduroam.kr 고객센터에 문의하시기 바랍니다.
+          </div>
+        </li>
+
+      </ul>
+    </div>
+  </section>
+
+  <!-- Quick Help -->
+  <section class="section" aria-labelledby="quickhelp-title">
+    <div class="section-head">
+      <span class="section-title" id="quickhelp-title">빠른 도움말</span>
+      <div class="section-title-bar" aria-hidden="true"></div>
+    </div>
+    <div class="help-row">
+      <button class="help-btn" type="button" aria-label="비밀번호 변경 (데모)">
+        <div class="help-icon pw" aria-hidden="true">🔑</div>
+        <div>
+          <div>비밀번호 변경</div>
+          <div class="help-desc">계정 비밀번호를 변경합니다</div>
+        </div>
+      </button>
+      <button class="help-btn" type="button" aria-label="프로필 수정 (데모)">
+        <div class="help-icon profile" aria-hidden="true">👤</div>
+        <div>
+          <div>프로필 수정</div>
+          <div class="help-desc">이름, 연락처 등 정보를 수정합니다</div>
+        </div>
+      </button>
+      <button class="help-btn" type="button" aria-label="고객센터 문의 (데모)">
+        <div class="help-icon support" aria-hidden="true">💬</div>
+        <div>
+          <div>고객센터 문의</div>
+          <div class="help-desc">eduroam 관련 문의를 접수합니다</div>
+        </div>
+      </button>
+    </div>
+  </section>
+  </div><!-- /page-help -->
+
+</main>
+
+<footer class="footer">
+  <p>⚠ 이 페이지는 데모용입니다. 모든 데이터는 가상의 더미 데이터이며 실제 기관명·계정 정보는 포함되지 않습니다.</p>
+  <p style="margin-top:6px"><a href="index.html" style="color:var(--accent);text-decoration:none">← 데모 홈으로 돌아가기</a></p>
+</footer>
+
+<script>
+/* Tab navigation */
+function showPage(id) {
+  document.querySelectorAll('.page-section').forEach(function(el) {
+    el.classList.remove('active');
+  });
+  var target = document.getElementById('page-' + id);
+  if (target) target.classList.add('active');
+  document.querySelectorAll('.tab-btn').forEach(function(btn) {
+    btn.classList.toggle('active', btn.dataset.tab === id);
+  });
+}
+
+/* FAQ accordion */
+document.querySelectorAll('.faq-q').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const expanded = btn.getAttribute('aria-expanded') === 'true';
+    /* collapse all */
+    document.querySelectorAll('.faq-q').forEach(b => {
+      b.setAttribute('aria-expanded', 'false');
+      document.getElementById(b.getAttribute('aria-controls')).classList.remove('open');
+    });
+    /* toggle clicked */
+    if (!expanded) {
+      btn.setAttribute('aria-expanded', 'true');
+      document.getElementById(btn.getAttribute('aria-controls')).classList.add('open');
+    }
+  });
+});
+
+/* Quick help stub */
+document.querySelectorAll('.help-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    alert('이 기능은 데모에서 지원되지 않습니다.\n실제 서비스에서 이용 가능합니다.');
+  });
+});
+</script>
+</body>
+</html>

@@ -1,5 +1,5 @@
 ---
-title: 알고리즘 문제 풀이 모음
+title: CMD 동아리(Python 알고리즘 학습)
 date: 2025-01-10
 categories: study
 tags:
@@ -9,6 +9,8 @@ tags:
 ---
 
 백준 등 알고리즘 문제를 풀며 기록한 풀이 모음. 그리디, 스택, 정렬, 시뮬레이션 유형을 중심으로 정리했습니다.
+정렬 알고리즘 동작 과정을 브라우저에서 직접 시각화하는 인터랙티브 데모도 함께 제공합니다.
+
 
 <!-- more -->
 
@@ -79,3 +81,11 @@ print(cards[0])
 ## GitHub
 
 [github.com/recoderbin/algorithm-study](https://github.com/recoderbin/algorithm-study)
+
+---
+
+## 이 학습을 바탕으로 만든 팀 프로젝트
+
+동아리에서 배운 선형 탐색·나머지 연산·큐 자료구조를 실제 서비스에 적용해보기 위해 팀원 5명과 함께 주차장 무인 키오스크를 개발했습니다.
+
+<a href="/projects/parking-kiosk/" style="display:inline-block;padding:8px 20px;background:#1e40af;color:#fff;border-radius:6px;text-decoration:none;font-size:14px;font-weight:600;">🅿 주차장 무인 키오스크 프로젝트 보기 →</a>

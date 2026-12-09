@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>eduroam.kr — 역할별 데모</title>
+<style>
+:root{
+  --navy:#1a2340; --accent:#4a90e2;
+  --bg:#f4f6f9; --surface:#fff; --border:#eef1f7;
+  --text:#1a2340; --muted:#6b7a99;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Apple SD Gothic Neo','Noto Sans KR',system-ui,sans-serif;
+  background:var(--bg);color:var(--text);min-height:100vh}
+
+/* HEADER */
+.hdr{background:var(--navy);padding:0 32px;height:60px;display:flex;align-items:center;gap:14px;
+  box-shadow:0 2px 8px rgba(0,0,0,.2)}
+.hdr-logo{display:flex;align-items:center;gap:10px}
+.hdr-logo-icon{width:36px;height:36px;background:var(--accent);border-radius:8px;
+  display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:900;color:#fff}
+.hdr-logo-name{font-size:1rem;font-weight:800;color:#fff}
+.hdr-logo-tld{color:var(--accent);font-size:1rem;font-weight:800}
+.hdr-sep{flex:1}
+.demo-badge{background:rgba(74,144,226,.2);border:1px solid rgba(74,144,226,.5);
+  color:#7eb8ff;font-size:.65rem;font-weight:700;padding:4px 10px;border-radius:4px;letter-spacing:.08em}
+
+/* HERO */
+.hero{background:linear-gradient(135deg,var(--navy) 0%,#1e3a6e 100%);
+  padding:56px 32px 48px;text-align:center;color:#fff}
+.hero h1{font-size:1.8rem;font-weight:800;margin-bottom:12px;line-height:1.3}
+.hero p{font-size:.95rem;color:rgba(255,255,255,.75);max-width:520px;margin:0 auto 10px;line-height:1.7}
+.hero-note{display:inline-block;margin-top:14px;font-size:.78rem;
+  background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);
+  border-radius:6px;padding:6px 16px;color:rgba(255,255,255,.8)}
+
+/* CARDS */
+.cards-wrap{max-width:960px;margin:0 auto;padding:40px 24px}
+.section-title{font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.1em;
+  color:var(--muted);margin-bottom:16px;padding-bottom:8px;border-bottom:2px solid var(--border)}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px;margin-bottom:36px}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:14px;
+  padding:24px 22px;cursor:pointer;text-decoration:none;color:inherit;display:block;
+  transition:all .2s;box-shadow:0 1px 4px rgba(0,0,0,.06)}
+.card:hover{transform:translateY(-3px);box-shadow:0 8px 24px rgba(74,144,226,.12);
+  border-color:var(--accent)}
+.card-top{display:flex;align-items:center;gap:14px;margin-bottom:14px}
+.card-icon{width:46px;height:46px;border-radius:12px;display:flex;align-items:center;
+  justify-content:center;font-size:1.3rem;flex-shrink:0}
+.card-role{font-size:.68rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;
+  color:var(--muted);margin-bottom:3px}
+.card-name{font-size:1rem;font-weight:800;color:var(--text)}
+.card-desc{font-size:.82rem;color:var(--muted);line-height:1.6;margin-bottom:14px}
+.card-features{list-style:none;display:flex;flex-direction:column;gap:4px}
+.card-features li{font-size:.76rem;color:var(--muted);display:flex;align-items:center;gap:6px}
+.card-features li::before{content:'·';color:var(--accent);font-weight:900;font-size:1.1rem;line-height:1}
+.card-arrow{display:flex;align-items:center;justify-content:space-between;margin-top:16px;
+  padding-top:14px;border-top:1px solid var(--border)}
+.card-btn-txt{font-size:.8rem;font-weight:600;color:var(--accent)}
+.card-chev{font-size:.85rem;color:var(--accent)}
+</style>
+</head>
+<body>
+<div style="background:#1b1f2e;padding:5px 16px;width:100%;box-sizing:border-box;"><a href="https://recoderbin.github.io/" style="color:#c8d2e8;font-size:13px;font-weight:700;text-decoration:none;font-family:'Segoe UI','Noto Sans KR',system-ui,sans-serif;letter-spacing:0.04em;line-height:1.5;">ChoiYoungJune</a></div>
+
+<header class="hdr">
+  <div class="hdr-logo">
+    <div class="hdr-logo-icon">e</div>
+    <span><span class="hdr-logo-name">eduroam</span><span class="hdr-logo-tld">.kr</span></span>
+  </div>
+  <div class="hdr-sep"></div>
+  <span class="demo-badge">DEMO</span>
+</header>
+
+<div class="hero">
+  <h1>eduroam.kr 역할별 데모</h1>
+  <p>eduroam Korea 국가 로밍 오퍼레이터(NRO) 플랫폼의 역할별 화면을 체험할 수 있는 데모입니다.</p>
+  <span class="hero-note">⚠ 모든 데이터는 가상의 더미 데이터입니다. 실제 기관명·IP·계정은 포함되지 않습니다.</span>
+</div>
+
+<div class="cards-wrap">
+  <div class="section-title">공용 접근</div>
+  <div class="cards" style="grid-template-columns:1fr">
+    <a class="card" href="portal.html">
+      <div class="card-top">
+        <div class="card-icon" style="background:#dbeafe;color:#1e40af">🌐</div>
+        <div>
+          <div class="card-role">Public</div>
+          <div class="card-name">공용 포털</div>
+        </div>
+      </div>
+      <div class="card-desc">eduroam 서비스 소개 및 대한민국 커버리지 현황, 이용 가이드를 제공하는 공개 포털입니다.</div>
+      <ul class="card-features">
+        <li>eduroam 소개 및 이용 안내</li>
+        <li>대한민국 커버리지 지도</li>
+        <li>역할별 로그인 진입점</li>
+      </ul>
+      <div class="card-arrow"><span class="card-btn-txt">데모 보기</span><span class="card-chev">›</span></div>
+    </a>
+  </div>
+
+  <div class="section-title">NRO 운영진</div>
+  <div class="cards">
+    <a class="card" href="nro-admin.html">
+      <div class="card-top">
+        <div class="card-icon" style="background:#fef3c7;color:#92400e">👑</div>
+        <div>
+          <div class="card-role">NRO Admin</div>
+          <div class="card-name">NRO 관리자</div>
+        </div>
+      </div>
+      <div class="card-desc">전국 eduroam 운영 현황 전체를 관리하는 최상위 관리자 대시보드입니다.</div>
+      <ul class="card-features">
+        <li>전체 인증 통계 대시보드</li>
+        <li>전체 기관 목록 관리</li>
+        <li>로그 조회 및 시스템 설정</li>
+      </ul>
+      <div class="card-arrow"><span class="card-btn-txt">데모 보기</span><span class="card-chev">›</span></div>
+    </a>
+    <a class="card" href="nro-manager.html">
+      <div class="card-top">
+        <div class="card-icon" style="background:#e8f0fe;color:#1a6fd4">🛡</div>
+        <div>
+          <div class="card-role">NRO Manager</div>
+          <div class="card-name">NRO 담당자</div>
+        </div>
+      </div>
+      <div class="card-desc">NRO 운영을 담당하는 직원이 기관 현황 및 인증 로그를 모니터링하는 화면입니다.</div>
+      <ul class="card-features">
+        <li>운영 현황 대시보드</li>
+        <li>기관별 인증 통계 조회</li>
+        <li>장애 및 이상 알림</li>
+      </ul>
+      <div class="card-arrow"><span class="card-btn-txt">데모 보기</span><span class="card-chev">›</span></div>
+    </a>
+  </div>
+
+  <div class="section-title">기관 접근</div>
+  <div class="cards">
+    <a class="card" href="employee.html">
+      <div class="card-top">
+        <div class="card-icon" style="background:#dcfce7;color:#166534">👤</div>
+        <div>
+          <div class="card-role">Institution User</div>
+          <div class="card-name">기관 직원</div>
+        </div>
+      </div>
+      <div class="card-desc">OOO 기관 소속 직원이 자신의 eduroam 이용 현황과 계정을 확인하는 사용자 포털입니다.</div>
+      <ul class="card-features">
+        <li>내 eduroam 접속 이력</li>
+        <li>계정 상태 확인</li>
+        <li>이용 가이드 및 FAQ</li>
+      </ul>
+      <div class="card-arrow"><span class="card-btn-txt">데모 보기</span><span class="card-chev">›</span></div>
+    </a>
+    <a class="card" href="inst-admin.html">
+      <div class="card-top">
+        <div class="card-icon" style="background:#f3e8ff;color:#6b21a8">🔧</div>
+        <div>
+          <div class="card-role">Institution Admin</div>
+          <div class="card-name">기관 관리자</div>
+        </div>
+      </div>
+      <div class="card-desc">OOO 기관의 eduroam 운영을 담당하는 기관 관리자 화면입니다. 사용자 관리와 운영 현황을 확인합니다.</div>
+      <ul class="card-features">
+        <li>기관 eduroam 운영 현황</li>
+        <li>사용자 계정 목록 관리</li>
+        <li>RADIUS 서버 상태 확인</li>
+      </ul>
+      <div class="card-arrow"><span class="card-btn-txt">데모 보기</span><span class="card-chev">›</span></div>
+    </a>
+  </div>
+</div>
+
+</body>
+</html>

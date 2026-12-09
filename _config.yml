@@ -38,6 +38,22 @@ skip_render:
   - restaurant/**
   - kiosk/**
   - bookshop/**
+  - demo-iot/**
+  - demo-eduroam/**
+  - demo-syslog/**
+  - demo-trash/**
+  - demo-wildlife/**
+  - demo-restaurant/**
+  - demo-algorithm/**
+  - demo-cardgen/**
+  - demo-cardmanager/**
+  - demo-cctv/**
+  - demo-netmon/**
+  - demo-sealevel/**
+  - demo-sleep/**
+  - demo-bookstore/**
+  - demo-kiosk/**
+  - demo-parking/**
 
 # Writing
 new_post_name: :title.md
