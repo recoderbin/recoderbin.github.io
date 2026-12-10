@@ -12,6 +12,8 @@ tags:
 
 SIFT 특징점 매칭 알고리즘으로 멧돼지·고라니·까치 등 위험 야생동물을 실시간 인식하고 경고음을 재생하는 GUI 애플리케이션입니다.
 
+<a href="/demo-wildlife/" target="_blank" style="display:inline-block;margin:8px 0 16px;padding:8px 20px;background:#4f46e5;color:#fff;border-radius:6px;text-decoration:none;font-size:14px;font-weight:600;">🖥 데모 보기</a>
+
 <!-- more -->
 
 ## 프로젝트 개요

@@ -13,6 +13,8 @@ tags:
 
 Flask + Pillow로 구현한 명함 이미지 생성 웹앱. Canvas API로 실시간 미리보기를 제공하고, 서버에서 동일 레이아웃을 900×500 고해상도 PNG로 출력합니다.
 
+<a href="/demo-cardgen/" target="_blank" style="display:inline-block;margin:8px 0 16px;padding:8px 20px;background:#4f46e5;color:#fff;border-radius:6px;text-decoration:none;font-size:14px;font-weight:600;">🖥 데모 보기</a>
+
 <!-- more -->
 
 ## 프로젝트 개요

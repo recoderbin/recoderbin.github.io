@@ -12,6 +12,8 @@ tags:
 
 Sleep Health & Lifestyle 데이터셋으로 수면 장애(정상 / 수면무호흡 / 불면증)를 분류하는 신경망 모델입니다.
 
+<a href="/demo-sleep/" target="_blank" style="display:inline-block;margin:8px 0 16px;padding:8px 20px;background:#4f46e5;color:#fff;border-radius:6px;text-decoration:none;font-size:14px;font-weight:600;">🖥 데모 보기</a>
+
 <!-- more -->
 
 ## 프로젝트 개요

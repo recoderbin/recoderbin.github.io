@@ -12,6 +12,8 @@ tags:
 
 CCTV 연동 기반 쓰레기 무단투기 신고 및 처리 웹 시스템. 주민 신고 → 관리자 승인 → 처리 완료 워크플로우를 JSP + Servlet + MySQL로 구현했습니다.
 
+<a href="/demo-trash/" target="_blank" style="display:inline-block;margin:8px 0 16px;padding:8px 20px;background:#1B4332;color:#fff;border-radius:6px;text-decoration:none;font-size:14px;font-weight:600;">🖥 데모 보기</a>
+
 <!-- more -->
 
 ## 프로젝트 개요

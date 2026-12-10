@@ -13,6 +13,8 @@ tags:
 
 팀 프로젝트(2인)로 구현한 웹 기반 카페 키오스크. 회원/비회원 로그인, 메뉴 조회, AJAX 장바구니, 주문·결제·스탬프 적립까지 MVC 패턴으로 풀스택 구현.
 
+<a href="/demo-kiosk/" target="_blank" style="display:inline-block;margin:8px 0 16px;padding:8px 20px;background:#4f46e5;color:#fff;border-radius:6px;text-decoration:none;font-size:14px;font-weight:600;">🖥 데모 보기</a>
+
 <!-- more -->
 
 ## 프로젝트 개요

@@ -5,7 +5,7 @@ variant: default
 # Color scheme of the default and m3e variants, can be "light", "dark" or "auto" (light or dark following the setting of the browser or system of each visitor). Can be set per page in the front-matter or in layout configuration files such as _config.post.yml. Ignored by the cyberpunk variant, which is always dark
 appearance: auto
 # Path or URL to the website's logo
-logo: /img/logo.svg
+logo: ""
 # Path or URL to the logo shown instead of the logo image when the default or m3e variant looks dark (see appearance), and always by the cyberpunk variant. Without it, the theme's own logo switches to /img/logo-dark.svg and other logos stay the same
 logo_dark: 
 # Page metadata configurations
@@ -197,7 +197,7 @@ widgets:
         type: profile
         # Author name
         author: ChoiYoungJune
-        author_title: Network Infrastructure Engineer
+        author_title:
         location: Daejeon, Korea
         avatar:
         avatar_rounded: true
@@ -231,7 +231,6 @@ widgets:
             쓰레기 신고 슬라이드: /trash/
             Arduino 슬라이드: /bookstore/
             알고리즘 슬라이드: /algorithm/
-            BGP Visualizer 슬라이드: /bgp/
             명함 생성기 슬라이드: /cardgen/
             식당 관리 슬라이드: /restaurant/
             Oracle Cafe 슬라이드: /kiosk/

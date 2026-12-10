@@ -12,6 +12,8 @@ tags:
 
 Java EE(JSP + Servlet)로 구축한 반응형 명함 관리 웹사이트. 회원 가입/로그인부터 명함 등록·수정·삭제, 게시판, 관리자 페이지까지 풀스택으로 구현했습니다.
 
+<a href="/demo-cardmanager/" target="_blank" style="display:inline-block;margin:8px 0 16px;padding:8px 20px;background:#3730A3;color:#fff;border-radius:6px;text-decoration:none;font-size:14px;font-weight:600;">🖥 데모 보기</a>
+
 <!-- more -->
 
 ## 프로젝트 개요

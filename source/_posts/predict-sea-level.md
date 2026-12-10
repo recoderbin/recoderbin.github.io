@@ -1,80 +1,100 @@
 ---
-title: 해수면 상승 예측 — RNN/LSTM 시계열 모델
+title: 해수면 상승 데이터로 딥러닝 모델 성능 비교 — RNN / ANN / DNN
 date: 2025-06-10
 categories: projects
 tags:
   - Python
   - TensorFlow
-  - LSTM
   - RNN
-  - 시계열
+  - ANN
+  - DNN
+  - 딥러닝
   - 데이터분석
 ---
 
-기후변화 데이터셋으로 해수면 상승을 예측하는 시계열 딥러닝 모델. SimpleRNN과 LSTM 두 아키텍처를 비교 실험합니다.
+기후변화 데이터셋을 활용해 해수면 상승에 영향을 주는 요소들을 입력으로 RNN, ANN, DNN 세 가지 딥러닝 모델을 각각 학습하고, MSE와 결정계수(R² Score)를 기준으로 모델별 성능을 비교한 프로젝트입니다.
 
 <!-- more -->
 
 ## 프로젝트 개요
 
-기후변화 데이터(`climate_change_dataset.csv`)를 연도·국가 기준으로 집계하고, 시계열 시퀀스로 변환하여 해수면 상승 추이를 예측합니다. SimpleRNN과 LSTM 모델을 각각 학습해 성능을 비교합니다.
+| 항목 | 내용 |
+|------|------|
+| 목적 | RNN·ANN·DNN 세 모델의 성능을 동일 데이터셋으로 비교 |
+| 기간 | 2024.10.21 ~ 2024.12.12 (약 2개월) |
+| 환경 | Python, Google Colab |
+| 평가 지표 | MSE (Mean Squared Error), R² Score (결정계수) |
 
 ---
 
-## 모델 아키텍처
+## 입력 데이터
 
-**SimpleRNN**
-```
-Input → SimpleRNN(64) → Dropout → Dense(1)
-```
+`climate_change_dataset.csv`에서 아래 항목을 입력값으로 사용합니다.
 
-**LSTM**
-```
-Input → LSTM(64) → Dropout → Dense(1)
-```
-
-두 모델 모두 EarlyStopping 콜백으로 과적합을 방지하고, MSE와 R² Score로 성능을 평가합니다.
+- 연도, 국가, 평균 기온, CO2 배출량, 강수량, 재생 에너지 사용 비율 등
+- 위 요소들이 해수면 상승에 영향을 줄 수 있는 변수로 선정
 
 ---
 
-## 데이터 처리
+## 모델 구성
 
+**RNN**
 ```python
-import pandas as pd
-from sklearn.preprocessing import MinMaxScaler
+rnn_model = Sequential([
+    SimpleRNN(50, activation='relu', input_shape=(X_train.shape[1], 1)),
+    Dense(1)
+])
+rnn_model.compile(optimizer='adam', loss='mse', metrics=['mae'])
+```
 
-df = pd.read_csv("climate_change_dataset.csv")
+**ANN**
+```python
+ann_model = Sequential([
+    Dense(64, activation='relu', input_shape=(X_train.shape[1],)),
+    Dense(32, activation='relu'),
+    Dense(1)
+])
+ann_model.compile(optimizer='adam', loss='mse', metrics=['mae'])
+```
 
-# 연도·국가 기준 평균 집계
-df_grouped = df.groupby(["Year", "Country"]).mean().reset_index()
-
-# MinMaxScaler 정규화
-scaler = MinMaxScaler()
-scaled = scaler.fit_transform(df_grouped[features])
-
-# 시계열 시퀀스 생성
-def create_sequences(data, seq_len=10):
-    X, y = [], []
-    for i in range(len(data) - seq_len):
-        X.append(data[i:i+seq_len])
-        y.append(data[i+seq_len])
-    return np.array(X), np.array(y)
+**DNN**
+```python
+dnn_model = Sequential([
+    Dense(128, activation='relu', input_shape=(X_train.shape[1],)),
+    Dense(64, activation='relu'),
+    Dense(32, activation='relu'),
+    Dense(1)
+])
+dnn_model.compile(optimizer='adam', loss='mse', metrics=['mae'])
 ```
 
 ---
 
-## 성능 평가
+## 성능 비교 결과
 
 | 모델 | MSE | R² Score |
 |------|-----|----------|
-| SimpleRNN | - | - |
-| LSTM | - | - |
+| ANN  | 약 0.67 | -0.144 |
+| DNN  | 약 0.55 |  0.055 |
+| RNN  | 약 0.53 |  0.087 |
+
+RNN이 세 모델 중 MSE가 가장 낮고 R² Score가 가장 높아 상대적으로 성능이 우수하였으나, 전반적으로 R² Score가 낮아 모델 개선의 여지가 있습니다.
+
+---
+
+## 주요 작업 내용
+
+1. ANN·RNN·DNN 모델을 각각 구축
+2. 연도별 해수면 데이터를 각 모델에 학습
+3. 결정계수(R²)와 MSE를 각각 구한 뒤 성능 비교
 
 ---
 
 ## 기술 스택
 
-`Python` `TensorFlow/Keras` `SimpleRNN` `LSTM` `pandas` `NumPy` `scikit-learn` `matplotlib`
+`Python` `TensorFlow/Keras` `SimpleRNN` `Dense` `pandas` `NumPy` `scikit-learn` `Google Colab`
+
+---
 
 ## GitHub
 

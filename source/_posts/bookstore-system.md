@@ -11,6 +11,8 @@ tags:
 
 Java + MySQL로 구현한 도서 구매 시스템. 회원 로그인, 도서 정보 조회, 수령 기간 선택, 장르별 인기 도서 차트, 친구에게 선물 보내기 기능을 갖춘 데스크톱 애플리케이션.
 
+<a href="/demo-bookstore/" target="_blank" style="display:inline-block;margin:8px 0 16px;padding:8px 20px;background:#4f46e5;color:#fff;border-radius:6px;text-decoration:none;font-size:14px;font-weight:600;">🖥 데모 보기</a>
+
 <!-- more -->
 
 ## 프로젝트 개요

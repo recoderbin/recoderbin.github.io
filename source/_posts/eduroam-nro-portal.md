@@ -16,6 +16,14 @@ sticky: 100
 국내 eduroam 로밍 인프라(NRO) 전체를 단일 서버에 Docker 기반으로 구축한 프로젝트입니다.
 관리자·모니터링·직원용 3개 포털을 통합 운영하며, 국제 로밍(ETLR)까지 연동합니다.
 
+<div style="display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 16px">
+  <a href="/demo-eduroam/employee.html" target="_blank" style="display:inline-block;padding:7px 16px;background:#166534;color:#fff;border-radius:6px;text-decoration:none;font-size:13px;font-weight:600;">👤 기관 직원</a>
+  <a href="/demo-eduroam/inst-admin.html" target="_blank" style="display:inline-block;padding:7px 16px;background:#6b21a8;color:#fff;border-radius:6px;text-decoration:none;font-size:13px;font-weight:600;">🔧 기관 관리자</a>
+  <a href="/demo-eduroam/portal.html" target="_blank" style="display:inline-block;padding:7px 16px;background:#1e40af;color:#fff;border-radius:6px;text-decoration:none;font-size:13px;font-weight:600;">🌐 공용 포털</a>
+  <a href="/demo-eduroam/nro-admin.html" target="_blank" style="display:inline-block;padding:7px 16px;background:#92400e;color:#fff;border-radius:6px;text-decoration:none;font-size:13px;font-weight:600;">👑 NRO 관리자</a>
+  <a href="/demo-eduroam/nro-manager.html" target="_blank" style="display:inline-block;padding:7px 16px;background:#1a6fd4;color:#fff;border-radius:6px;text-decoration:none;font-size:13px;font-weight:600;">🛡 NRO 담당자</a>
+</div>
+
 <!-- more -->
 
 ## 프로젝트 개요

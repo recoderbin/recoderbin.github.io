@@ -15,6 +15,8 @@ sticky: 90
 네트워크 장비·서버의 syslog를 UDP 514로 실시간 수집하고, Gemini AI가 자동으로 요약·분석하는 중앙 로그 뷰어입니다.
 30일 보관 정책과 자동 정리로 운영 부담을 최소화합니다.
 
+<a href="/demo-syslog/" target="_blank" style="display:inline-block;margin:8px 0 16px;padding:8px 20px;background:#059669;color:#fff;border-radius:6px;text-decoration:none;font-size:14px;font-weight:600;">🖥 데모 보기</a>
+
 <!-- more -->
 
 ## 프로젝트 개요
