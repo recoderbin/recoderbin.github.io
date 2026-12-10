@@ -1,5 +1,6 @@
 ---
 title: 주차장 무인 키오스크 — Python
+thumbnail: /img/thumbs/parking.png
 date: 2025-03-20
 categories: projects
 tags:

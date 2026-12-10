@@ -1,5 +1,6 @@
 ---
 title: 쓰레기 무단투기 신고 시스템
+thumbnail: /img/thumbs/trash.png
 date: 2023-06-29
 categories: projects
 tags:

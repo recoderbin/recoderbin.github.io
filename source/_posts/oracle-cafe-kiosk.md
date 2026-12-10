@@ -1,5 +1,6 @@
 ---
 title: Oracle Cafe — 웹 기반 카페 키오스크 (팀 프로젝트)
+thumbnail: /img/thumbs/kiosk.png
 date: 2025-12-01
 categories: projects
 tags:

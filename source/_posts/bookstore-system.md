@@ -1,5 +1,6 @@
 ---
 title: 온라인 서점 시스템 — Java + MySQL 도서 구매 애플리케이션
+thumbnail: /img/thumbs/bookstore.png
 date: 2023-01-01
 categories: projects
 tags:

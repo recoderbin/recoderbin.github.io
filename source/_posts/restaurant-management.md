@@ -1,5 +1,6 @@
 ---
 title: 식당 관리 시스템 — Django 기반 사내 식당 운영 도구
+thumbnail: /img/thumbs/restaurant.png
 date: 2026-06-01
 categories: projects
 tags:

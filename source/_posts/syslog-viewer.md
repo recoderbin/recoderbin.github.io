@@ -1,5 +1,6 @@
 ---
 title: Syslog Viewer — AI 자동 분석 로그 플랫폼
+thumbnail: /img/thumbs/syslog.png
 date: 2026-12-03
 categories: projects
 tags:

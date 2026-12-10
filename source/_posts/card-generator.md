@@ -1,5 +1,6 @@
 ---
 title: Business Card Generator — 실시간 명함 이미지 생성기
+thumbnail: /img/thumbs/cardgen.png
 date: 2026-06-02
 categories: projects
 tags:

@@ -1,5 +1,6 @@
 ---
 title: eduroam Korea NRO Portal 구축
+thumbnail: /img/thumbs/eduroam.png
 date: 2026-12-03
 categories: projects
 tags:

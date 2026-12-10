@@ -1,5 +1,6 @@
 ---
 title: 수면 무호흡 탐지 — 신경망 분류 모델
+thumbnail: /img/thumbs/sleep.png
 date: 2025-06-10
 categories: projects
 tags:

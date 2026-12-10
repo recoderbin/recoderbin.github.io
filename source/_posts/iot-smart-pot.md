@@ -1,5 +1,6 @@
 ---
 title: IoT 스마트 화분 — Arduino 센서 기반 자동 태양광 추적
+thumbnail: /img/thumbs/iot.png
 date: 2024-06-01
 categories: projects
 tags:

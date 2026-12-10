@@ -1,5 +1,6 @@
 ---
 title: 명함 관리 웹 애플리케이션
+thumbnail: /img/thumbs/cardmanager.png
 date: 2023-06-29
 categories: projects
 tags:

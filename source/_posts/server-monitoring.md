@@ -1,5 +1,6 @@
 ---
 title: 서버 실시간 모니터링 — Python 에이전트 + FastAPI + InfluxDB
+thumbnail: /img/thumbs/netmon.png
 date: 2026-09-01
 categories: projects
 tags:

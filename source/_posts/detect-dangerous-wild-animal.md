@@ -1,5 +1,6 @@
 ---
 title: 위험 야생동물 인식 — SIFT 특징점 매칭
+thumbnail: /img/thumbs/wildlife.png
 date: 2025-06-10
 categories: projects
 tags:
