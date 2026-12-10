@@ -116,6 +116,7 @@ navbar:
         Categories: /categories
         Tags: /tags
         About: /about
+        Demos: /demos
     links:
         GitHub:
             icon: fab fa-github
@@ -235,6 +236,24 @@ widgets:
             식당 관리 슬라이드: /restaurant/
             Oracle Cafe 슬라이드: /kiosk/
             온라인 서점 슬라이드: /bookshop/
+    -
+        position: left
+        type: links
+        title: 데모 목록
+        links:
+            Syslog 뷰어: /demo-syslog/
+            eduroam 포털: /demo-eduroam/
+            서버 모니터링: /demo-netmon/
+            명함 생성기: /demo-cardgen/
+            사내 식당 관리: /demo-restaurant/
+            웹 카페 키오스크: /demo-kiosk/
+            유해조수 탐지: /demo-wildlife/
+            수면장애 판단 AI: /demo-sleep/
+            주차장 키오스크: /demo-parking/
+            IoT 스마트 화분: /demo-iot/
+            쓰레기 신고: /demo-trash/
+            명함 관리: /demo-cardmanager/
+            도서 관리 LibBook: /demo-bookstore/
     # Categories widget configurations
     -
         # Where should the widget be placed, left sidebar or right sidebar
@@ -291,7 +310,7 @@ widgets:
         position: left
         type: github_calendar
         # GitHub username. Leave empty to hide this widget
-        username: 
+        username: recoderbin
         # Widget title. Leave empty to use the translated default
         title: 
         # Optional six-digit hex color, for example '#40c463'. Leave empty to use the theme's calendar palette
