@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>IoT 스마트 화분 — 자동 태양광 추적 시스템 DEMO</title>
+<style>
+:root{
+  --bg:#EEF3EF;--surface:#fff;--hdr:#1A3A2A;--hdr-t:#D1ECDB;
+  --accent:#2D7A4F;--accent-dim:rgba(45,122,79,.12);--border:#C8D8C8;--border2:#B0C8B4;
+  --text:#1A2820;--text2:#4B6358;--text3:#7A9A88;
+  --warn:#B86000;--warn-bg:#FFF8EB;--danger:#B52B1E;--danger-bg:#FFF1EF;
+  --gold:#D4A017;--gold-bg:#FFF9E6;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Apple SD Gothic Neo','Noto Sans KR',system-ui,sans-serif;
+  font-size:14px;color:var(--text);background:var(--bg);min-height:100vh}
+button{font-family:inherit;cursor:pointer}
+
+header{background:var(--hdr);padding:0 22px;height:52px;display:flex;align-items:center;
+  gap:12px;position:sticky;top:0;z-index:30;box-shadow:0 2px 8px rgba(0,0,0,.2)}
+.h-logo{display:flex;align-items:center;gap:10px;color:var(--hdr-t)}
+.h-logo-icon{width:30px;height:30px;background:rgba(45,122,79,.7);border-radius:7px;
+  display:flex;align-items:center;justify-content:center;font-size:16px}
+.h-logo-name{font-size:15px;font-weight:700}
+.h-sep{flex:1}
+.h-badge{padding:2px 9px;border-radius:4px;background:rgba(45,122,79,.35);
+  color:var(--hdr-t);font-size:11px;font-weight:700}
+.h-mode{padding:2px 10px;border-radius:4px;font-size:11px;font-weight:700}
+.h-mode.auto{background:var(--accent-dim);color:var(--accent)}
+.h-mode.manual{background:var(--warn-bg);color:var(--warn);border:1px solid var(--warn)}
+
+.layout{display:grid;grid-template-columns:1fr 320px;gap:0;min-height:calc(100vh - 52px)}
+
+/* ── LEFT: CANVAS AREA ── */
+.canvas-area{padding:20px;display:flex;flex-direction:column;gap:14px}
+.canvas-wrap{background:var(--surface);border:1px solid var(--border);border-radius:14px;
+  overflow:hidden;position:relative}
+#main-canvas{display:block;width:100%;height:380px}
+.canvas-label{position:absolute;top:10px;left:14px;font-size:11px;font-weight:700;
+  color:var(--text3);text-transform:uppercase;letter-spacing:.06em}
+
+/* ── RIGHT: PANEL ── */
+.panel{background:var(--surface);border-left:1px solid var(--border);
+  display:flex;flex-direction:column;gap:0}
+.p-sec{padding:14px 16px;border-bottom:1px solid var(--border)}
+.p-title{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;
+  color:var(--text3);margin-bottom:10px}
+
+/* sensor bars */
+.lux-row{display:flex;align-items:center;gap:8px;margin-bottom:7px}
+.lux-dir{width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  font-size:10px;font-weight:800;flex-shrink:0;border:1.5px solid var(--border2)}
+.lux-bar-wrap{flex:1;height:10px;background:var(--bg);border-radius:5px;overflow:hidden}
+.lux-bar{height:100%;border-radius:5px;transition:width .4s ease}
+.lux-val{width:52px;text-align:right;font-size:12px;font-weight:700;
+  font-variant-numeric:tabular-nums;flex-shrink:0}
+
+/* env sensors */
+.env-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.env-card{background:var(--bg);border-radius:8px;padding:10px 12px;text-align:center}
+.env-val{font-size:19px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
+.env-label{font-size:10px;color:var(--text3);margin-top:3px}
+
+/* motor controls */
+.motor-ctrls{display:flex;gap:8px;flex-wrap:wrap}
+.m-btn{flex:1;padding:9px 8px;border-radius:8px;border:1.5px solid var(--border2);
+  background:var(--bg);color:var(--text2);font-size:13px;font-weight:600;transition:all .15s;
+  min-width:80px}
+.m-btn:hover:not(:disabled){background:var(--accent-dim);border-color:var(--accent);color:var(--accent)}
+.m-btn:disabled{opacity:.35;cursor:not-allowed}
+.m-auto{width:100%;margin-top:8px;padding:10px;border-radius:8px;font-size:13px;font-weight:700;
+  border:1.5px solid;transition:all .15s}
+.m-auto.on{background:rgba(45,122,79,.1);border-color:var(--accent);color:var(--accent)}
+.m-auto.off{background:var(--warn-bg);border-color:var(--warn);color:var(--warn)}
+.m-status{margin-top:8px;padding:9px 12px;border-radius:7px;font-size:12px;line-height:1.5}
+.m-status.auto{background:var(--accent-dim);color:var(--accent)}
+.m-status.manual{background:var(--warn-bg);color:var(--warn)}
+
+/* current dir indicator */
+.dir-indicator{display:flex;align-items:center;gap:10px;padding:10px 12px;
+  background:var(--gold-bg);border-radius:8px;border:1px solid #E8D080}
+.dir-arrow{font-size:24px;transition:transform .4s ease}
+.dir-text{font-size:13px;font-weight:700;color:var(--gold)}
+.dir-sub{font-size:11px;color:var(--text3)}
+
+@media(max-width:800px){
+  .layout{grid-template-columns:1fr}
+  .panel{border-left:none;border-top:1px solid var(--border)}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="h-logo">
+    <div class="h-logo-icon">🌱</div>
+    <div class="h-logo-name">IoT 스마트 화분</div>
+  </div>
+  <div class="h-sep"></div>
+  <span class="h-mode manual" id="h-mode-badge">🔧 수동 제어</span>
+  <span class="h-badge">DEMO</span>
+</header>
+
+<div class="layout">
+  <!-- CANVAS -->
+  <div class="canvas-area">
+    <div class="canvas-wrap">
+      <div class="canvas-label">모터 플랫폼 뷰 (상단)</div>
+      <canvas id="main-canvas"></canvas>
+    </div>
+  </div>
+
+  <!-- PANEL -->
+  <div class="panel">
+    <!-- Current direction -->
+    <div class="p-sec">
+      <div class="p-title">현재 방향</div>
+      <div class="dir-indicator">
+        <div class="dir-arrow" id="dir-arrow">⬆</div>
+        <div>
+          <div class="dir-text" id="dir-text">북 (North)</div>
+          <div class="dir-sub" id="dir-sub">조도: — lux</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Lux sensors -->
+    <div class="p-sec">
+      <div class="p-title">🌞 4방향 조도 센서</div>
+      <div id="lux-bars"></div>
+    </div>
+
+    <!-- Environment -->
+    <div class="p-sec">
+      <div class="p-title">🌡 환경 센서</div>
+      <div class="env-grid">
+        <div class="env-card">
+          <div class="env-val" id="env-temp" style="color:#C86320">--°C</div>
+          <div class="env-label">온도</div>
+        </div>
+        <div class="env-card">
+          <div class="env-val" id="env-hum" style="color:#1565A8">--%</div>
+          <div class="env-label">습도</div>
+        </div>
+        <div class="env-card">
+          <div class="env-val" id="env-soil" style="color:#2D7A4F">--%</div>
+          <div class="env-label">토양 수분</div>
+        </div>
+        <div class="env-card">
+          <div class="env-val" id="env-co2" style="color:#6B2A9E">-- ppm</div>
+          <div class="env-label">CO₂</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Motor control -->
+    <div class="p-sec" style="flex:1">
+      <div class="p-title">🔧 모터 제어</div>
+      <div class="motor-ctrls">
+        <button class="m-btn" id="btn-ccw" onclick="rotateCCW()">↺ 좌회전</button>
+        <button class="m-btn" id="btn-cw"  onclick="rotateCW()">↻ 우회전</button>
+      </div>
+      <button class="m-auto off" id="auto-btn" onclick="toggleAuto()">🌞 자동 추적 OFF</button>
+      <div class="m-status manual" id="m-status">수동 모드 — 버튼으로 직접 회전하세요</div>
+    </div>
+  </div>
+</div>
+
+<script>
+const DIRS  = ['N','E','S','W'];
+const DIR_NAMES  = {N:'북 (North)',E:'동 (East)',S:'남 (South)',W:'서 (West)'};
+const DIR_ARROWS = {N:'⬆',E:'➡',S:'⬇',W:'⬅'};
+const DIR_ANGLES = {N:0, E:90, S:180, W:270}; // degrees
+
+const state = {
+  currentDir: 'N',
+  autoMode: false,
+  lux: {N:0, E:0, S:0, W:0},
+  temp: 0, hum: 0, soil: 0, co2: 0,
+  potAngle: 0,     // current drawn angle (degrees)
+  targetAngle: 0,  // target angle
+  animFrame: null,
+};
+
+// ── CANVAS ──
+const canvas = document.getElementById('main-canvas');
+const ctx = canvas.getContext('2d');
+
+function resizeCanvas(){
+  const W = canvas.parentElement.clientWidth;
+  const H = 380;
+  canvas.width  = Math.round(W * (window.devicePixelRatio||1));
+  canvas.height = Math.round(H * (window.devicePixelRatio||1));
+  canvas.style.width  = W + 'px';
+  canvas.style.height = H + 'px';
+  ctx.scale(window.devicePixelRatio||1, window.devicePixelRatio||1);
+}
+window.addEventListener('resize', () => { resizeCanvas(); });
+resizeCanvas();
+
+function getCanvasDim(){
+  return {W: canvas.width/(window.devicePixelRatio||1), H: canvas.height/(window.devicePixelRatio||1)};
+}
+
+function drawScene(){
+  const {W, H} = getCanvasDim();
+  const cx = W / 2, cy = H / 2;
+  const PLAT_R = 100; // platform radius
+  const SENSOR_D = 160; // sensor distance from center
+
+  ctx.clearRect(0, 0, W, H);
+
+  // Background
+  ctx.fillStyle = '#E8F0EA';
+  ctx.fillRect(0, 0, W, H);
+
+  // Compass ring (outer decoration)
+  ctx.beginPath();
+  ctx.arc(cx, cy, SENSOR_D + 36, 0, Math.PI*2);
+  ctx.strokeStyle = 'rgba(45,122,79,.12)';
+  ctx.lineWidth = 2;
+  ctx.setLineDash([6, 6]);
+  ctx.stroke();
+  ctx.setLineDash([]);
+
+  // Direction labels (N/E/S/W) on compass ring
+  const compassR = SENSOR_D + 50;
+  ['N','E','S','W'].forEach((d, i) => {
+    const ang = i * 90 - 90; // N=top
+    const rad = ang * Math.PI / 180;
+    const lx = cx + Math.cos(rad) * compassR;
+    const ly = cy + Math.sin(rad) * compassR;
+    ctx.font = 'bold 13px system-ui';
+    ctx.fillStyle = d === maxLuxDir() ? '#D4A017' : 'rgba(45,90,55,.5)';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(d, lx, ly);
+  });
+
+  // Lux beams (rays from edge toward center, opacity by lux)
+  const maxL = Math.max(...Object.values(state.lux), 1);
+  ['N','E','S','W'].forEach((d, i) => {
+    const ang = (i * 90 - 90) * Math.PI / 180;
+    const lux = state.lux[d];
+    const strength = lux / maxL;
+    const beamStart = SENSOR_D + 20;
+    const beamEnd = PLAT_R + 15;
+    const grad = ctx.createLinearGradient(
+      cx + Math.cos(ang)*beamStart, cy + Math.sin(ang)*beamStart,
+      cx + Math.cos(ang)*beamEnd,   cy + Math.sin(ang)*beamEnd
+    );
+    grad.addColorStop(0, `rgba(255, 220, 50, ${strength * 0.5})`);
+    grad.addColorStop(1, 'rgba(255,220,50,0)');
+    ctx.beginPath();
+    ctx.moveTo(cx + Math.cos(ang)*beamStart, cy + Math.sin(ang)*beamStart);
+    ctx.lineTo(cx + Math.cos(ang)*beamEnd,   cy + Math.sin(ang)*beamEnd);
+    ctx.strokeStyle = grad;
+    ctx.lineWidth = 24 * strength;
+    ctx.stroke();
+  });
+
+  // Sensor nodes
+  ['N','E','S','W'].forEach((d, i) => {
+    const ang = (i * 90 - 90) * Math.PI / 180;
+    const sx = cx + Math.cos(ang) * SENSOR_D;
+    const sy = cy + Math.sin(ang) * SENSOR_D;
+    const isMax = d === maxLuxDir();
+    const lux = state.lux[d];
+
+    // Glow for max
+    if(isMax){
+      ctx.beginPath(); ctx.arc(sx, sy, 28, 0, Math.PI*2);
+      ctx.fillStyle = 'rgba(212,160,23,0.18)'; ctx.fill();
+    }
+
+    // Node circle
+    ctx.beginPath(); ctx.arc(sx, sy, 20, 0, Math.PI*2);
+    ctx.fillStyle = isMax ? '#D4A017' : '#7A9A88';
+    ctx.fill();
+    ctx.strokeStyle = isMax ? '#A07010' : 'rgba(45,122,79,.3)';
+    ctx.lineWidth = 2; ctx.stroke();
+
+    // Sun icon in node
+    ctx.font = '14px system-ui'; ctx.fillStyle = '#fff';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(isMax ? '☀' : '💡', sx, sy);
+
+    // Lux value label
+    const labAng = ang;
+    const labR = SENSOR_D + 24;
+    ctx.font = 'bold 11px monospace'; ctx.fillStyle = isMax ? '#8B6500' : '#4B6358';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(lux + ' lx', cx + Math.cos(labAng)*labR, cy + Math.sin(labAng)*labR);
+  });
+
+  // Platform shadow
+  ctx.beginPath(); ctx.ellipse(cx+4, cy+8, PLAT_R, PLAT_R*0.3, 0, 0, Math.PI*2);
+  ctx.fillStyle = 'rgba(0,0,0,.12)'; ctx.fill();
+
+  // Platform circle
+  ctx.beginPath(); ctx.arc(cx, cy, PLAT_R, 0, Math.PI*2);
+  const platGrad = ctx.createRadialGradient(cx-20, cy-20, 10, cx, cy, PLAT_R);
+  platGrad.addColorStop(0, '#5D4037'); platGrad.addColorStop(1, '#3E2723');
+  ctx.fillStyle = platGrad; ctx.fill();
+  ctx.strokeStyle = '#2C1A12'; ctx.lineWidth = 3; ctx.stroke();
+
+  // Platform texture rings
+  for(let r=20; r<PLAT_R; r+=18){
+    ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI*2);
+    ctx.strokeStyle = 'rgba(255,255,255,.04)'; ctx.lineWidth = 1; ctx.stroke();
+  }
+
+  // ── POT (rotates with motor) ──
+  ctx.save();
+  ctx.translate(cx, cy);
+  ctx.rotate(state.potAngle * Math.PI / 180);
+
+  // Motor shaft indicator line
+  ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, -(PLAT_R - 15));
+  ctx.strokeStyle = 'rgba(79,195,247,.7)'; ctx.lineWidth = 3; ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(0, -(PLAT_R-15));
+  ctx.lineTo(-6, -(PLAT_R-27)); ctx.lineTo(6, -(PLAT_R-27));
+  ctx.closePath(); ctx.fillStyle = 'rgba(79,195,247,.8)'; ctx.fill();
+
+  // Pot body (trapezoid)
+  ctx.beginPath();
+  ctx.moveTo(-22, 20); ctx.lineTo(22, 20);
+  ctx.lineTo(16, 50);  ctx.lineTo(-16, 50);
+  ctx.closePath();
+  const potGrad = ctx.createLinearGradient(-22,20,22,20);
+  potGrad.addColorStop(0,'#8D6E63'); potGrad.addColorStop(0.5,'#A1887F'); potGrad.addColorStop(1,'#795548');
+  ctx.fillStyle = potGrad; ctx.fill();
+  ctx.strokeStyle = '#5D4037'; ctx.lineWidth = 1.5; ctx.stroke();
+
+  // Pot rim
+  ctx.beginPath();
+  ctx.ellipse(0, 20, 22, 7, 0, 0, Math.PI*2);
+  ctx.fillStyle = '#BCAAA4'; ctx.fill();
+  ctx.strokeStyle = '#8D6E63'; ctx.lineWidth = 1; ctx.stroke();
+
+  // Soil
+  ctx.beginPath();
+  ctx.ellipse(0, 22, 18, 5, 0, 0, Math.PI*2);
+  ctx.fillStyle = '#3E2723'; ctx.fill();
+
+  // Stem
+  ctx.strokeStyle = '#388E3C'; ctx.lineWidth = 4; ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.moveTo(0, 20); ctx.lineTo(0, -30); ctx.stroke();
+
+  // Leaves
+  ctx.fillStyle = '#43A047';
+  [[0,-30,'leaf',1],[0,-30,'leaf',-1],[-8,-10,'small',1],[8,-10,'small',-1]].forEach(([bx,by,type,side])=>{
+    ctx.save(); ctx.translate(bx, by);
+    if(type==='leaf'){
+      ctx.beginPath(); ctx.ellipse(side*18, -10, 18, 8, side*0.4, 0, Math.PI*2);
+      ctx.fillStyle='#43A047'; ctx.fill();
+    } else {
+      ctx.beginPath(); ctx.ellipse(side*12, 0, 12, 5, side*0.3, 0, Math.PI*2);
+      ctx.fillStyle='#66BB6A'; ctx.fill();
+    }
+    ctx.restore();
+  });
+
+  // Plant top (round foliage)
+  const fGrad = ctx.createRadialGradient(-5,-50,2,-5,-50,22);
+  fGrad.addColorStop(0,'#81C784'); fGrad.addColorStop(1,'#2E7D32');
+  ctx.beginPath(); ctx.arc(0, -50, 22, 0, Math.PI*2);
+  ctx.fillStyle = fGrad; ctx.fill();
+  ctx.strokeStyle = '#1B5E20'; ctx.lineWidth = 1.5; ctx.stroke();
+  // Leaf detail
+  ctx.strokeStyle = 'rgba(255,255,255,.3)'; ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.moveTo(0,-72); ctx.bezierCurveTo(10,-60,10,-45,0,-35); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(-15,-58); ctx.bezierCurveTo(-5,-52,-5,-42,0,-35); ctx.stroke();
+
+  ctx.restore();
+
+  // Center motor hub
+  ctx.beginPath(); ctx.arc(cx, cy, 10, 0, Math.PI*2);
+  ctx.fillStyle = '#607D8B'; ctx.fill();
+  ctx.strokeStyle = '#37474F'; ctx.lineWidth = 2; ctx.stroke();
+}
+
+function maxLuxDir(){
+  let best = 'N', bestV = -1;
+  DIRS.forEach(d => { if(state.lux[d] > bestV){ bestV = state.lux[d]; best = d; }});
+  return best;
+}
+
+// ── SENSOR SIMULATION ──
+let simT = 0;
+function simSensors(){
+  simT += 0.05;
+  // Simulate sun moving: peak in one direction, rotating slowly
+  const sunAng = simT * 0.4; // slow rotation
+  DIRS.forEach((d, i) => {
+    const dAng = i * Math.PI / 2;
+    const diff = Math.cos(dAng - sunAng);
+    state.lux[d] = Math.max(50, Math.round(500 + diff * 420 + (Math.random()-0.5)*40));
+  });
+  state.temp = (22 + Math.sin(simT*0.1)*2 + Math.random()*0.4).toFixed(1);
+  state.hum  = Math.round(60 + Math.sin(simT*0.07)*8 + Math.random()*2);
+  state.soil = Math.round(55 + Math.sin(simT*0.03)*10 + Math.random()*2);
+  state.co2  = Math.round(420 + Math.sin(simT*0.15)*30 + Math.random()*10);
+}
+
+function updateUI(){
+  // Lux bars
+  const maxL = Math.max(...Object.values(state.lux), 1);
+  const bar = document.getElementById('lux-bars');
+  const maxDir = maxLuxDir();
+  bar.innerHTML = DIRS.map(d => {
+    const lux = state.lux[d];
+    const pct = Math.round(lux/maxL*100);
+    const isMax = d === maxDir;
+    return `<div class="lux-row">
+      <div class="lux-dir" style="${isMax?'background:#D4A017;color:#fff;border-color:#A07010':'background:var(--bg)'}">${d}</div>
+      <div class="lux-bar-wrap"><div class="lux-bar" style="width:${pct}%;background:${isMax?'#D4A017':'#7A9A88'}"></div></div>
+      <div class="lux-val" style="color:${isMax?'#8B6500':'var(--text2)'}">${lux} lx</div>
+    </div>`;
+  }).join('');
+
+  // Env
+  document.getElementById('env-temp').textContent = state.temp + '°C';
+  document.getElementById('env-hum').textContent  = state.hum + '%';
+  document.getElementById('env-soil').textContent = state.soil + '%';
+  document.getElementById('env-co2').textContent  = state.co2 + ' ppm';
+
+  // Direction indicator
+  const curLux = state.lux[state.currentDir];
+  document.getElementById('dir-arrow').textContent = DIR_ARROWS[state.currentDir];
+  document.getElementById('dir-text').textContent  = DIR_NAMES[state.currentDir];
+  document.getElementById('dir-sub').textContent   = `조도: ${curLux} lux`;
+}
+
+// ── ROTATION ANIMATION ──
+function lerp(a, b, t){ return a + (b - a) * t; }
+function shortestAngleDiff(from, to){
+  let d = ((to - from) + 360) % 360;
+  if(d > 180) d -= 360;
+  return d;
+}
+function setTargetDir(dir){
+  state.currentDir = dir;
+  state.targetAngle = DIR_ANGLES[dir];
+}
+
+function animLoop(){
+  simSensors();
+  if(state.autoMode) setTargetDir(maxLuxDir());
+
+  // Smooth pot rotation
+  const diff = shortestAngleDiff(state.potAngle, state.targetAngle);
+  if(Math.abs(diff) > 0.5){
+    state.potAngle += diff * 0.08;
+    if(state.potAngle < 0) state.potAngle += 360;
+    if(state.potAngle >= 360) state.potAngle -= 360;
+  }
+
+  drawScene();
+  updateUI();
+  setTimeout(animLoop, 150);
+}
+animLoop();
+
+// ── CONTROLS ──
+function rotateCW(){
+  if(state.autoMode) return;
+  const i = DIRS.indexOf(state.currentDir);
+  setTargetDir(DIRS[(i+1)%4]);
+  document.getElementById('m-status').textContent = `수동 → ${DIR_NAMES[state.currentDir]}으로 회전`;
+}
+function rotateCCW(){
+  if(state.autoMode) return;
+  const i = DIRS.indexOf(state.currentDir);
+  setTargetDir(DIRS[(i+3)%4]);
+  document.getElementById('m-status').textContent = `수동 → ${DIR_NAMES[state.currentDir]}으로 회전`;
+}
+function toggleAuto(){
+  state.autoMode = !state.autoMode;
+  const btn = document.getElementById('auto-btn');
+  const badge = document.getElementById('h-mode-badge');
+  const status = document.getElementById('m-status');
+  document.getElementById('btn-ccw').disabled = state.autoMode;
+  document.getElementById('btn-cw').disabled  = state.autoMode;
+  if(state.autoMode){
+    btn.textContent = '🌞 자동 추적 ON'; btn.className = 'm-auto on';
+    badge.textContent = '🌞 자동 추적'; badge.className = 'h-mode auto';
+    status.className = 'm-status auto';
+    status.textContent = '자동 추적 — 가장 밝은 방향으로 모터가 자동 회전합니다';
+  } else {
+    btn.textContent = '🌞 자동 추적 OFF'; btn.className = 'm-auto off';
+    badge.textContent = '🔧 수동 제어'; badge.className = 'h-mode manual';
+    status.className = 'm-status manual';
+    status.textContent = '수동 모드 — 버튼으로 직접 회전하세요';
+  }
+}
+</script>
+</body>
+</html>

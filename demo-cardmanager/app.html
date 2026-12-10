@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>명함 관리 웹 애플리케이션 — DEMO</title>
+<style>
+:root{
+  --bg:#F0F4FF;--surface:#fff;--surface2:#EEF2FF;
+  --indigo:#3730A3;--indigo-lt:#4F46E5;--blue:#1D4ED8;
+  --text:#1E1B4B;--muted:#6B7280;--light:#9CA3AF;
+  --border:#E0E7FF;--border2:#C7D2FE;
+  --ok:#059669;--ok-lt:#D1FAE5;
+  --warn:#D97706;--warn-lt:#FEF3C7;
+  --accent:#4F46E5;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Apple SD Gothic Neo','Noto Sans KR',system-ui,sans-serif;
+  font-size:14px;color:var(--text);background:var(--bg);min-height:100vh}
+button,input,select{font-family:inherit;cursor:pointer}
+
+/* ── HEADER ── */
+header{background:var(--indigo);padding:0 22px;height:52px;display:flex;
+  align-items:center;gap:12px;position:sticky;top:0;z-index:30;
+  box-shadow:0 2px 8px rgba(55,48,163,.3)}
+.h-logo{display:flex;align-items:center;gap:10px;color:#C7D2FE}
+.h-logo-icon{width:30px;height:30px;background:rgba(255,255,255,.15);border-radius:7px;
+  display:flex;align-items:center;justify-content:center;font-size:15px}
+.h-logo-name{font-size:15px;font-weight:700;color:#fff}
+.h-sep{flex:1}
+.h-badge{padding:2px 9px;border-radius:4px;background:rgba(255,255,255,.15);
+  color:#C7D2FE;font-size:11px;font-weight:700}
+.h-add-btn{padding:6px 14px;border-radius:7px;background:rgba(255,255,255,.18);
+  color:#fff;border:1px solid rgba(255,255,255,.3);font-size:12px;font-weight:700;transition:all .15s}
+.h-add-btn:hover{background:rgba(255,255,255,.28)}
+
+/* ── LAYOUT ── */
+.app{display:grid;grid-template-columns:280px 1fr;min-height:calc(100vh - 52px)}
+
+/* ── LEFT PANEL ── */
+.left-panel{background:var(--surface);border-right:1px solid var(--border);
+  display:flex;flex-direction:column}
+.search-box{padding:14px;border-bottom:1px solid var(--border)}
+.search-box input{width:100%;padding:8px 12px 8px 32px;border:1.5px solid var(--border2);
+  border-radius:8px;font-size:13px;background:var(--bg);color:var(--text);outline:none;transition:border-color .15s}
+.search-box input:focus{border-color:var(--accent)}
+.search-wrap{position:relative}
+.search-icon{position:absolute;left:9px;top:50%;transform:translateY(-50%);
+  font-size:13px;color:var(--muted)}
+.filter-row{padding:8px 14px;border-bottom:1px solid var(--border);display:flex;gap:6px}
+.filter-btn{padding:3px 10px;border-radius:12px;border:1.5px solid var(--border2);
+  background:none;color:var(--muted);font-size:11px;font-weight:600;transition:all .15s}
+.filter-btn.active{background:var(--surface2);color:var(--accent);border-color:var(--accent)}
+.contact-list{flex:1;overflow-y:auto}
+.contact-item{padding:11px 14px;border-bottom:1px solid var(--border);
+  display:flex;align-items:center;gap:10px;cursor:pointer;transition:background .12s}
+.contact-item:hover{background:var(--surface2)}
+.contact-item.active{background:var(--surface2);border-left:3px solid var(--accent)}
+.c-avatar{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;
+  justify-content:center;font-size:14px;font-weight:700;color:#fff;flex-shrink:0}
+.c-name{font-size:13px;font-weight:700}
+.c-company{font-size:11px;color:var(--muted);margin-top:1px;white-space:nowrap;
+  overflow:hidden;text-overflow:ellipsis}
+.list-count{padding:8px 14px;font-size:11px;color:var(--muted);
+  border-top:1px solid var(--border);text-align:right}
+
+/* ── RIGHT: CARD DETAIL ── */
+.detail{padding:24px;overflow-y:auto}
+.card-visual{background:linear-gradient(135deg,var(--indigo) 0%,var(--indigo-lt) 60%,#7C3AED 100%);
+  border-radius:16px;padding:28px;color:#fff;margin-bottom:20px;
+  box-shadow:0 8px 32px rgba(79,70,229,.25);position:relative;overflow:hidden}
+.card-visual::before{content:'';position:absolute;top:-30px;right:-30px;width:160px;height:160px;
+  border-radius:50%;background:rgba(255,255,255,.06)}
+.card-visual::after{content:'';position:absolute;bottom:-40px;left:60px;width:120px;height:120px;
+  border-radius:50%;background:rgba(255,255,255,.04)}
+.cv-name{font-size:22px;font-weight:800;margin-bottom:4px;position:relative}
+.cv-title{font-size:14px;opacity:.8;margin-bottom:16px;position:relative}
+.cv-company{font-size:15px;font-weight:700;position:relative;margin-bottom:12px}
+.cv-contacts{display:flex;flex-direction:column;gap:5px;position:relative}
+.cv-contact-item{display:flex;align-items:center;gap:7px;font-size:12px;opacity:.85}
+
+.info-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px}
+.info-card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:14px}
+.info-label{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;
+  color:var(--muted);margin-bottom:5px}
+.info-val{font-size:13px;font-weight:600;color:var(--text)}
+.info-sub{font-size:11px;color:var(--muted);margin-top:2px}
+
+.tag-row{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:16px}
+.tag{padding:3px 10px;border-radius:12px;font-size:11px;font-weight:600;
+  background:var(--surface2);color:var(--accent);border:1px solid var(--border2)}
+
+.action-row{display:flex;gap:8px}
+.act-btn{flex:1;padding:9px;border-radius:8px;font-size:13px;font-weight:600;border:1.5px solid;transition:all .15s}
+.act-btn.edit{background:none;border-color:var(--accent);color:var(--accent)}
+.act-btn.edit:hover{background:var(--surface2)}
+.act-btn.del{background:none;border-color:#DC2626;color:#DC2626}
+.act-btn.del:hover{background:#FEF2F2}
+
+/* ── MODAL ── */
+.modal-overlay{position:fixed;inset:0;background:rgba(30,27,75,.4);
+  display:none;align-items:center;justify-content:center;z-index:200;backdrop-filter:blur(2px)}
+.modal-overlay.open{display:flex}
+.modal{background:var(--surface);border-radius:14px;padding:24px;width:440px;max-width:95vw;
+  box-shadow:0 20px 60px rgba(0,0,0,.2)}
+.modal-head{font-size:16px;font-weight:800;margin-bottom:18px;color:var(--indigo)}
+.form-field{margin-bottom:12px}
+.form-field label{display:block;font-size:12px;font-weight:600;color:var(--muted);margin-bottom:5px}
+.form-field input{width:100%;padding:8px 12px;border:1.5px solid var(--border2);border-radius:7px;
+  font-size:13px;color:var(--text);outline:none;transition:border-color .15s}
+.form-field input:focus{border-color:var(--accent)}
+.modal-btns{display:flex;gap:8px;justify-content:flex-end;margin-top:18px}
+.mb-cancel{padding:8px 18px;border-radius:7px;border:1.5px solid var(--border2);
+  background:none;color:var(--muted);font-size:13px;font-weight:600}
+.mb-save{padding:8px 18px;border-radius:7px;background:var(--accent);
+  color:#fff;border:none;font-size:13px;font-weight:700}
+
+@media(max-width:700px){.app{grid-template-columns:1fr}.left-panel{display:none}.info-grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="h-logo">
+    <div class="h-logo-icon">👤</div>
+    <div class="h-logo-name">명함 관리</div>
+  </div>
+  <div class="h-sep"></div>
+  <button class="h-add-btn" onclick="openModal()">+ 명함 추가</button>
+  <span class="h-badge">DEMO</span>
+</header>
+
+<div class="app">
+  <!-- LEFT: contact list -->
+  <div class="left-panel">
+    <div class="search-box">
+      <div class="search-wrap">
+        <span class="search-icon">🔍</span>
+        <input type="text" id="search-inp" placeholder="이름, 회사 검색..." oninput="filterContacts()">
+      </div>
+    </div>
+    <div class="filter-row">
+      <button class="filter-btn active" data-cat="전체" onclick="setCategory('전체',this)">전체</button>
+      <button class="filter-btn" data-cat="고객사" onclick="setCategory('고객사',this)">고객사</button>
+      <button class="filter-btn" data-cat="파트너" onclick="setCategory('파트너',this)">파트너</button>
+      <button class="filter-btn" data-cat="내부" onclick="setCategory('내부',this)">내부</button>
+    </div>
+    <div class="contact-list" id="contact-list"></div>
+    <div class="list-count" id="list-count">0명</div>
+  </div>
+
+  <!-- RIGHT: detail -->
+  <div class="detail" id="detail">
+    <div style="text-align:center;padding:60px 20px;color:var(--muted)">
+      <div style="font-size:48px;margin-bottom:16px">👤</div>
+      <div style="font-size:15px;font-weight:600">왼쪽에서 명함을 선택하세요</div>
+      <div style="font-size:13px;margin-top:8px">또는 명함 추가로 새 연락처를 등록하세요</div>
+    </div>
+  </div>
+</div>
+
+<!-- ADD MODAL -->
+<div class="modal-overlay" id="modal">
+  <div class="modal">
+    <div class="modal-head">📇 새 명함 추가</div>
+    <div class="form-field"><label>이름 *</label><input id="m-name" type="text" placeholder="홍길동"></div>
+    <div class="form-field"><label>직함</label><input id="m-title" type="text" placeholder="선임 연구원"></div>
+    <div class="form-field"><label>소속</label><input id="m-company" type="text" placeholder="(주)데모 회사"></div>
+    <div class="form-field"><label>이메일</label><input id="m-email" type="email" placeholder="example@demo.com"></div>
+    <div class="form-field"><label>전화번호</label><input id="m-phone" type="text" placeholder="010-0000-0000"></div>
+    <div class="modal-btns">
+      <button class="mb-cancel" onclick="closeModal()">취소</button>
+      <button class="mb-save" onclick="addContact()">저장</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const AVATAR_COLORS = ['#4F46E5','#7C3AED','#0891B2','#059669','#D97706','#DC2626','#9333EA','#0284C7'];
+
+let contacts = [
+  {id:1,name:'김민준',ename:'Kim Minjun',title:'선임 개발자',company:'(주)테크솔루션',email:'minjun@tech-s.com',phone:'010-1234-5678',tags:['개발','백엔드'],cat:'고객사',registered:'2026-11-15'},
+  {id:2,name:'이수연',ename:'Lee Suyeon',title:'UI/UX 디자이너',company:'디자인스튜디오 A',email:'suyeon@ds-a.kr',phone:'010-2345-6789',tags:['디자인','UI'],cat:'파트너',registered:'2026-10-22'},
+  {id:3,name:'박지호',ename:'Park Jiho',title:'프로젝트 매니저',company:'비즈니스솔루션',email:'jiho@biz-sol.co.kr',phone:'010-3456-7890',tags:['PM','기획'],cat:'고객사',registered:'2026-09-30'},
+  {id:4,name:'최유리',ename:'Choi Yuri',title:'데이터 분석가',company:'데이터인사이트',email:'yuri@data-insight.kr',phone:'010-4567-8901',tags:['데이터','분석'],cat:'파트너',registered:'2026-09-01'},
+  {id:5,name:'정현우',ename:'Jung Hyunwoo',title:'시스템 엔지니어',company:'클라우드넷',email:'hyunwoo@cloudnet.kr',phone:'010-5678-9012',tags:['인프라','클라우드'],cat:'내부',registered:'2026-08-10'},
+  {id:6,name:'한소희',ename:'Han Sohee',title:'마케팅 팀장',company:'마케팅플러스',email:'sohee@mktplus.kr',phone:'010-6789-0123',tags:['마케팅','SNS'],cat:'고객사',registered:'2026-07-25'},
+];
+let nextId = 10;
+let selectedId = null;
+let curCategory = '전체';
+
+function avatarColor(id){ return AVATAR_COLORS[id % AVATAR_COLORS.length]; }
+function initials(name){ return name ? name.slice(0,1) : '?'; }
+
+function filterContacts(){
+  const q = document.getElementById('search-inp').value.toLowerCase();
+  return contacts.filter(c=>{
+    const matchQ = !q || c.name.includes(q) || (c.company||'').includes(q) || (c.ename||'').toLowerCase().includes(q);
+    const matchCat = curCategory === '전체' || c.cat === curCategory;
+    return matchQ && matchCat;
+  });
+}
+
+function setCategory(cat, btn){
+  curCategory = cat;
+  document.querySelectorAll('.filter-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  renderList();
+}
+
+function renderList(){
+  const list = filterContacts();
+  const el = document.getElementById('contact-list');
+  el.innerHTML = list.map(c=>`
+    <div class="contact-item ${selectedId===c.id?'active':''}" onclick="selectContact(${c.id})">
+      <div class="c-avatar" style="background:${avatarColor(c.id)}">${initials(c.name)}</div>
+      <div style="min-width:0">
+        <div class="c-name">${c.name}</div>
+        <div class="c-company">${c.company||''} ${c.title?'· '+c.title:''}</div>
+      </div>
+    </div>
+  `).join('');
+  document.getElementById('list-count').textContent = list.length + '명';
+}
+
+function selectContact(id){
+  selectedId = id;
+  renderList();
+  const c = contacts.find(x=>x.id===id);
+  if(!c) return;
+  document.getElementById('detail').innerHTML = `
+    <div class="card-visual">
+      <div class="cv-name">${c.name} <span style="font-size:14px;font-weight:400;opacity:.7">${c.ename||''}</span></div>
+      <div class="cv-title">${c.title||''}</div>
+      <div class="cv-company">🏢 ${c.company||'—'}</div>
+      <div class="cv-contacts">
+        ${c.email?`<div class="cv-contact-item">✉ ${c.email}</div>`:''}
+        ${c.phone?`<div class="cv-contact-item">📞 ${c.phone}</div>`:''}
+      </div>
+    </div>
+    <div class="info-grid">
+      <div class="info-card"><div class="info-label">카테고리</div><div class="info-val">${c.cat}</div></div>
+      <div class="info-card"><div class="info-label">등록일</div><div class="info-val">${c.registered}</div></div>
+      <div class="info-card"><div class="info-label">이메일</div><div class="info-val">${c.email||'—'}</div><div class="info-sub">클릭하여 복사</div></div>
+      <div class="info-card"><div class="info-label">전화번호</div><div class="info-val">${c.phone||'—'}</div></div>
+    </div>
+    <div class="tag-row">${(c.tags||[]).map(t=>`<span class="tag">${t}</span>`).join('')}</div>
+    <div class="action-row">
+      <button class="act-btn edit" onclick="alert('편집 기능 (DEMO)')">✏ 편집</button>
+      <button class="act-btn del" onclick="deleteContact(${c.id})">🗑 삭제</button>
+    </div>
+  `;
+}
+
+function deleteContact(id){
+  if(!confirm('이 명함을 삭제하시겠습니까?')) return;
+  contacts = contacts.filter(c=>c.id!==id);
+  selectedId = null;
+  document.getElementById('detail').innerHTML = `<div style="text-align:center;padding:60px 20px;color:var(--muted)"><div style="font-size:48px;margin-bottom:16px">🗑</div><div style="font-size:15px;font-weight:600">명함이 삭제되었습니다</div></div>`;
+  renderList();
+}
+
+function openModal(){ document.getElementById('modal').classList.add('open'); }
+function closeModal(){ document.getElementById('modal').classList.remove('open'); ['m-name','m-title','m-company','m-email','m-phone'].forEach(id=>document.getElementById(id).value=''); }
+
+function addContact(){
+  const name = document.getElementById('m-name').value.trim();
+  if(!name){ alert('이름을 입력하세요'); return; }
+  const c = {
+    id: nextId++, name,
+    title:   document.getElementById('m-title').value.trim()||'',
+    company: document.getElementById('m-company').value.trim()||'',
+    email:   document.getElementById('m-email').value.trim()||'',
+    phone:   document.getElementById('m-phone').value.trim()||'',
+    tags:[], cat:'고객사',
+    registered: new Date().toISOString().slice(0,10),
+  };
+  contacts.unshift(c);
+  closeModal();
+  renderList();
+  selectContact(c.id);
+}
+
+renderList();
+</script>
+</body>
+</html>
